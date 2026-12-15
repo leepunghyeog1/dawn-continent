@@ -7428,24 +7428,34 @@
   "gameover": "bgm_bgm_gameover.mp3"
  },
  "sfx": [
+  "sfx_boss_defeat",
   "sfx_boss_warn",
   "sfx_bow",
   "sfx_coin",
+  "sfx_combo1",
+  "sfx_combo2",
   "sfx_crit",
   "sfx_dagger",
   "sfx_dash",
   "sfx_death",
   "sfx_drop_rare",
   "sfx_enhance_ok",
+  "sfx_equip",
+  "sfx_finisher",
   "sfx_hit",
+  "sfx_impact",
   "sfx_job_advance",
+  "sfx_legend_drop",
   "sfx_levelup",
   "sfx_magic",
   "sfx_portal",
   "sfx_potion",
   "sfx_quest_clear",
+  "sfx_set_drop",
+  "sfx_skill_cast",
   "sfx_slash",
-  "sfx_ui_click"
+  "sfx_ui_click",
+  "sfx_ui_open"
  ],
  "sets": [
   {
@@ -8843,6 +8853,20 @@
    ]
   }
  ],
+ "fx": {
+  "fx_a_triple": "fx/fx_a_triple.webp",
+  "fx_as_exec": "fx/fx_as_exec.webp",
+  "fx_b_slaughter": "fx/fx_b_slaughter.webp",
+  "fx_f_hell": "fx/fx_f_hell.webp",
+  "fx_f_meteor": "fx/fx_f_meteor.webp",
+  "fx_i_zero": "fx/fx_i_zero.webp",
+  "fx_l_rain": "fx/fx_l_rain.webp",
+  "fx_m_fire": "fx/fx_m_fire.webp",
+  "fx_sh_clone": "fx/fx_sh_clone.webp",
+  "fx_w_moon": "fx/fx_w_moon.webp",
+  "fx_x4_ber_a": "fx/fx_x4_ber_a.webp",
+  "fx_x4_lbw_a": "fx/fx_x4_lbw_a.webp"
+ },
  "files": [
   "hero_walk.webp",
   "hero_atk.webp",
@@ -8918,6 +8942,18 @@
   "cut_10_chronos_intro.webp",
   "cut_10_chronos_defeat.webp",
   "cut_11_arka_intro.webp",
-  "cut_11_arka_defeat.webp"
+  "cut_11_arka_defeat.webp",
+  "fx/fx_a_triple.webp",
+  "fx/fx_as_exec.webp",
+  "fx/fx_b_slaughter.webp",
+  "fx/fx_f_hell.webp",
+  "fx/fx_f_meteor.webp",
+  "fx/fx_i_zero.webp",
+  "fx/fx_l_rain.webp",
+  "fx/fx_m_fire.webp",
+  "fx/fx_sh_clone.webp",
+  "fx/fx_w_moon.webp",
+  "fx/fx_x4_ber_a.webp",
+  "fx/fx_x4_lbw_a.webp"
  ]
 }
