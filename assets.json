@@ -1,0 +1,8923 @@
+{
+ "version": "v2.0",
+ "note": "여명의 대륙 정식 앱 v2.0 에셋 팩",
+ "launchEp": 11,
+ "tiers": [
+  "lv01",
+  "lv15",
+  "lv30",
+  "lv45",
+  "lv60",
+  "lv75"
+ ],
+ "base": "assets/",
+ "heroWalk": {
+  "file": "hero_walk.webp",
+  "cell": [
+   128,
+   128
+  ],
+  "cols": 4,
+  "rows": {
+   "warrior|lv01|d": 0,
+   "warrior|lv01|u": 1,
+   "warrior|lv01|l": 2,
+   "warrior|lv01|r": 3,
+   "warrior|lv15|d": 4,
+   "warrior|lv15|u": 5,
+   "warrior|lv15|l": 6,
+   "warrior|lv15|r": 7,
+   "warrior|lv30|d": 8,
+   "warrior|lv30|u": 9,
+   "warrior|lv30|l": 10,
+   "warrior|lv30|r": 11,
+   "warrior|lv45|d": 12,
+   "warrior|lv45|u": 13,
+   "warrior|lv45|l": 14,
+   "warrior|lv45|r": 15,
+   "warrior|lv60|d": 16,
+   "warrior|lv60|u": 17,
+   "warrior|lv60|l": 18,
+   "warrior|lv60|r": 19,
+   "warrior|lv75|d": 20,
+   "warrior|lv75|u": 21,
+   "warrior|lv75|l": 22,
+   "warrior|lv75|r": 23,
+   "archer|lv01|d": 24,
+   "archer|lv01|u": 25,
+   "archer|lv01|l": 26,
+   "archer|lv01|r": 27,
+   "archer|lv15|d": 28,
+   "archer|lv15|u": 29,
+   "archer|lv15|l": 30,
+   "archer|lv15|r": 31,
+   "archer|lv30|d": 32,
+   "archer|lv30|u": 33,
+   "archer|lv30|l": 34,
+   "archer|lv30|r": 35,
+   "archer|lv45|d": 36,
+   "archer|lv45|u": 37,
+   "archer|lv45|l": 38,
+   "archer|lv45|r": 39,
+   "archer|lv60|d": 40,
+   "archer|lv60|u": 41,
+   "archer|lv60|l": 42,
+   "archer|lv60|r": 43,
+   "archer|lv75|d": 44,
+   "archer|lv75|u": 45,
+   "archer|lv75|l": 46,
+   "archer|lv75|r": 47,
+   "mage|lv01|d": 48,
+   "mage|lv01|u": 49,
+   "mage|lv01|l": 50,
+   "mage|lv01|r": 51,
+   "mage|lv15|d": 52,
+   "mage|lv15|u": 53,
+   "mage|lv15|l": 54,
+   "mage|lv15|r": 55,
+   "mage|lv30|d": 56,
+   "mage|lv30|u": 57,
+   "mage|lv30|l": 58,
+   "mage|lv30|r": 59,
+   "mage|lv45|d": 60,
+   "mage|lv45|u": 61,
+   "mage|lv45|l": 62,
+   "mage|lv45|r": 63,
+   "mage|lv60|d": 64,
+   "mage|lv60|u": 65,
+   "mage|lv60|l": 66,
+   "mage|lv60|r": 67,
+   "mage|lv75|d": 68,
+   "mage|lv75|u": 69,
+   "mage|lv75|l": 70,
+   "mage|lv75|r": 71,
+   "thief|lv01|d": 72,
+   "thief|lv01|u": 73,
+   "thief|lv01|l": 74,
+   "thief|lv01|r": 75,
+   "thief|lv15|d": 76,
+   "thief|lv15|u": 77,
+   "thief|lv15|l": 78,
+   "thief|lv15|r": 79,
+   "thief|lv30|d": 80,
+   "thief|lv30|u": 81,
+   "thief|lv30|l": 82,
+   "thief|lv30|r": 83,
+   "thief|lv45|d": 84,
+   "thief|lv45|u": 85,
+   "thief|lv45|l": 86,
+   "thief|lv45|r": 87,
+   "thief|lv60|d": 88,
+   "thief|lv60|u": 89,
+   "thief|lv60|l": 90,
+   "thief|lv60|r": 91,
+   "thief|lv75|d": 92,
+   "thief|lv75|u": 93,
+   "thief|lv75|l": 94,
+   "thief|lv75|r": 95
+  }
+ },
+ "heroAtk": {
+  "file": "hero_atk.webp",
+  "cell": [
+   176,
+   128
+  ],
+  "cols": 5,
+  "rows": {
+   "warrior|lv01": 0,
+   "warrior|lv15": 1,
+   "warrior|lv30": 2,
+   "warrior|lv45": 3,
+   "warrior|lv60": 4,
+   "warrior|lv75": 5,
+   "archer|lv01": 6,
+   "archer|lv15": 7,
+   "archer|lv30": 8,
+   "archer|lv45": 9,
+   "archer|lv60": 10,
+   "archer|lv75": 11,
+   "mage|lv01": 12,
+   "mage|lv15": 13,
+   "mage|lv30": 14,
+   "mage|lv45": 15,
+   "mage|lv60": 16,
+   "mage|lv75": 17,
+   "thief|lv01": 18,
+   "thief|lv15": 19,
+   "thief|lv30": 20,
+   "thief|lv45": 21,
+   "thief|lv60": 22,
+   "thief|lv75": 23
+  }
+ },
+ "heroBody": {
+  "file": "hero_body.webp",
+  "cell": [
+   384,
+   512
+  ],
+  "clsRow": {
+   "warrior": 0,
+   "archer": 1,
+   "mage": 2,
+   "thief": 3
+  },
+  "tierCol": {
+   "lv01": 0,
+   "lv15": 1,
+   "lv30": 2,
+   "lv45": 3,
+   "lv60": 4,
+   "lv75": 5
+  }
+ },
+ "mobs": {
+  "cell": [
+   128,
+   128
+  ],
+  "cols": 4,
+  "anims": [
+   "idle",
+   "walk",
+   "attack",
+   "death"
+  ],
+  "rows": {
+   "bandit": [
+    0,
+    0
+   ],
+   "boar": [
+    0,
+    4
+   ],
+   "boneKnight": [
+    0,
+    8
+   ],
+   "chronoGolem": [
+    0,
+    12
+   ],
+   "clockWraith": [
+    0,
+    16
+   ],
+   "crab": [
+    0,
+    20
+   ],
+   "drowned": [
+    0,
+    24
+   ],
+   "eliteGuard": [
+    0,
+    28
+   ],
+   "emberImp": [
+    0,
+    32
+   ],
+   "forestSprite": [
+    0,
+    36
+   ],
+   "frostWolf": [
+    0,
+    40
+   ],
+   "giantBeetle": [
+    0,
+    44
+   ],
+   "goblinRaider": [
+    0,
+    48
+   ],
+   "guardianStatue": [
+    0,
+    52
+   ],
+   "hellhound": [
+    0,
+    56
+   ],
+   "iceGolem": [
+    1,
+    0
+   ],
+   "iceSlime": [
+    1,
+    4
+   ],
+   "imp": [
+    1,
+    8
+   ],
+   "jellyfish": [
+    1,
+    12
+   ],
+   "lavaGolem": [
+    1,
+    16
+   ],
+   "lightWisp": [
+    1,
+    20
+   ],
+   "magmaHound": [
+    1,
+    24
+   ],
+   "merman": [
+    1,
+    28
+   ],
+   "mirrorKnight": [
+    1,
+    32
+   ],
+   "mossSlime": [
+    1,
+    36
+   ],
+   "mummy": [
+    1,
+    40
+   ],
+   "mushroom": [
+    1,
+    44
+   ],
+   "nebulaWisp": [
+    1,
+    48
+   ],
+   "panther": [
+    1,
+    52
+   ],
+   "salamander": [
+    1,
+    56
+   ],
+   "sandDog": [
+    2,
+    0
+   ],
+   "sandLizard": [
+    2,
+    4
+   ],
+   "sandScorpion": [
+    2,
+    8
+   ],
+   "sandSlime": [
+    2,
+    12
+   ],
+   "sandWorm": [
+    2,
+    16
+   ],
+   "scorpion": [
+    2,
+    20
+   ],
+   "seraph": [
+    2,
+    24
+   ],
+   "shark": [
+    2,
+    28
+   ],
+   "sphinxHound": [
+    2,
+    32
+   ],
+   "starSerpent": [
+    2,
+    36
+   ],
+   "stoneGolem": [
+    2,
+    40
+   ],
+   "tormentor": [
+    2,
+    44
+   ],
+   "treant": [
+    2,
+    48
+   ],
+   "venomSpider": [
+    2,
+    52
+   ],
+   "vineCrawler": [
+    2,
+    56
+   ],
+   "voidling": [
+    3,
+    0
+   ],
+   "wolf": [
+    3,
+    4
+   ],
+   "yeti": [
+    3,
+    8
+   ],
+   "anel": [
+    3,
+    12
+   ],
+   "grunel": [
+    3,
+    16
+   ],
+   "grysha": [
+    3,
+    20
+   ],
+   "ivar": [
+    3,
+    24
+   ],
+   "kaul": [
+    3,
+    28
+   ],
+   "kephra": [
+    3,
+    32
+   ],
+   "morg": [
+    3,
+    36
+   ],
+   "nel": [
+    3,
+    40
+   ],
+   "riel": [
+    3,
+    44
+   ],
+   "skadi": [
+    3,
+    48
+   ],
+   "thamos": [
+    3,
+    52
+   ]
+  },
+  "files": [
+   "mobs_1.webp",
+   "mobs_2.webp",
+   "mobs_3.webp",
+   "mobs_4.webp"
+  ]
+ },
+ "boss": {
+  "file": "boss.webp",
+  "cell": [
+   256,
+   256
+  ],
+  "cols": 4,
+  "anims": [
+   "idle",
+   "walk",
+   "attack",
+   "death"
+  ],
+  "rows": {
+   "karnak": 0,
+   "elderEnt": 4,
+   "primeGuardian": 8,
+   "tideLord": 12,
+   "sunSphinx": 16,
+   "frostKnight": 20,
+   "flameTyant": 24,
+   "celestialWarden": 28,
+   "fallenSovereign": 32,
+   "chronos": 36,
+   "dawnEater": 40
+  }
+ },
+ "maps": {
+  "1": {
+   "town": "map_ep01_town.webp",
+   "field": "map_ep01_field.webp",
+   "props": "ep01_props.webp"
+  },
+  "2": {
+   "town": "map_ep02_town.webp",
+   "field": "map_ep02_field.webp",
+   "props": "ep02_props.webp"
+  },
+  "3": {
+   "town": "map_ep03_town.webp",
+   "field": "map_ep03_field.webp",
+   "props": "ep03_props.webp"
+  },
+  "4": {
+   "town": "map_ep04_town.webp",
+   "field": "map_ep04_field.webp",
+   "props": "ep04_props.webp"
+  },
+  "5": {
+   "town": "map_ep05_town.webp",
+   "field": "map_ep05_field.webp",
+   "props": "ep05_props.webp"
+  },
+  "6": {
+   "town": "map_ep06_town.webp",
+   "field": "map_ep06_field.webp",
+   "props": "ep06_props.webp"
+  },
+  "7": {
+   "town": "map_ep07_town.webp",
+   "field": "map_ep07_field.webp",
+   "props": "ep07_props.webp"
+  },
+  "8": {
+   "town": "map_ep08_town.webp",
+   "field": "map_ep08_field.webp",
+   "props": "ep08_props.webp"
+  },
+  "9": {
+   "town": "map_ep09_town.webp",
+   "field": "map_ep09_field.webp",
+   "props": "ep09_props.webp"
+  },
+  "10": {
+   "town": "map_ep10_town.webp",
+   "field": "map_ep10_field.webp",
+   "props": "ep10_props.webp"
+  },
+  "11": {
+   "town": "map_ep11_town.webp",
+   "field": "map_ep11_field.webp",
+   "props": "ep11_props.webp"
+  }
+ },
+ "rooms": {
+  "1": "room_01_karnak.webp",
+  "karnak": "room_01_karnak.webp",
+  "2": "room_02_eldros.webp",
+  "elderEnt": "room_02_eldros.webp",
+  "3": "room_03_gram.webp",
+  "primeGuardian": "room_03_gram.webp",
+  "4": "room_04_aquaron.webp",
+  "tideLord": "room_04_aquaron.webp",
+  "5": "room_05_rasol.webp",
+  "sunSphinx": "room_05_rasol.webp",
+  "6": "room_06_valt.webp",
+  "frostKnight": "room_06_valt.webp",
+  "7": "room_07_ignir.webp",
+  "flameTyant": "room_07_ignir.webp",
+  "8": "room_08_seraphim.webp",
+  "celestialWarden": "room_08_seraphim.webp",
+  "9": "room_09_belzeros.webp",
+  "fallenSovereign": "room_09_belzeros.webp",
+  "10": "room_10_chronos.webp",
+  "chronos": "room_10_chronos.webp",
+  "11": "room_11_arka.webp",
+  "dawnEater": "room_11_arka.webp"
+ },
+ "cuts": {
+  "karnak": {
+   "intro": "cut_01_karnak_intro.webp",
+   "defeat": "cut_01_karnak_defeat.webp"
+  },
+  "1": {
+   "intro": "cut_01_karnak_intro.webp",
+   "defeat": "cut_01_karnak_defeat.webp"
+  },
+  "elderEnt": {
+   "intro": "cut_02_eldros_intro.webp",
+   "defeat": "cut_02_eldros_defeat.webp"
+  },
+  "2": {
+   "intro": "cut_02_eldros_intro.webp",
+   "defeat": "cut_02_eldros_defeat.webp"
+  },
+  "primeGuardian": {
+   "intro": "cut_03_gram_intro.webp",
+   "defeat": "cut_03_gram_defeat.webp"
+  },
+  "3": {
+   "intro": "cut_03_gram_intro.webp",
+   "defeat": "cut_03_gram_defeat.webp"
+  },
+  "tideLord": {
+   "intro": "cut_04_aquaron_intro.webp",
+   "defeat": "cut_04_aquaron_defeat.webp"
+  },
+  "4": {
+   "intro": "cut_04_aquaron_intro.webp",
+   "defeat": "cut_04_aquaron_defeat.webp"
+  },
+  "sunSphinx": {
+   "intro": "cut_05_rasol_intro.webp",
+   "defeat": "cut_05_rasol_defeat.webp"
+  },
+  "5": {
+   "intro": "cut_05_rasol_intro.webp",
+   "defeat": "cut_05_rasol_defeat.webp"
+  },
+  "frostKnight": {
+   "intro": "cut_06_valt_intro.webp",
+   "defeat": "cut_06_valt_defeat.webp"
+  },
+  "6": {
+   "intro": "cut_06_valt_intro.webp",
+   "defeat": "cut_06_valt_defeat.webp"
+  },
+  "flameTyant": {
+   "intro": "cut_07_ignir_intro.webp",
+   "defeat": "cut_07_ignir_defeat.webp"
+  },
+  "7": {
+   "intro": "cut_07_ignir_intro.webp",
+   "defeat": "cut_07_ignir_defeat.webp"
+  },
+  "celestialWarden": {
+   "intro": "cut_08_seraphim_intro.webp",
+   "defeat": "cut_08_seraphim_defeat.webp"
+  },
+  "8": {
+   "intro": "cut_08_seraphim_intro.webp",
+   "defeat": "cut_08_seraphim_defeat.webp"
+  },
+  "fallenSovereign": {
+   "intro": "cut_09_belzeros_intro.webp",
+   "defeat": "cut_09_belzeros_defeat.webp"
+  },
+  "9": {
+   "intro": "cut_09_belzeros_intro.webp",
+   "defeat": "cut_09_belzeros_defeat.webp"
+  },
+  "chronos": {
+   "intro": "cut_10_chronos_intro.webp",
+   "defeat": "cut_10_chronos_defeat.webp"
+  },
+  "10": {
+   "intro": "cut_10_chronos_intro.webp",
+   "defeat": "cut_10_chronos_defeat.webp"
+  },
+  "dawnEater": {
+   "intro": "cut_11_arka_intro.webp",
+   "defeat": "cut_11_arka_defeat.webp"
+  },
+  "11": {
+   "intro": "cut_11_arka_intro.webp",
+   "defeat": "cut_11_arka_defeat.webp"
+  }
+ },
+ "icons": {
+  "file": "icons.webp",
+  "cell": 80,
+  "cols": 16,
+  "rows": 18,
+  "map": {
+   "set:duskCarnak:armor": [
+    0,
+    0
+   ],
+   "set:duskCarnak:boots": [
+    1,
+    0
+   ],
+   "set:duskCarnak:cloak": [
+    2,
+    0
+   ],
+   "set:duskCarnak:gloves": [
+    3,
+    0
+   ],
+   "set:duskCarnak:helm": [
+    4,
+    0
+   ],
+   "set:duskCarnak:weapon:archer": [
+    5,
+    0
+   ],
+   "set:duskCarnak:weapon:mage": [
+    6,
+    0
+   ],
+   "set:duskCarnak:weapon:thief": [
+    7,
+    0
+   ],
+   "set:duskCarnak:weapon:warrior": [
+    8,
+    0
+   ],
+   "set:verdantWarden:amulet": [
+    9,
+    0
+   ],
+   "set:verdantWarden:armor": [
+    10,
+    0
+   ],
+   "set:verdantWarden:boots": [
+    11,
+    0
+   ],
+   "set:verdantWarden:gloves": [
+    12,
+    0
+   ],
+   "set:verdantWarden:helm": [
+    13,
+    0
+   ],
+   "set:verdantWarden:weapon:archer": [
+    14,
+    0
+   ],
+   "set:verdantWarden:weapon:mage": [
+    15,
+    0
+   ],
+   "set:verdantWarden:weapon:thief": [
+    0,
+    1
+   ],
+   "set:verdantWarden:weapon:warrior": [
+    1,
+    1
+   ],
+   "set:worldrootOath:armor": [
+    2,
+    1
+   ],
+   "set:worldrootOath:boots": [
+    3,
+    1
+   ],
+   "set:worldrootOath:cloak": [
+    4,
+    1
+   ],
+   "set:worldrootOath:gloves": [
+    5,
+    1
+   ],
+   "set:worldrootOath:helm": [
+    6,
+    1
+   ],
+   "set:worldrootOath:weapon:archer": [
+    7,
+    1
+   ],
+   "set:worldrootOath:weapon:mage": [
+    8,
+    1
+   ],
+   "set:worldrootOath:weapon:thief": [
+    9,
+    1
+   ],
+   "set:worldrootOath:weapon:warrior": [
+    10,
+    1
+   ],
+   "set:coralAbyss:armor": [
+    11,
+    1
+   ],
+   "set:coralAbyss:boots": [
+    12,
+    1
+   ],
+   "set:coralAbyss:gloves": [
+    13,
+    1
+   ],
+   "set:coralAbyss:helm": [
+    14,
+    1
+   ],
+   "set:coralAbyss:ring": [
+    15,
+    1
+   ],
+   "set:coralAbyss:weapon:archer": [
+    0,
+    2
+   ],
+   "set:coralAbyss:weapon:mage": [
+    1,
+    2
+   ],
+   "set:coralAbyss:weapon:thief": [
+    2,
+    2
+   ],
+   "set:coralAbyss:weapon:warrior": [
+    3,
+    2
+   ],
+   "set:undyingSun:armor": [
+    4,
+    2
+   ],
+   "set:undyingSun:boots": [
+    5,
+    2
+   ],
+   "set:undyingSun:cloak": [
+    6,
+    2
+   ],
+   "set:undyingSun:gloves": [
+    7,
+    2
+   ],
+   "set:undyingSun:helm": [
+    8,
+    2
+   ],
+   "set:undyingSun:weapon:archer": [
+    9,
+    2
+   ],
+   "set:undyingSun:weapon:mage": [
+    10,
+    2
+   ],
+   "set:undyingSun:weapon:thief": [
+    11,
+    2
+   ],
+   "set:undyingSun:weapon:warrior": [
+    12,
+    2
+   ],
+   "set:eternalFrost:amulet": [
+    13,
+    2
+   ],
+   "set:eternalFrost:armor": [
+    14,
+    2
+   ],
+   "set:eternalFrost:boots": [
+    15,
+    2
+   ],
+   "set:eternalFrost:gloves": [
+    0,
+    3
+   ],
+   "set:eternalFrost:helm": [
+    1,
+    3
+   ],
+   "set:eternalFrost:weapon:archer": [
+    2,
+    3
+   ],
+   "set:eternalFrost:weapon:mage": [
+    3,
+    3
+   ],
+   "set:eternalFrost:weapon:thief": [
+    4,
+    3
+   ],
+   "set:eternalFrost:weapon:warrior": [
+    5,
+    3
+   ],
+   "set:obsidianEmber:armor": [
+    6,
+    3
+   ],
+   "set:obsidianEmber:boots": [
+    7,
+    3
+   ],
+   "set:obsidianEmber:cloak": [
+    8,
+    3
+   ],
+   "set:obsidianEmber:gloves": [
+    9,
+    3
+   ],
+   "set:obsidianEmber:helm": [
+    10,
+    3
+   ],
+   "set:obsidianEmber:weapon:archer": [
+    11,
+    3
+   ],
+   "set:obsidianEmber:weapon:mage": [
+    12,
+    3
+   ],
+   "set:obsidianEmber:weapon:thief": [
+    13,
+    3
+   ],
+   "set:obsidianEmber:weapon:warrior": [
+    14,
+    3
+   ],
+   "set:skyZodiac:armor": [
+    15,
+    3
+   ],
+   "set:skyZodiac:boots": [
+    0,
+    4
+   ],
+   "set:skyZodiac:gloves": [
+    1,
+    4
+   ],
+   "set:skyZodiac:helm": [
+    2,
+    4
+   ],
+   "set:skyZodiac:ring": [
+    3,
+    4
+   ],
+   "set:skyZodiac:weapon:archer": [
+    4,
+    4
+   ],
+   "set:skyZodiac:weapon:mage": [
+    5,
+    4
+   ],
+   "set:skyZodiac:weapon:thief": [
+    6,
+    4
+   ],
+   "set:skyZodiac:weapon:warrior": [
+    7,
+    4
+   ],
+   "set:crimsonAbyss:amulet": [
+    8,
+    4
+   ],
+   "set:crimsonAbyss:armor": [
+    9,
+    4
+   ],
+   "set:crimsonAbyss:boots": [
+    10,
+    4
+   ],
+   "set:crimsonAbyss:gloves": [
+    11,
+    4
+   ],
+   "set:crimsonAbyss:helm": [
+    12,
+    4
+   ],
+   "set:crimsonAbyss:weapon:archer": [
+    13,
+    4
+   ],
+   "set:crimsonAbyss:weapon:mage": [
+    14,
+    4
+   ],
+   "set:crimsonAbyss:weapon:thief": [
+    15,
+    4
+   ],
+   "set:crimsonAbyss:weapon:warrior": [
+    0,
+    5
+   ],
+   "set:eternalHourglass:armor": [
+    1,
+    5
+   ],
+   "set:eternalHourglass:boots": [
+    2,
+    5
+   ],
+   "set:eternalHourglass:cloak": [
+    3,
+    5
+   ],
+   "set:eternalHourglass:gloves": [
+    4,
+    5
+   ],
+   "set:eternalHourglass:helm": [
+    5,
+    5
+   ],
+   "set:eternalHourglass:weapon:archer": [
+    6,
+    5
+   ],
+   "set:eternalHourglass:weapon:mage": [
+    7,
+    5
+   ],
+   "set:eternalHourglass:weapon:thief": [
+    8,
+    5
+   ],
+   "set:eternalHourglass:weapon:warrior": [
+    9,
+    5
+   ],
+   "set:astralSovereign:amulet": [
+    10,
+    5
+   ],
+   "set:astralSovereign:armor": [
+    11,
+    5
+   ],
+   "set:astralSovereign:boots": [
+    12,
+    5
+   ],
+   "set:astralSovereign:gloves": [
+    13,
+    5
+   ],
+   "set:astralSovereign:helm": [
+    14,
+    5
+   ],
+   "set:astralSovereign:weapon:archer": [
+    15,
+    5
+   ],
+   "set:astralSovereign:weapon:mage": [
+    0,
+    6
+   ],
+   "set:astralSovereign:weapon:thief": [
+    1,
+    6
+   ],
+   "set:astralSovereign:weapon:warrior": [
+    2,
+    6
+   ],
+   "skill:w_hit": [
+    3,
+    6
+   ],
+   "skill:w_guard": [
+    4,
+    6
+   ],
+   "skill:w_vigor": [
+    5,
+    6
+   ],
+   "skill:w_roar": [
+    6,
+    6
+   ],
+   "skill:w_moon": [
+    7,
+    6
+   ],
+   "skill:w_rush": [
+    8,
+    6
+   ],
+   "skill:b_rage": [
+    9,
+    6
+   ],
+   "skill:b_thirst": [
+    10,
+    6
+   ],
+   "skill:b_whirl": [
+    11,
+    6
+   ],
+   "skill:b_frenzy": [
+    12,
+    6
+   ],
+   "skill:b_slaughter": [
+    13,
+    6
+   ],
+   "skill:s_aura": [
+    14,
+    6
+   ],
+   "skill:s_master": [
+    15,
+    6
+   ],
+   "skill:s_lunge": [
+    0,
+    7
+   ],
+   "skill:s_stance": [
+    1,
+    7
+   ],
+   "skill:s_starfall": [
+    2,
+    7
+   ],
+   "skill:p_judge": [
+    3,
+    7
+   ],
+   "skill:p_aegis": [
+    4,
+    7
+   ],
+   "skill:p_heal": [
+    5,
+    7
+   ],
+   "skill:p_bless": [
+    6,
+    7
+   ],
+   "skill:p_verdict": [
+    7,
+    7
+   ],
+   "skill:x3_ber_a": [
+    8,
+    7
+   ],
+   "skill:x3_ber_p": [
+    9,
+    7
+   ],
+   "skill:x3_ber_b": [
+    10,
+    7
+   ],
+   "skill:x4_ber_a": [
+    11,
+    7
+   ],
+   "skill:x4_ber_p": [
+    12,
+    7
+   ],
+   "skill:x4_ber_b": [
+    13,
+    7
+   ],
+   "skill:x3_swd_a": [
+    14,
+    7
+   ],
+   "skill:x3_swd_p": [
+    15,
+    7
+   ],
+   "skill:x3_swd_b": [
+    0,
+    8
+   ],
+   "skill:x4_swd_a": [
+    1,
+    8
+   ],
+   "skill:x4_swd_p": [
+    2,
+    8
+   ],
+   "skill:x4_swd_b": [
+    3,
+    8
+   ],
+   "skill:x3_pal_a": [
+    4,
+    8
+   ],
+   "skill:x3_pal_p": [
+    5,
+    8
+   ],
+   "skill:x3_pal_b": [
+    6,
+    8
+   ],
+   "skill:x4_pal_a": [
+    7,
+    8
+   ],
+   "skill:x4_pal_p": [
+    8,
+    8
+   ],
+   "skill:x4_pal_b": [
+    9,
+    8
+   ],
+   "skill:a_triple": [
+    10,
+    8
+   ],
+   "skill:a_eye": [
+    11,
+    8
+   ],
+   "skill:a_step": [
+    12,
+    8
+   ],
+   "skill:a_hunt": [
+    13,
+    8
+   ],
+   "skill:a_focus": [
+    14,
+    8
+   ],
+   "skill:a_roll": [
+    15,
+    8
+   ],
+   "skill:l_pierce": [
+    0,
+    9
+   ],
+   "skill:l_mark": [
+    1,
+    9
+   ],
+   "skill:l_rain": [
+    2,
+    9
+   ],
+   "skill:l_wind": [
+    3,
+    9
+   ],
+   "skill:l_sky": [
+    4,
+    9
+   ],
+   "skill:c_bolt": [
+    5,
+    9
+   ],
+   "skill:c_load": [
+    6,
+    9
+   ],
+   "skill:c_burst": [
+    7,
+    9
+   ],
+   "skill:c_pierce": [
+    8,
+    9
+   ],
+   "skill:c_ruin": [
+    9,
+    9
+   ],
+   "skill:t_shadow": [
+    10,
+    9
+   ],
+   "skill:t_nimble": [
+    11,
+    9
+   ],
+   "skill:t_trap": [
+    12,
+    9
+   ],
+   "skill:t_track": [
+    13,
+    9
+   ],
+   "skill:t_kill": [
+    14,
+    9
+   ],
+   "skill:x3_lbw_a": [
+    15,
+    9
+   ],
+   "skill:x3_lbw_p": [
+    0,
+    10
+   ],
+   "skill:x3_lbw_b": [
+    1,
+    10
+   ],
+   "skill:x4_lbw_a": [
+    2,
+    10
+   ],
+   "skill:x4_lbw_p": [
+    3,
+    10
+   ],
+   "skill:x4_lbw_b": [
+    4,
+    10
+   ],
+   "skill:x3_cbw_a": [
+    5,
+    10
+   ],
+   "skill:x3_cbw_p": [
+    6,
+    10
+   ],
+   "skill:x3_cbw_b": [
+    7,
+    10
+   ],
+   "skill:x4_cbw_a": [
+    8,
+    10
+   ],
+   "skill:x4_cbw_p": [
+    9,
+    10
+   ],
+   "skill:x4_cbw_b": [
+    10,
+    10
+   ],
+   "skill:x3_sct_a": [
+    11,
+    10
+   ],
+   "skill:x3_sct_p": [
+    12,
+    10
+   ],
+   "skill:x3_sct_b": [
+    13,
+    10
+   ],
+   "skill:x4_sct_a": [
+    14,
+    10
+   ],
+   "skill:x4_sct_p": [
+    15,
+    10
+   ],
+   "skill:x4_sct_b": [
+    0,
+    11
+   ],
+   "skill:m_fire": [
+    1,
+    11
+   ],
+   "skill:m_mana": [
+    2,
+    11
+   ],
+   "skill:m_focus": [
+    3,
+    11
+   ],
+   "skill:m_awaken": [
+    4,
+    11
+   ],
+   "skill:m_ward": [
+    5,
+    11
+   ],
+   "skill:m_blink": [
+    6,
+    11
+   ],
+   "skill:f_ignite": [
+    7,
+    11
+   ],
+   "skill:f_storm": [
+    8,
+    11
+   ],
+   "skill:f_meteor": [
+    9,
+    11
+   ],
+   "skill:f_spirit": [
+    10,
+    11
+   ],
+   "skill:f_hell": [
+    11,
+    11
+   ],
+   "skill:i_shard": [
+    12,
+    11
+   ],
+   "skill:i_armor": [
+    13,
+    11
+   ],
+   "skill:i_storm": [
+    14,
+    11
+   ],
+   "skill:i_chill": [
+    15,
+    11
+   ],
+   "skill:i_zero": [
+    0,
+    12
+   ],
+   "skill:z_bolt": [
+    1,
+    12
+   ],
+   "skill:z_static": [
+    2,
+    12
+   ],
+   "skill:z_chain": [
+    3,
+    12
+   ],
+   "skill:z_surge": [
+    4,
+    12
+   ],
+   "skill:z_judge": [
+    5,
+    12
+   ],
+   "skill:x3_flm_a": [
+    6,
+    12
+   ],
+   "skill:x3_flm_p": [
+    7,
+    12
+   ],
+   "skill:x3_flm_b": [
+    8,
+    12
+   ],
+   "skill:x4_flm_a": [
+    9,
+    12
+   ],
+   "skill:x4_flm_p": [
+    10,
+    12
+   ],
+   "skill:x4_flm_b": [
+    11,
+    12
+   ],
+   "skill:x3_frs_a": [
+    12,
+    12
+   ],
+   "skill:x3_frs_p": [
+    13,
+    12
+   ],
+   "skill:x3_frs_b": [
+    14,
+    12
+   ],
+   "skill:x4_frs_a": [
+    15,
+    12
+   ],
+   "skill:x4_frs_p": [
+    0,
+    13
+   ],
+   "skill:x4_frs_b": [
+    1,
+    13
+   ],
+   "skill:x3_stm_a": [
+    2,
+    13
+   ],
+   "skill:x3_stm_p": [
+    3,
+    13
+   ],
+   "skill:x3_stm_b": [
+    4,
+    13
+   ],
+   "skill:x4_stm_a": [
+    5,
+    13
+   ],
+   "skill:x4_stm_p": [
+    6,
+    13
+   ],
+   "skill:x4_stm_b": [
+    7,
+    13
+   ],
+   "skill:t_edge": [
+    8,
+    13
+   ],
+   "skill:t_step": [
+    9,
+    13
+   ],
+   "skill:t_eye": [
+    10,
+    13
+   ],
+   "skill:t_venom": [
+    11,
+    13
+   ],
+   "skill:t_stab": [
+    12,
+    13
+   ],
+   "skill:t_shadowstep": [
+    13,
+    13
+   ],
+   "skill:as_mark": [
+    14,
+    13
+   ],
+   "skill:as_bleed": [
+    15,
+    13
+   ],
+   "skill:as_step": [
+    0,
+    14
+   ],
+   "skill:as_dead": [
+    1,
+    14
+   ],
+   "skill:as_exec": [
+    2,
+    14
+   ],
+   "skill:sh_twin": [
+    3,
+    14
+   ],
+   "skill:sh_haste": [
+    4,
+    14
+   ],
+   "skill:sh_focus": [
+    5,
+    14
+   ],
+   "skill:sh_clone": [
+    6,
+    14
+   ],
+   "skill:sh_master": [
+    7,
+    14
+   ],
+   "skill:nj_shuriken": [
+    8,
+    14
+   ],
+   "skill:nj_smoke": [
+    9,
+    14
+   ],
+   "skill:nj_poison": [
+    10,
+    14
+   ],
+   "skill:nj_clone": [
+    11,
+    14
+   ],
+   "skill:nj_wind": [
+    12,
+    14
+   ],
+   "skill:x3_asn_a": [
+    13,
+    14
+   ],
+   "skill:x3_asn_p": [
+    14,
+    14
+   ],
+   "skill:x3_asn_b": [
+    15,
+    14
+   ],
+   "skill:x4_asn_a": [
+    0,
+    15
+   ],
+   "skill:x4_asn_p": [
+    1,
+    15
+   ],
+   "skill:x4_asn_b": [
+    2,
+    15
+   ],
+   "skill:x3_shd_a": [
+    3,
+    15
+   ],
+   "skill:x3_shd_p": [
+    4,
+    15
+   ],
+   "skill:x3_shd_b": [
+    5,
+    15
+   ],
+   "skill:x4_shd_a": [
+    6,
+    15
+   ],
+   "skill:x4_shd_p": [
+    7,
+    15
+   ],
+   "skill:x4_shd_b": [
+    8,
+    15
+   ],
+   "skill:x3_nin_a": [
+    9,
+    15
+   ],
+   "skill:x3_nin_p": [
+    10,
+    15
+   ],
+   "skill:x3_nin_b": [
+    11,
+    15
+   ],
+   "skill:x4_nin_a": [
+    12,
+    15
+   ],
+   "skill:x4_nin_p": [
+    13,
+    15
+   ],
+   "skill:x4_nin_b": [
+    14,
+    15
+   ],
+   "con:hp_s": [
+    15,
+    15
+   ],
+   "con:hp_m": [
+    0,
+    16
+   ],
+   "con:hp_l": [
+    1,
+    16
+   ],
+   "con:hp_xl": [
+    2,
+    16
+   ],
+   "con:mp_s": [
+    3,
+    16
+   ],
+   "con:mp_m": [
+    4,
+    16
+   ],
+   "con:mp_l": [
+    5,
+    16
+   ],
+   "con:mp_xl": [
+    6,
+    16
+   ],
+   "con:elixir": [
+    7,
+    16
+   ],
+   "con:stone_normal": [
+    8,
+    16
+   ],
+   "con:stone_magic": [
+    9,
+    16
+   ],
+   "con:stone_rare": [
+    10,
+    16
+   ],
+   "con:stone_unique": [
+    11,
+    16
+   ],
+   "con:stone_legend": [
+    12,
+    16
+   ],
+   "con:stone_myth": [
+    13,
+    16
+   ],
+   "con:stone_relic": [
+    14,
+    16
+   ],
+   "con:whet": [
+    15,
+    16
+   ],
+   "con:scroll": [
+    0,
+    17
+   ],
+   "con:mat_hide": [
+    1,
+    17
+   ],
+   "con:mat_ore": [
+    2,
+    17
+   ],
+   "con:mat_wood": [
+    3,
+    17
+   ],
+   "con:mat_herb": [
+    4,
+    17
+   ],
+   "con:mat_crystal": [
+    5,
+    17
+   ],
+   "con:mat_essence": [
+    6,
+    17
+   ],
+   "con:mat_bone": [
+    7,
+    17
+   ],
+   "con:mat_manacore": [
+    8,
+    17
+   ],
+   "con:q_venomsac": [
+    9,
+    17
+   ],
+   "con:q_runeshard": [
+    10,
+    17
+   ]
+  }
+ },
+ "eq": {
+  "file": "eq.webp",
+  "cell": 72,
+  "cols": 16,
+  "map": {
+   "warrior|axe_lv01_g0": [
+    0,
+    0
+   ],
+   "warrior|axe_lv01_g1": [
+    1,
+    0
+   ],
+   "warrior|axe_lv01_g2": [
+    2,
+    0
+   ],
+   "warrior|axe_lv15_g0": [
+    3,
+    0
+   ],
+   "warrior|axe_lv15_g1": [
+    4,
+    0
+   ],
+   "warrior|axe_lv15_g2": [
+    5,
+    0
+   ],
+   "warrior|axe_lv15_g3": [
+    6,
+    0
+   ],
+   "warrior|axe_lv30_g0": [
+    7,
+    0
+   ],
+   "warrior|axe_lv30_g1": [
+    8,
+    0
+   ],
+   "warrior|axe_lv30_g2": [
+    9,
+    0
+   ],
+   "warrior|axe_lv30_g3": [
+    10,
+    0
+   ],
+   "warrior|axe_lv30_g4": [
+    11,
+    0
+   ],
+   "warrior|axe_lv45_g0": [
+    12,
+    0
+   ],
+   "warrior|axe_lv45_g1": [
+    13,
+    0
+   ],
+   "warrior|axe_lv45_g2": [
+    14,
+    0
+   ],
+   "warrior|axe_lv45_g3": [
+    15,
+    0
+   ],
+   "warrior|axe_lv45_g4": [
+    0,
+    1
+   ],
+   "warrior|axe_lv45_g5": [
+    1,
+    1
+   ],
+   "warrior|axe_lv60_g0": [
+    2,
+    1
+   ],
+   "warrior|axe_lv60_g1": [
+    3,
+    1
+   ],
+   "warrior|axe_lv60_g2": [
+    4,
+    1
+   ],
+   "warrior|axe_lv60_g3": [
+    5,
+    1
+   ],
+   "warrior|axe_lv60_g4": [
+    6,
+    1
+   ],
+   "warrior|axe_lv60_g5": [
+    7,
+    1
+   ],
+   "warrior|axe_lv60_g6": [
+    8,
+    1
+   ],
+   "warrior|axe_lv75_g0": [
+    9,
+    1
+   ],
+   "warrior|axe_lv75_g1": [
+    10,
+    1
+   ],
+   "warrior|axe_lv75_g2": [
+    11,
+    1
+   ],
+   "warrior|axe_lv75_g3": [
+    12,
+    1
+   ],
+   "warrior|axe_lv75_g4": [
+    13,
+    1
+   ],
+   "warrior|axe_lv75_g5": [
+    14,
+    1
+   ],
+   "warrior|axe_lv75_g6": [
+    15,
+    1
+   ],
+   "warrior|hammer_lv01_g0": [
+    0,
+    2
+   ],
+   "warrior|hammer_lv01_g1": [
+    1,
+    2
+   ],
+   "warrior|hammer_lv01_g2": [
+    2,
+    2
+   ],
+   "warrior|hammer_lv15_g0": [
+    3,
+    2
+   ],
+   "warrior|hammer_lv15_g1": [
+    4,
+    2
+   ],
+   "warrior|hammer_lv15_g2": [
+    5,
+    2
+   ],
+   "warrior|hammer_lv15_g3": [
+    6,
+    2
+   ],
+   "warrior|hammer_lv30_g0": [
+    7,
+    2
+   ],
+   "warrior|hammer_lv30_g1": [
+    8,
+    2
+   ],
+   "warrior|hammer_lv30_g2": [
+    9,
+    2
+   ],
+   "warrior|hammer_lv30_g3": [
+    10,
+    2
+   ],
+   "warrior|hammer_lv30_g4": [
+    11,
+    2
+   ],
+   "warrior|hammer_lv45_g0": [
+    12,
+    2
+   ],
+   "warrior|hammer_lv45_g1": [
+    13,
+    2
+   ],
+   "warrior|hammer_lv45_g2": [
+    14,
+    2
+   ],
+   "warrior|hammer_lv45_g3": [
+    15,
+    2
+   ],
+   "warrior|hammer_lv45_g4": [
+    0,
+    3
+   ],
+   "warrior|hammer_lv45_g5": [
+    1,
+    3
+   ],
+   "warrior|hammer_lv60_g0": [
+    2,
+    3
+   ],
+   "warrior|hammer_lv60_g1": [
+    3,
+    3
+   ],
+   "warrior|hammer_lv60_g2": [
+    4,
+    3
+   ],
+   "warrior|hammer_lv60_g3": [
+    5,
+    3
+   ],
+   "warrior|hammer_lv60_g4": [
+    6,
+    3
+   ],
+   "warrior|hammer_lv60_g5": [
+    7,
+    3
+   ],
+   "warrior|hammer_lv60_g6": [
+    8,
+    3
+   ],
+   "warrior|hammer_lv75_g0": [
+    9,
+    3
+   ],
+   "warrior|hammer_lv75_g1": [
+    10,
+    3
+   ],
+   "warrior|hammer_lv75_g2": [
+    11,
+    3
+   ],
+   "warrior|hammer_lv75_g3": [
+    12,
+    3
+   ],
+   "warrior|hammer_lv75_g4": [
+    13,
+    3
+   ],
+   "warrior|hammer_lv75_g5": [
+    14,
+    3
+   ],
+   "warrior|hammer_lv75_g6": [
+    15,
+    3
+   ],
+   "warrior|sword_lv01_g0": [
+    0,
+    4
+   ],
+   "warrior|sword_lv01_g1": [
+    1,
+    4
+   ],
+   "warrior|sword_lv01_g2": [
+    2,
+    4
+   ],
+   "warrior|sword_lv15_g0": [
+    3,
+    4
+   ],
+   "warrior|sword_lv15_g1": [
+    4,
+    4
+   ],
+   "warrior|sword_lv15_g2": [
+    5,
+    4
+   ],
+   "warrior|sword_lv15_g3": [
+    6,
+    4
+   ],
+   "warrior|sword_lv30_g0": [
+    7,
+    4
+   ],
+   "warrior|sword_lv30_g1": [
+    8,
+    4
+   ],
+   "warrior|sword_lv30_g2": [
+    9,
+    4
+   ],
+   "warrior|sword_lv30_g3": [
+    10,
+    4
+   ],
+   "warrior|sword_lv30_g4": [
+    11,
+    4
+   ],
+   "warrior|sword_lv45_g0": [
+    12,
+    4
+   ],
+   "warrior|sword_lv45_g1": [
+    13,
+    4
+   ],
+   "warrior|sword_lv45_g2": [
+    14,
+    4
+   ],
+   "warrior|sword_lv45_g3": [
+    15,
+    4
+   ],
+   "warrior|sword_lv45_g4": [
+    0,
+    5
+   ],
+   "warrior|sword_lv45_g5": [
+    1,
+    5
+   ],
+   "warrior|sword_lv60_g0": [
+    2,
+    5
+   ],
+   "warrior|sword_lv60_g1": [
+    3,
+    5
+   ],
+   "warrior|sword_lv60_g2": [
+    4,
+    5
+   ],
+   "warrior|sword_lv60_g3": [
+    5,
+    5
+   ],
+   "warrior|sword_lv60_g4": [
+    6,
+    5
+   ],
+   "warrior|sword_lv60_g5": [
+    7,
+    5
+   ],
+   "warrior|sword_lv60_g6": [
+    8,
+    5
+   ],
+   "warrior|sword_lv75_g0": [
+    9,
+    5
+   ],
+   "warrior|sword_lv75_g1": [
+    10,
+    5
+   ],
+   "warrior|sword_lv75_g2": [
+    11,
+    5
+   ],
+   "warrior|sword_lv75_g3": [
+    12,
+    5
+   ],
+   "warrior|sword_lv75_g4": [
+    13,
+    5
+   ],
+   "warrior|sword_lv75_g5": [
+    14,
+    5
+   ],
+   "warrior|sword_lv75_g6": [
+    15,
+    5
+   ],
+   "warrior|amulet_lv01_g0": [
+    0,
+    6
+   ],
+   "warrior|amulet_lv01_g1": [
+    1,
+    6
+   ],
+   "warrior|amulet_lv01_g2": [
+    2,
+    6
+   ],
+   "warrior|amulet_lv15_g0": [
+    3,
+    6
+   ],
+   "warrior|amulet_lv15_g1": [
+    4,
+    6
+   ],
+   "warrior|amulet_lv15_g2": [
+    5,
+    6
+   ],
+   "warrior|amulet_lv15_g3": [
+    6,
+    6
+   ],
+   "warrior|amulet_lv30_g0": [
+    7,
+    6
+   ],
+   "warrior|amulet_lv30_g1": [
+    8,
+    6
+   ],
+   "warrior|amulet_lv30_g2": [
+    9,
+    6
+   ],
+   "warrior|amulet_lv30_g3": [
+    10,
+    6
+   ],
+   "warrior|amulet_lv30_g4": [
+    11,
+    6
+   ],
+   "warrior|amulet_lv45_g0": [
+    12,
+    6
+   ],
+   "warrior|amulet_lv45_g1": [
+    13,
+    6
+   ],
+   "warrior|amulet_lv45_g2": [
+    14,
+    6
+   ],
+   "warrior|amulet_lv45_g3": [
+    15,
+    6
+   ],
+   "warrior|amulet_lv45_g4": [
+    0,
+    7
+   ],
+   "warrior|amulet_lv45_g5": [
+    1,
+    7
+   ],
+   "warrior|amulet_lv60_g0": [
+    2,
+    7
+   ],
+   "warrior|amulet_lv60_g1": [
+    3,
+    7
+   ],
+   "warrior|amulet_lv60_g2": [
+    4,
+    7
+   ],
+   "warrior|amulet_lv60_g3": [
+    5,
+    7
+   ],
+   "warrior|amulet_lv60_g4": [
+    6,
+    7
+   ],
+   "warrior|amulet_lv60_g5": [
+    7,
+    7
+   ],
+   "warrior|amulet_lv60_g6": [
+    8,
+    7
+   ],
+   "warrior|amulet_lv75_g0": [
+    9,
+    7
+   ],
+   "warrior|amulet_lv75_g1": [
+    10,
+    7
+   ],
+   "warrior|amulet_lv75_g2": [
+    11,
+    7
+   ],
+   "warrior|amulet_lv75_g3": [
+    12,
+    7
+   ],
+   "warrior|amulet_lv75_g4": [
+    13,
+    7
+   ],
+   "warrior|amulet_lv75_g5": [
+    14,
+    7
+   ],
+   "warrior|amulet_lv75_g6": [
+    15,
+    7
+   ],
+   "warrior|belt_lv01_g0": [
+    0,
+    8
+   ],
+   "warrior|belt_lv01_g1": [
+    1,
+    8
+   ],
+   "warrior|belt_lv01_g2": [
+    2,
+    8
+   ],
+   "warrior|belt_lv15_g0": [
+    3,
+    8
+   ],
+   "warrior|belt_lv15_g1": [
+    4,
+    8
+   ],
+   "warrior|belt_lv15_g2": [
+    5,
+    8
+   ],
+   "warrior|belt_lv15_g3": [
+    6,
+    8
+   ],
+   "warrior|belt_lv30_g0": [
+    7,
+    8
+   ],
+   "warrior|belt_lv30_g1": [
+    8,
+    8
+   ],
+   "warrior|belt_lv30_g2": [
+    9,
+    8
+   ],
+   "warrior|belt_lv30_g3": [
+    10,
+    8
+   ],
+   "warrior|belt_lv30_g4": [
+    11,
+    8
+   ],
+   "warrior|belt_lv45_g0": [
+    12,
+    8
+   ],
+   "warrior|belt_lv45_g1": [
+    13,
+    8
+   ],
+   "warrior|belt_lv45_g2": [
+    14,
+    8
+   ],
+   "warrior|belt_lv45_g3": [
+    15,
+    8
+   ],
+   "warrior|belt_lv45_g4": [
+    0,
+    9
+   ],
+   "warrior|belt_lv45_g5": [
+    1,
+    9
+   ],
+   "warrior|belt_lv60_g0": [
+    2,
+    9
+   ],
+   "warrior|belt_lv60_g1": [
+    3,
+    9
+   ],
+   "warrior|belt_lv60_g2": [
+    4,
+    9
+   ],
+   "warrior|belt_lv60_g3": [
+    5,
+    9
+   ],
+   "warrior|belt_lv60_g4": [
+    6,
+    9
+   ],
+   "warrior|belt_lv60_g5": [
+    7,
+    9
+   ],
+   "warrior|belt_lv60_g6": [
+    8,
+    9
+   ],
+   "warrior|belt_lv75_g0": [
+    9,
+    9
+   ],
+   "warrior|belt_lv75_g1": [
+    10,
+    9
+   ],
+   "warrior|belt_lv75_g2": [
+    11,
+    9
+   ],
+   "warrior|belt_lv75_g3": [
+    12,
+    9
+   ],
+   "warrior|belt_lv75_g4": [
+    13,
+    9
+   ],
+   "warrior|belt_lv75_g5": [
+    14,
+    9
+   ],
+   "warrior|belt_lv75_g6": [
+    15,
+    9
+   ],
+   "warrior|boots_lv01_g0": [
+    0,
+    10
+   ],
+   "warrior|boots_lv01_g1": [
+    1,
+    10
+   ],
+   "warrior|boots_lv01_g2": [
+    2,
+    10
+   ],
+   "warrior|boots_lv15_g0": [
+    3,
+    10
+   ],
+   "warrior|boots_lv15_g1": [
+    4,
+    10
+   ],
+   "warrior|boots_lv15_g2": [
+    5,
+    10
+   ],
+   "warrior|boots_lv15_g3": [
+    6,
+    10
+   ],
+   "warrior|boots_lv30_g0": [
+    7,
+    10
+   ],
+   "warrior|boots_lv30_g1": [
+    8,
+    10
+   ],
+   "warrior|boots_lv30_g2": [
+    9,
+    10
+   ],
+   "warrior|boots_lv30_g3": [
+    10,
+    10
+   ],
+   "warrior|boots_lv30_g4": [
+    11,
+    10
+   ],
+   "warrior|boots_lv45_g0": [
+    12,
+    10
+   ],
+   "warrior|boots_lv45_g1": [
+    13,
+    10
+   ],
+   "warrior|boots_lv45_g2": [
+    14,
+    10
+   ],
+   "warrior|boots_lv45_g3": [
+    15,
+    10
+   ],
+   "warrior|boots_lv45_g4": [
+    0,
+    11
+   ],
+   "warrior|boots_lv45_g5": [
+    1,
+    11
+   ],
+   "warrior|boots_lv60_g0": [
+    2,
+    11
+   ],
+   "warrior|boots_lv60_g1": [
+    3,
+    11
+   ],
+   "warrior|boots_lv60_g2": [
+    4,
+    11
+   ],
+   "warrior|boots_lv60_g3": [
+    5,
+    11
+   ],
+   "warrior|boots_lv60_g4": [
+    6,
+    11
+   ],
+   "warrior|boots_lv60_g5": [
+    7,
+    11
+   ],
+   "warrior|boots_lv60_g6": [
+    8,
+    11
+   ],
+   "warrior|boots_lv75_g0": [
+    9,
+    11
+   ],
+   "warrior|boots_lv75_g1": [
+    10,
+    11
+   ],
+   "warrior|boots_lv75_g2": [
+    11,
+    11
+   ],
+   "warrior|boots_lv75_g3": [
+    12,
+    11
+   ],
+   "warrior|boots_lv75_g4": [
+    13,
+    11
+   ],
+   "warrior|boots_lv75_g5": [
+    14,
+    11
+   ],
+   "warrior|boots_lv75_g6": [
+    15,
+    11
+   ],
+   "warrior|cloak_lv01_g0": [
+    0,
+    12
+   ],
+   "warrior|cloak_lv01_g1": [
+    1,
+    12
+   ],
+   "warrior|cloak_lv01_g2": [
+    2,
+    12
+   ],
+   "warrior|cloak_lv15_g0": [
+    3,
+    12
+   ],
+   "warrior|cloak_lv15_g1": [
+    4,
+    12
+   ],
+   "warrior|cloak_lv15_g2": [
+    5,
+    12
+   ],
+   "warrior|cloak_lv15_g3": [
+    6,
+    12
+   ],
+   "warrior|cloak_lv30_g0": [
+    7,
+    12
+   ],
+   "warrior|cloak_lv30_g1": [
+    8,
+    12
+   ],
+   "warrior|cloak_lv30_g2": [
+    9,
+    12
+   ],
+   "warrior|cloak_lv30_g3": [
+    10,
+    12
+   ],
+   "warrior|cloak_lv30_g4": [
+    11,
+    12
+   ],
+   "warrior|cloak_lv45_g0": [
+    12,
+    12
+   ],
+   "warrior|cloak_lv45_g1": [
+    13,
+    12
+   ],
+   "warrior|cloak_lv45_g2": [
+    14,
+    12
+   ],
+   "warrior|cloak_lv45_g3": [
+    15,
+    12
+   ],
+   "warrior|cloak_lv45_g4": [
+    0,
+    13
+   ],
+   "warrior|cloak_lv45_g5": [
+    1,
+    13
+   ],
+   "warrior|cloak_lv60_g0": [
+    2,
+    13
+   ],
+   "warrior|cloak_lv60_g1": [
+    3,
+    13
+   ],
+   "warrior|cloak_lv60_g2": [
+    4,
+    13
+   ],
+   "warrior|cloak_lv60_g3": [
+    5,
+    13
+   ],
+   "warrior|cloak_lv60_g4": [
+    6,
+    13
+   ],
+   "warrior|cloak_lv60_g5": [
+    7,
+    13
+   ],
+   "warrior|cloak_lv60_g6": [
+    8,
+    13
+   ],
+   "warrior|cloak_lv75_g0": [
+    9,
+    13
+   ],
+   "warrior|cloak_lv75_g1": [
+    10,
+    13
+   ],
+   "warrior|cloak_lv75_g2": [
+    11,
+    13
+   ],
+   "warrior|cloak_lv75_g3": [
+    12,
+    13
+   ],
+   "warrior|cloak_lv75_g4": [
+    13,
+    13
+   ],
+   "warrior|cloak_lv75_g5": [
+    14,
+    13
+   ],
+   "warrior|cloak_lv75_g6": [
+    15,
+    13
+   ],
+   "warrior|gloves_lv01_g0": [
+    0,
+    14
+   ],
+   "warrior|gloves_lv01_g1": [
+    1,
+    14
+   ],
+   "warrior|gloves_lv01_g2": [
+    2,
+    14
+   ],
+   "warrior|gloves_lv15_g0": [
+    3,
+    14
+   ],
+   "warrior|gloves_lv15_g1": [
+    4,
+    14
+   ],
+   "warrior|gloves_lv15_g2": [
+    5,
+    14
+   ],
+   "warrior|gloves_lv15_g3": [
+    6,
+    14
+   ],
+   "warrior|gloves_lv30_g0": [
+    7,
+    14
+   ],
+   "warrior|gloves_lv30_g1": [
+    8,
+    14
+   ],
+   "warrior|gloves_lv30_g2": [
+    9,
+    14
+   ],
+   "warrior|gloves_lv30_g3": [
+    10,
+    14
+   ],
+   "warrior|gloves_lv30_g4": [
+    11,
+    14
+   ],
+   "warrior|gloves_lv45_g0": [
+    12,
+    14
+   ],
+   "warrior|gloves_lv45_g1": [
+    13,
+    14
+   ],
+   "warrior|gloves_lv45_g2": [
+    14,
+    14
+   ],
+   "warrior|gloves_lv45_g3": [
+    15,
+    14
+   ],
+   "warrior|gloves_lv45_g4": [
+    0,
+    15
+   ],
+   "warrior|gloves_lv45_g5": [
+    1,
+    15
+   ],
+   "warrior|gloves_lv60_g0": [
+    2,
+    15
+   ],
+   "warrior|gloves_lv60_g1": [
+    3,
+    15
+   ],
+   "warrior|gloves_lv60_g2": [
+    4,
+    15
+   ],
+   "warrior|gloves_lv60_g3": [
+    5,
+    15
+   ],
+   "warrior|gloves_lv60_g4": [
+    6,
+    15
+   ],
+   "warrior|gloves_lv60_g5": [
+    7,
+    15
+   ],
+   "warrior|gloves_lv60_g6": [
+    8,
+    15
+   ],
+   "warrior|gloves_lv75_g0": [
+    9,
+    15
+   ],
+   "warrior|gloves_lv75_g1": [
+    10,
+    15
+   ],
+   "warrior|gloves_lv75_g2": [
+    11,
+    15
+   ],
+   "warrior|gloves_lv75_g3": [
+    12,
+    15
+   ],
+   "warrior|gloves_lv75_g4": [
+    13,
+    15
+   ],
+   "warrior|gloves_lv75_g5": [
+    14,
+    15
+   ],
+   "warrior|gloves_lv75_g6": [
+    15,
+    15
+   ],
+   "warrior|helm_lv01_g0": [
+    0,
+    16
+   ],
+   "warrior|helm_lv01_g1": [
+    1,
+    16
+   ],
+   "warrior|helm_lv01_g2": [
+    2,
+    16
+   ],
+   "warrior|helm_lv15_g0": [
+    3,
+    16
+   ],
+   "warrior|helm_lv15_g1": [
+    4,
+    16
+   ],
+   "warrior|helm_lv15_g2": [
+    5,
+    16
+   ],
+   "warrior|helm_lv15_g3": [
+    6,
+    16
+   ],
+   "warrior|helm_lv30_g0": [
+    7,
+    16
+   ],
+   "warrior|helm_lv30_g1": [
+    8,
+    16
+   ],
+   "warrior|helm_lv30_g2": [
+    9,
+    16
+   ],
+   "warrior|helm_lv30_g3": [
+    10,
+    16
+   ],
+   "warrior|helm_lv30_g4": [
+    11,
+    16
+   ],
+   "warrior|helm_lv45_g0": [
+    12,
+    16
+   ],
+   "warrior|helm_lv45_g1": [
+    13,
+    16
+   ],
+   "warrior|helm_lv45_g2": [
+    14,
+    16
+   ],
+   "warrior|helm_lv45_g3": [
+    15,
+    16
+   ],
+   "warrior|helm_lv45_g4": [
+    0,
+    17
+   ],
+   "warrior|helm_lv45_g5": [
+    1,
+    17
+   ],
+   "warrior|helm_lv60_g0": [
+    2,
+    17
+   ],
+   "warrior|helm_lv60_g1": [
+    3,
+    17
+   ],
+   "warrior|helm_lv60_g2": [
+    4,
+    17
+   ],
+   "warrior|helm_lv60_g3": [
+    5,
+    17
+   ],
+   "warrior|helm_lv60_g4": [
+    6,
+    17
+   ],
+   "warrior|helm_lv60_g5": [
+    7,
+    17
+   ],
+   "warrior|helm_lv60_g6": [
+    8,
+    17
+   ],
+   "warrior|helm_lv75_g0": [
+    9,
+    17
+   ],
+   "warrior|helm_lv75_g1": [
+    10,
+    17
+   ],
+   "warrior|helm_lv75_g2": [
+    11,
+    17
+   ],
+   "warrior|helm_lv75_g3": [
+    12,
+    17
+   ],
+   "warrior|helm_lv75_g4": [
+    13,
+    17
+   ],
+   "warrior|helm_lv75_g5": [
+    14,
+    17
+   ],
+   "warrior|helm_lv75_g6": [
+    15,
+    17
+   ],
+   "warrior|plate_lv01_g0": [
+    0,
+    18
+   ],
+   "warrior|plate_lv01_g1": [
+    1,
+    18
+   ],
+   "warrior|plate_lv01_g2": [
+    2,
+    18
+   ],
+   "warrior|plate_lv15_g0": [
+    3,
+    18
+   ],
+   "warrior|plate_lv15_g1": [
+    4,
+    18
+   ],
+   "warrior|plate_lv15_g2": [
+    5,
+    18
+   ],
+   "warrior|plate_lv15_g3": [
+    6,
+    18
+   ],
+   "warrior|plate_lv30_g0": [
+    7,
+    18
+   ],
+   "warrior|plate_lv30_g1": [
+    8,
+    18
+   ],
+   "warrior|plate_lv30_g2": [
+    9,
+    18
+   ],
+   "warrior|plate_lv30_g3": [
+    10,
+    18
+   ],
+   "warrior|plate_lv30_g4": [
+    11,
+    18
+   ],
+   "warrior|plate_lv45_g0": [
+    12,
+    18
+   ],
+   "warrior|plate_lv45_g1": [
+    13,
+    18
+   ],
+   "warrior|plate_lv45_g2": [
+    14,
+    18
+   ],
+   "warrior|plate_lv45_g3": [
+    15,
+    18
+   ],
+   "warrior|plate_lv45_g4": [
+    0,
+    19
+   ],
+   "warrior|plate_lv45_g5": [
+    1,
+    19
+   ],
+   "warrior|plate_lv60_g0": [
+    2,
+    19
+   ],
+   "warrior|plate_lv60_g1": [
+    3,
+    19
+   ],
+   "warrior|plate_lv60_g2": [
+    4,
+    19
+   ],
+   "warrior|plate_lv60_g3": [
+    5,
+    19
+   ],
+   "warrior|plate_lv60_g4": [
+    6,
+    19
+   ],
+   "warrior|plate_lv60_g5": [
+    7,
+    19
+   ],
+   "warrior|plate_lv60_g6": [
+    8,
+    19
+   ],
+   "warrior|plate_lv75_g0": [
+    9,
+    19
+   ],
+   "warrior|plate_lv75_g1": [
+    10,
+    19
+   ],
+   "warrior|plate_lv75_g2": [
+    11,
+    19
+   ],
+   "warrior|plate_lv75_g3": [
+    12,
+    19
+   ],
+   "warrior|plate_lv75_g4": [
+    13,
+    19
+   ],
+   "warrior|plate_lv75_g5": [
+    14,
+    19
+   ],
+   "warrior|plate_lv75_g6": [
+    15,
+    19
+   ],
+   "warrior|ring_lv01_g0": [
+    0,
+    20
+   ],
+   "warrior|ring_lv01_g1": [
+    1,
+    20
+   ],
+   "warrior|ring_lv01_g2": [
+    2,
+    20
+   ],
+   "warrior|ring_lv15_g0": [
+    3,
+    20
+   ],
+   "warrior|ring_lv15_g1": [
+    4,
+    20
+   ],
+   "warrior|ring_lv15_g2": [
+    5,
+    20
+   ],
+   "warrior|ring_lv15_g3": [
+    6,
+    20
+   ],
+   "warrior|ring_lv30_g0": [
+    7,
+    20
+   ],
+   "warrior|ring_lv30_g1": [
+    8,
+    20
+   ],
+   "warrior|ring_lv30_g2": [
+    9,
+    20
+   ],
+   "warrior|ring_lv30_g3": [
+    10,
+    20
+   ],
+   "warrior|ring_lv30_g4": [
+    11,
+    20
+   ],
+   "warrior|ring_lv45_g0": [
+    12,
+    20
+   ],
+   "warrior|ring_lv45_g1": [
+    13,
+    20
+   ],
+   "warrior|ring_lv45_g2": [
+    14,
+    20
+   ],
+   "warrior|ring_lv45_g3": [
+    15,
+    20
+   ],
+   "warrior|ring_lv45_g4": [
+    0,
+    21
+   ],
+   "warrior|ring_lv45_g5": [
+    1,
+    21
+   ],
+   "warrior|ring_lv60_g0": [
+    2,
+    21
+   ],
+   "warrior|ring_lv60_g1": [
+    3,
+    21
+   ],
+   "warrior|ring_lv60_g2": [
+    4,
+    21
+   ],
+   "warrior|ring_lv60_g3": [
+    5,
+    21
+   ],
+   "warrior|ring_lv60_g4": [
+    6,
+    21
+   ],
+   "warrior|ring_lv60_g5": [
+    7,
+    21
+   ],
+   "warrior|ring_lv60_g6": [
+    8,
+    21
+   ],
+   "warrior|ring_lv75_g0": [
+    9,
+    21
+   ],
+   "warrior|ring_lv75_g1": [
+    10,
+    21
+   ],
+   "warrior|ring_lv75_g2": [
+    11,
+    21
+   ],
+   "warrior|ring_lv75_g3": [
+    12,
+    21
+   ],
+   "warrior|ring_lv75_g4": [
+    13,
+    21
+   ],
+   "warrior|ring_lv75_g5": [
+    14,
+    21
+   ],
+   "warrior|ring_lv75_g6": [
+    15,
+    21
+   ],
+   "archer|bow_lv01_g0": [
+    0,
+    22
+   ],
+   "archer|bow_lv01_g1": [
+    1,
+    22
+   ],
+   "archer|bow_lv01_g2": [
+    2,
+    22
+   ],
+   "archer|bow_lv15_g0": [
+    3,
+    22
+   ],
+   "archer|bow_lv15_g1": [
+    4,
+    22
+   ],
+   "archer|bow_lv15_g2": [
+    5,
+    22
+   ],
+   "archer|bow_lv15_g3": [
+    6,
+    22
+   ],
+   "archer|bow_lv30_g0": [
+    7,
+    22
+   ],
+   "archer|bow_lv30_g1": [
+    8,
+    22
+   ],
+   "archer|bow_lv30_g2": [
+    9,
+    22
+   ],
+   "archer|bow_lv30_g3": [
+    10,
+    22
+   ],
+   "archer|bow_lv30_g4": [
+    11,
+    22
+   ],
+   "archer|bow_lv45_g0": [
+    12,
+    22
+   ],
+   "archer|bow_lv45_g1": [
+    13,
+    22
+   ],
+   "archer|bow_lv45_g2": [
+    14,
+    22
+   ],
+   "archer|bow_lv45_g3": [
+    15,
+    22
+   ],
+   "archer|bow_lv45_g4": [
+    0,
+    23
+   ],
+   "archer|bow_lv45_g5": [
+    1,
+    23
+   ],
+   "archer|bow_lv60_g0": [
+    2,
+    23
+   ],
+   "archer|bow_lv60_g1": [
+    3,
+    23
+   ],
+   "archer|bow_lv60_g2": [
+    4,
+    23
+   ],
+   "archer|bow_lv60_g3": [
+    5,
+    23
+   ],
+   "archer|bow_lv60_g4": [
+    6,
+    23
+   ],
+   "archer|bow_lv60_g5": [
+    7,
+    23
+   ],
+   "archer|bow_lv60_g6": [
+    8,
+    23
+   ],
+   "archer|bow_lv75_g0": [
+    9,
+    23
+   ],
+   "archer|bow_lv75_g1": [
+    10,
+    23
+   ],
+   "archer|bow_lv75_g2": [
+    11,
+    23
+   ],
+   "archer|bow_lv75_g3": [
+    12,
+    23
+   ],
+   "archer|bow_lv75_g4": [
+    13,
+    23
+   ],
+   "archer|bow_lv75_g5": [
+    14,
+    23
+   ],
+   "archer|bow_lv75_g6": [
+    15,
+    23
+   ],
+   "archer|crossbow_lv01_g0": [
+    0,
+    24
+   ],
+   "archer|crossbow_lv01_g1": [
+    1,
+    24
+   ],
+   "archer|crossbow_lv01_g2": [
+    2,
+    24
+   ],
+   "archer|crossbow_lv15_g0": [
+    3,
+    24
+   ],
+   "archer|crossbow_lv15_g1": [
+    4,
+    24
+   ],
+   "archer|crossbow_lv15_g2": [
+    5,
+    24
+   ],
+   "archer|crossbow_lv15_g3": [
+    6,
+    24
+   ],
+   "archer|crossbow_lv30_g0": [
+    7,
+    24
+   ],
+   "archer|crossbow_lv30_g1": [
+    8,
+    24
+   ],
+   "archer|crossbow_lv30_g2": [
+    9,
+    24
+   ],
+   "archer|crossbow_lv30_g3": [
+    10,
+    24
+   ],
+   "archer|crossbow_lv30_g4": [
+    11,
+    24
+   ],
+   "archer|crossbow_lv45_g0": [
+    12,
+    24
+   ],
+   "archer|crossbow_lv45_g1": [
+    13,
+    24
+   ],
+   "archer|crossbow_lv45_g2": [
+    14,
+    24
+   ],
+   "archer|crossbow_lv45_g3": [
+    15,
+    24
+   ],
+   "archer|crossbow_lv45_g4": [
+    0,
+    25
+   ],
+   "archer|crossbow_lv45_g5": [
+    1,
+    25
+   ],
+   "archer|crossbow_lv60_g0": [
+    2,
+    25
+   ],
+   "archer|crossbow_lv60_g1": [
+    3,
+    25
+   ],
+   "archer|crossbow_lv60_g2": [
+    4,
+    25
+   ],
+   "archer|crossbow_lv60_g3": [
+    5,
+    25
+   ],
+   "archer|crossbow_lv60_g4": [
+    6,
+    25
+   ],
+   "archer|crossbow_lv60_g5": [
+    7,
+    25
+   ],
+   "archer|crossbow_lv60_g6": [
+    8,
+    25
+   ],
+   "archer|crossbow_lv75_g0": [
+    9,
+    25
+   ],
+   "archer|crossbow_lv75_g1": [
+    10,
+    25
+   ],
+   "archer|crossbow_lv75_g2": [
+    11,
+    25
+   ],
+   "archer|crossbow_lv75_g3": [
+    12,
+    25
+   ],
+   "archer|crossbow_lv75_g4": [
+    13,
+    25
+   ],
+   "archer|crossbow_lv75_g5": [
+    14,
+    25
+   ],
+   "archer|crossbow_lv75_g6": [
+    15,
+    25
+   ],
+   "archer|dagger_lv01_g0": [
+    0,
+    26
+   ],
+   "archer|dagger_lv01_g1": [
+    1,
+    26
+   ],
+   "archer|dagger_lv01_g2": [
+    2,
+    26
+   ],
+   "archer|dagger_lv15_g0": [
+    3,
+    26
+   ],
+   "archer|dagger_lv15_g1": [
+    4,
+    26
+   ],
+   "archer|dagger_lv15_g2": [
+    5,
+    26
+   ],
+   "archer|dagger_lv15_g3": [
+    6,
+    26
+   ],
+   "archer|dagger_lv30_g0": [
+    7,
+    26
+   ],
+   "archer|dagger_lv30_g1": [
+    8,
+    26
+   ],
+   "archer|dagger_lv30_g2": [
+    9,
+    26
+   ],
+   "archer|dagger_lv30_g3": [
+    10,
+    26
+   ],
+   "archer|dagger_lv30_g4": [
+    11,
+    26
+   ],
+   "archer|dagger_lv45_g0": [
+    12,
+    26
+   ],
+   "archer|dagger_lv45_g1": [
+    13,
+    26
+   ],
+   "archer|dagger_lv45_g2": [
+    14,
+    26
+   ],
+   "archer|dagger_lv45_g3": [
+    15,
+    26
+   ],
+   "archer|dagger_lv45_g4": [
+    0,
+    27
+   ],
+   "archer|dagger_lv45_g5": [
+    1,
+    27
+   ],
+   "archer|dagger_lv60_g0": [
+    2,
+    27
+   ],
+   "archer|dagger_lv60_g1": [
+    3,
+    27
+   ],
+   "archer|dagger_lv60_g2": [
+    4,
+    27
+   ],
+   "archer|dagger_lv60_g3": [
+    5,
+    27
+   ],
+   "archer|dagger_lv60_g4": [
+    6,
+    27
+   ],
+   "archer|dagger_lv60_g5": [
+    7,
+    27
+   ],
+   "archer|dagger_lv60_g6": [
+    8,
+    27
+   ],
+   "archer|dagger_lv75_g0": [
+    9,
+    27
+   ],
+   "archer|dagger_lv75_g1": [
+    10,
+    27
+   ],
+   "archer|dagger_lv75_g2": [
+    11,
+    27
+   ],
+   "archer|dagger_lv75_g3": [
+    12,
+    27
+   ],
+   "archer|dagger_lv75_g4": [
+    13,
+    27
+   ],
+   "archer|dagger_lv75_g5": [
+    14,
+    27
+   ],
+   "archer|dagger_lv75_g6": [
+    15,
+    27
+   ],
+   "archer|amulet_lv01_g0": [
+    0,
+    28
+   ],
+   "archer|amulet_lv01_g1": [
+    1,
+    28
+   ],
+   "archer|amulet_lv01_g2": [
+    2,
+    28
+   ],
+   "archer|amulet_lv15_g0": [
+    3,
+    28
+   ],
+   "archer|amulet_lv15_g1": [
+    4,
+    28
+   ],
+   "archer|amulet_lv15_g2": [
+    5,
+    28
+   ],
+   "archer|amulet_lv15_g3": [
+    6,
+    28
+   ],
+   "archer|amulet_lv30_g0": [
+    7,
+    28
+   ],
+   "archer|amulet_lv30_g1": [
+    8,
+    28
+   ],
+   "archer|amulet_lv30_g2": [
+    9,
+    28
+   ],
+   "archer|amulet_lv30_g3": [
+    10,
+    28
+   ],
+   "archer|amulet_lv30_g4": [
+    11,
+    28
+   ],
+   "archer|amulet_lv45_g0": [
+    12,
+    28
+   ],
+   "archer|amulet_lv45_g1": [
+    13,
+    28
+   ],
+   "archer|amulet_lv45_g2": [
+    14,
+    28
+   ],
+   "archer|amulet_lv45_g3": [
+    15,
+    28
+   ],
+   "archer|amulet_lv45_g4": [
+    0,
+    29
+   ],
+   "archer|amulet_lv45_g5": [
+    1,
+    29
+   ],
+   "archer|amulet_lv60_g0": [
+    2,
+    29
+   ],
+   "archer|amulet_lv60_g1": [
+    3,
+    29
+   ],
+   "archer|amulet_lv60_g2": [
+    4,
+    29
+   ],
+   "archer|amulet_lv60_g3": [
+    5,
+    29
+   ],
+   "archer|amulet_lv60_g4": [
+    6,
+    29
+   ],
+   "archer|amulet_lv60_g5": [
+    7,
+    29
+   ],
+   "archer|amulet_lv60_g6": [
+    8,
+    29
+   ],
+   "archer|amulet_lv75_g0": [
+    9,
+    29
+   ],
+   "archer|amulet_lv75_g1": [
+    10,
+    29
+   ],
+   "archer|amulet_lv75_g2": [
+    11,
+    29
+   ],
+   "archer|amulet_lv75_g3": [
+    12,
+    29
+   ],
+   "archer|amulet_lv75_g4": [
+    13,
+    29
+   ],
+   "archer|amulet_lv75_g5": [
+    14,
+    29
+   ],
+   "archer|amulet_lv75_g6": [
+    15,
+    29
+   ],
+   "archer|belt_lv01_g0": [
+    0,
+    30
+   ],
+   "archer|belt_lv01_g1": [
+    1,
+    30
+   ],
+   "archer|belt_lv01_g2": [
+    2,
+    30
+   ],
+   "archer|belt_lv15_g0": [
+    3,
+    30
+   ],
+   "archer|belt_lv15_g1": [
+    4,
+    30
+   ],
+   "archer|belt_lv15_g2": [
+    5,
+    30
+   ],
+   "archer|belt_lv15_g3": [
+    6,
+    30
+   ],
+   "archer|belt_lv30_g0": [
+    7,
+    30
+   ],
+   "archer|belt_lv30_g1": [
+    8,
+    30
+   ],
+   "archer|belt_lv30_g2": [
+    9,
+    30
+   ],
+   "archer|belt_lv30_g3": [
+    10,
+    30
+   ],
+   "archer|belt_lv30_g4": [
+    11,
+    30
+   ],
+   "archer|belt_lv45_g0": [
+    12,
+    30
+   ],
+   "archer|belt_lv45_g1": [
+    13,
+    30
+   ],
+   "archer|belt_lv45_g2": [
+    14,
+    30
+   ],
+   "archer|belt_lv45_g3": [
+    15,
+    30
+   ],
+   "archer|belt_lv45_g4": [
+    0,
+    31
+   ],
+   "archer|belt_lv45_g5": [
+    1,
+    31
+   ],
+   "archer|belt_lv60_g0": [
+    2,
+    31
+   ],
+   "archer|belt_lv60_g1": [
+    3,
+    31
+   ],
+   "archer|belt_lv60_g2": [
+    4,
+    31
+   ],
+   "archer|belt_lv60_g3": [
+    5,
+    31
+   ],
+   "archer|belt_lv60_g4": [
+    6,
+    31
+   ],
+   "archer|belt_lv60_g5": [
+    7,
+    31
+   ],
+   "archer|belt_lv60_g6": [
+    8,
+    31
+   ],
+   "archer|belt_lv75_g0": [
+    9,
+    31
+   ],
+   "archer|belt_lv75_g1": [
+    10,
+    31
+   ],
+   "archer|belt_lv75_g2": [
+    11,
+    31
+   ],
+   "archer|belt_lv75_g3": [
+    12,
+    31
+   ],
+   "archer|belt_lv75_g4": [
+    13,
+    31
+   ],
+   "archer|belt_lv75_g5": [
+    14,
+    31
+   ],
+   "archer|belt_lv75_g6": [
+    15,
+    31
+   ],
+   "archer|boots_lv01_g0": [
+    0,
+    32
+   ],
+   "archer|boots_lv01_g1": [
+    1,
+    32
+   ],
+   "archer|boots_lv01_g2": [
+    2,
+    32
+   ],
+   "archer|boots_lv15_g0": [
+    3,
+    32
+   ],
+   "archer|boots_lv15_g1": [
+    4,
+    32
+   ],
+   "archer|boots_lv15_g2": [
+    5,
+    32
+   ],
+   "archer|boots_lv15_g3": [
+    6,
+    32
+   ],
+   "archer|boots_lv30_g0": [
+    7,
+    32
+   ],
+   "archer|boots_lv30_g1": [
+    8,
+    32
+   ],
+   "archer|boots_lv30_g2": [
+    9,
+    32
+   ],
+   "archer|boots_lv30_g3": [
+    10,
+    32
+   ],
+   "archer|boots_lv30_g4": [
+    11,
+    32
+   ],
+   "archer|boots_lv45_g0": [
+    12,
+    32
+   ],
+   "archer|boots_lv45_g1": [
+    13,
+    32
+   ],
+   "archer|boots_lv45_g2": [
+    14,
+    32
+   ],
+   "archer|boots_lv45_g3": [
+    15,
+    32
+   ],
+   "archer|boots_lv45_g4": [
+    0,
+    33
+   ],
+   "archer|boots_lv45_g5": [
+    1,
+    33
+   ],
+   "archer|boots_lv60_g0": [
+    2,
+    33
+   ],
+   "archer|boots_lv60_g1": [
+    3,
+    33
+   ],
+   "archer|boots_lv60_g2": [
+    4,
+    33
+   ],
+   "archer|boots_lv60_g3": [
+    5,
+    33
+   ],
+   "archer|boots_lv60_g4": [
+    6,
+    33
+   ],
+   "archer|boots_lv60_g5": [
+    7,
+    33
+   ],
+   "archer|boots_lv60_g6": [
+    8,
+    33
+   ],
+   "archer|boots_lv75_g0": [
+    9,
+    33
+   ],
+   "archer|boots_lv75_g1": [
+    10,
+    33
+   ],
+   "archer|boots_lv75_g2": [
+    11,
+    33
+   ],
+   "archer|boots_lv75_g3": [
+    12,
+    33
+   ],
+   "archer|boots_lv75_g4": [
+    13,
+    33
+   ],
+   "archer|boots_lv75_g5": [
+    14,
+    33
+   ],
+   "archer|boots_lv75_g6": [
+    15,
+    33
+   ],
+   "archer|cloak_lv01_g0": [
+    0,
+    34
+   ],
+   "archer|cloak_lv01_g1": [
+    1,
+    34
+   ],
+   "archer|cloak_lv01_g2": [
+    2,
+    34
+   ],
+   "archer|cloak_lv15_g0": [
+    3,
+    34
+   ],
+   "archer|cloak_lv15_g1": [
+    4,
+    34
+   ],
+   "archer|cloak_lv15_g2": [
+    5,
+    34
+   ],
+   "archer|cloak_lv15_g3": [
+    6,
+    34
+   ],
+   "archer|cloak_lv30_g0": [
+    7,
+    34
+   ],
+   "archer|cloak_lv30_g1": [
+    8,
+    34
+   ],
+   "archer|cloak_lv30_g2": [
+    9,
+    34
+   ],
+   "archer|cloak_lv30_g3": [
+    10,
+    34
+   ],
+   "archer|cloak_lv30_g4": [
+    11,
+    34
+   ],
+   "archer|cloak_lv45_g0": [
+    12,
+    34
+   ],
+   "archer|cloak_lv45_g1": [
+    13,
+    34
+   ],
+   "archer|cloak_lv45_g2": [
+    14,
+    34
+   ],
+   "archer|cloak_lv45_g3": [
+    15,
+    34
+   ],
+   "archer|cloak_lv45_g4": [
+    0,
+    35
+   ],
+   "archer|cloak_lv45_g5": [
+    1,
+    35
+   ],
+   "archer|cloak_lv60_g0": [
+    2,
+    35
+   ],
+   "archer|cloak_lv60_g1": [
+    3,
+    35
+   ],
+   "archer|cloak_lv60_g2": [
+    4,
+    35
+   ],
+   "archer|cloak_lv60_g3": [
+    5,
+    35
+   ],
+   "archer|cloak_lv60_g4": [
+    6,
+    35
+   ],
+   "archer|cloak_lv60_g5": [
+    7,
+    35
+   ],
+   "archer|cloak_lv60_g6": [
+    8,
+    35
+   ],
+   "archer|cloak_lv75_g0": [
+    9,
+    35
+   ],
+   "archer|cloak_lv75_g1": [
+    10,
+    35
+   ],
+   "archer|cloak_lv75_g2": [
+    11,
+    35
+   ],
+   "archer|cloak_lv75_g3": [
+    12,
+    35
+   ],
+   "archer|cloak_lv75_g4": [
+    13,
+    35
+   ],
+   "archer|cloak_lv75_g5": [
+    14,
+    35
+   ],
+   "archer|cloak_lv75_g6": [
+    15,
+    35
+   ],
+   "archer|gloves_lv01_g0": [
+    0,
+    36
+   ],
+   "archer|gloves_lv01_g1": [
+    1,
+    36
+   ],
+   "archer|gloves_lv01_g2": [
+    2,
+    36
+   ],
+   "archer|gloves_lv15_g0": [
+    3,
+    36
+   ],
+   "archer|gloves_lv15_g1": [
+    4,
+    36
+   ],
+   "archer|gloves_lv15_g2": [
+    5,
+    36
+   ],
+   "archer|gloves_lv15_g3": [
+    6,
+    36
+   ],
+   "archer|gloves_lv30_g0": [
+    7,
+    36
+   ],
+   "archer|gloves_lv30_g1": [
+    8,
+    36
+   ],
+   "archer|gloves_lv30_g2": [
+    9,
+    36
+   ],
+   "archer|gloves_lv30_g3": [
+    10,
+    36
+   ],
+   "archer|gloves_lv30_g4": [
+    11,
+    36
+   ],
+   "archer|gloves_lv45_g0": [
+    12,
+    36
+   ],
+   "archer|gloves_lv45_g1": [
+    13,
+    36
+   ],
+   "archer|gloves_lv45_g2": [
+    14,
+    36
+   ],
+   "archer|gloves_lv45_g3": [
+    15,
+    36
+   ],
+   "archer|gloves_lv45_g4": [
+    0,
+    37
+   ],
+   "archer|gloves_lv45_g5": [
+    1,
+    37
+   ],
+   "archer|gloves_lv60_g0": [
+    2,
+    37
+   ],
+   "archer|gloves_lv60_g1": [
+    3,
+    37
+   ],
+   "archer|gloves_lv60_g2": [
+    4,
+    37
+   ],
+   "archer|gloves_lv60_g3": [
+    5,
+    37
+   ],
+   "archer|gloves_lv60_g4": [
+    6,
+    37
+   ],
+   "archer|gloves_lv60_g5": [
+    7,
+    37
+   ],
+   "archer|gloves_lv60_g6": [
+    8,
+    37
+   ],
+   "archer|gloves_lv75_g0": [
+    9,
+    37
+   ],
+   "archer|gloves_lv75_g1": [
+    10,
+    37
+   ],
+   "archer|gloves_lv75_g2": [
+    11,
+    37
+   ],
+   "archer|gloves_lv75_g3": [
+    12,
+    37
+   ],
+   "archer|gloves_lv75_g4": [
+    13,
+    37
+   ],
+   "archer|gloves_lv75_g5": [
+    14,
+    37
+   ],
+   "archer|gloves_lv75_g6": [
+    15,
+    37
+   ],
+   "archer|helm_lv01_g0": [
+    0,
+    38
+   ],
+   "archer|helm_lv01_g1": [
+    1,
+    38
+   ],
+   "archer|helm_lv01_g2": [
+    2,
+    38
+   ],
+   "archer|helm_lv15_g0": [
+    3,
+    38
+   ],
+   "archer|helm_lv15_g1": [
+    4,
+    38
+   ],
+   "archer|helm_lv15_g2": [
+    5,
+    38
+   ],
+   "archer|helm_lv15_g3": [
+    6,
+    38
+   ],
+   "archer|helm_lv30_g0": [
+    7,
+    38
+   ],
+   "archer|helm_lv30_g1": [
+    8,
+    38
+   ],
+   "archer|helm_lv30_g2": [
+    9,
+    38
+   ],
+   "archer|helm_lv30_g3": [
+    10,
+    38
+   ],
+   "archer|helm_lv30_g4": [
+    11,
+    38
+   ],
+   "archer|helm_lv45_g0": [
+    12,
+    38
+   ],
+   "archer|helm_lv45_g1": [
+    13,
+    38
+   ],
+   "archer|helm_lv45_g2": [
+    14,
+    38
+   ],
+   "archer|helm_lv45_g3": [
+    15,
+    38
+   ],
+   "archer|helm_lv45_g4": [
+    0,
+    39
+   ],
+   "archer|helm_lv45_g5": [
+    1,
+    39
+   ],
+   "archer|helm_lv60_g0": [
+    2,
+    39
+   ],
+   "archer|helm_lv60_g1": [
+    3,
+    39
+   ],
+   "archer|helm_lv60_g2": [
+    4,
+    39
+   ],
+   "archer|helm_lv60_g3": [
+    5,
+    39
+   ],
+   "archer|helm_lv60_g4": [
+    6,
+    39
+   ],
+   "archer|helm_lv60_g5": [
+    7,
+    39
+   ],
+   "archer|helm_lv60_g6": [
+    8,
+    39
+   ],
+   "archer|helm_lv75_g0": [
+    9,
+    39
+   ],
+   "archer|helm_lv75_g1": [
+    10,
+    39
+   ],
+   "archer|helm_lv75_g2": [
+    11,
+    39
+   ],
+   "archer|helm_lv75_g3": [
+    12,
+    39
+   ],
+   "archer|helm_lv75_g4": [
+    13,
+    39
+   ],
+   "archer|helm_lv75_g5": [
+    14,
+    39
+   ],
+   "archer|helm_lv75_g6": [
+    15,
+    39
+   ],
+   "archer|plate_lv01_g0": [
+    0,
+    40
+   ],
+   "archer|plate_lv01_g1": [
+    1,
+    40
+   ],
+   "archer|plate_lv01_g2": [
+    2,
+    40
+   ],
+   "archer|plate_lv15_g0": [
+    3,
+    40
+   ],
+   "archer|plate_lv15_g1": [
+    4,
+    40
+   ],
+   "archer|plate_lv15_g2": [
+    5,
+    40
+   ],
+   "archer|plate_lv15_g3": [
+    6,
+    40
+   ],
+   "archer|plate_lv30_g0": [
+    7,
+    40
+   ],
+   "archer|plate_lv30_g1": [
+    8,
+    40
+   ],
+   "archer|plate_lv30_g2": [
+    9,
+    40
+   ],
+   "archer|plate_lv30_g3": [
+    10,
+    40
+   ],
+   "archer|plate_lv30_g4": [
+    11,
+    40
+   ],
+   "archer|plate_lv45_g0": [
+    12,
+    40
+   ],
+   "archer|plate_lv45_g1": [
+    13,
+    40
+   ],
+   "archer|plate_lv45_g2": [
+    14,
+    40
+   ],
+   "archer|plate_lv45_g3": [
+    15,
+    40
+   ],
+   "archer|plate_lv45_g4": [
+    0,
+    41
+   ],
+   "archer|plate_lv45_g5": [
+    1,
+    41
+   ],
+   "archer|plate_lv60_g0": [
+    2,
+    41
+   ],
+   "archer|plate_lv60_g1": [
+    3,
+    41
+   ],
+   "archer|plate_lv60_g2": [
+    4,
+    41
+   ],
+   "archer|plate_lv60_g3": [
+    5,
+    41
+   ],
+   "archer|plate_lv60_g4": [
+    6,
+    41
+   ],
+   "archer|plate_lv60_g5": [
+    7,
+    41
+   ],
+   "archer|plate_lv60_g6": [
+    8,
+    41
+   ],
+   "archer|plate_lv75_g0": [
+    9,
+    41
+   ],
+   "archer|plate_lv75_g1": [
+    10,
+    41
+   ],
+   "archer|plate_lv75_g2": [
+    11,
+    41
+   ],
+   "archer|plate_lv75_g3": [
+    12,
+    41
+   ],
+   "archer|plate_lv75_g4": [
+    13,
+    41
+   ],
+   "archer|plate_lv75_g5": [
+    14,
+    41
+   ],
+   "archer|plate_lv75_g6": [
+    15,
+    41
+   ],
+   "archer|ring_lv01_g0": [
+    0,
+    42
+   ],
+   "archer|ring_lv01_g1": [
+    1,
+    42
+   ],
+   "archer|ring_lv01_g2": [
+    2,
+    42
+   ],
+   "archer|ring_lv15_g0": [
+    3,
+    42
+   ],
+   "archer|ring_lv15_g1": [
+    4,
+    42
+   ],
+   "archer|ring_lv15_g2": [
+    5,
+    42
+   ],
+   "archer|ring_lv15_g3": [
+    6,
+    42
+   ],
+   "archer|ring_lv30_g0": [
+    7,
+    42
+   ],
+   "archer|ring_lv30_g1": [
+    8,
+    42
+   ],
+   "archer|ring_lv30_g2": [
+    9,
+    42
+   ],
+   "archer|ring_lv30_g3": [
+    10,
+    42
+   ],
+   "archer|ring_lv30_g4": [
+    11,
+    42
+   ],
+   "archer|ring_lv45_g0": [
+    12,
+    42
+   ],
+   "archer|ring_lv45_g1": [
+    13,
+    42
+   ],
+   "archer|ring_lv45_g2": [
+    14,
+    42
+   ],
+   "archer|ring_lv45_g3": [
+    15,
+    42
+   ],
+   "archer|ring_lv45_g4": [
+    0,
+    43
+   ],
+   "archer|ring_lv45_g5": [
+    1,
+    43
+   ],
+   "archer|ring_lv60_g0": [
+    2,
+    43
+   ],
+   "archer|ring_lv60_g1": [
+    3,
+    43
+   ],
+   "archer|ring_lv60_g2": [
+    4,
+    43
+   ],
+   "archer|ring_lv60_g3": [
+    5,
+    43
+   ],
+   "archer|ring_lv60_g4": [
+    6,
+    43
+   ],
+   "archer|ring_lv60_g5": [
+    7,
+    43
+   ],
+   "archer|ring_lv60_g6": [
+    8,
+    43
+   ],
+   "archer|ring_lv75_g0": [
+    9,
+    43
+   ],
+   "archer|ring_lv75_g1": [
+    10,
+    43
+   ],
+   "archer|ring_lv75_g2": [
+    11,
+    43
+   ],
+   "archer|ring_lv75_g3": [
+    12,
+    43
+   ],
+   "archer|ring_lv75_g4": [
+    13,
+    43
+   ],
+   "archer|ring_lv75_g5": [
+    14,
+    43
+   ],
+   "archer|ring_lv75_g6": [
+    15,
+    43
+   ],
+   "mage|orb_lv01_g0": [
+    0,
+    44
+   ],
+   "mage|orb_lv01_g1": [
+    1,
+    44
+   ],
+   "mage|orb_lv01_g2": [
+    2,
+    44
+   ],
+   "mage|orb_lv15_g0": [
+    3,
+    44
+   ],
+   "mage|orb_lv15_g1": [
+    4,
+    44
+   ],
+   "mage|orb_lv15_g2": [
+    5,
+    44
+   ],
+   "mage|orb_lv15_g3": [
+    6,
+    44
+   ],
+   "mage|orb_lv30_g0": [
+    7,
+    44
+   ],
+   "mage|orb_lv30_g1": [
+    8,
+    44
+   ],
+   "mage|orb_lv30_g2": [
+    9,
+    44
+   ],
+   "mage|orb_lv30_g3": [
+    10,
+    44
+   ],
+   "mage|orb_lv30_g4": [
+    11,
+    44
+   ],
+   "mage|orb_lv45_g0": [
+    12,
+    44
+   ],
+   "mage|orb_lv45_g1": [
+    13,
+    44
+   ],
+   "mage|orb_lv45_g2": [
+    14,
+    44
+   ],
+   "mage|orb_lv45_g3": [
+    15,
+    44
+   ],
+   "mage|orb_lv45_g4": [
+    0,
+    45
+   ],
+   "mage|orb_lv45_g5": [
+    1,
+    45
+   ],
+   "mage|orb_lv60_g0": [
+    2,
+    45
+   ],
+   "mage|orb_lv60_g1": [
+    3,
+    45
+   ],
+   "mage|orb_lv60_g2": [
+    4,
+    45
+   ],
+   "mage|orb_lv60_g3": [
+    5,
+    45
+   ],
+   "mage|orb_lv60_g4": [
+    6,
+    45
+   ],
+   "mage|orb_lv60_g5": [
+    7,
+    45
+   ],
+   "mage|orb_lv60_g6": [
+    8,
+    45
+   ],
+   "mage|orb_lv75_g0": [
+    9,
+    45
+   ],
+   "mage|orb_lv75_g1": [
+    10,
+    45
+   ],
+   "mage|orb_lv75_g2": [
+    11,
+    45
+   ],
+   "mage|orb_lv75_g3": [
+    12,
+    45
+   ],
+   "mage|orb_lv75_g4": [
+    13,
+    45
+   ],
+   "mage|orb_lv75_g5": [
+    14,
+    45
+   ],
+   "mage|orb_lv75_g6": [
+    15,
+    45
+   ],
+   "mage|staff_lv01_g0": [
+    0,
+    46
+   ],
+   "mage|staff_lv01_g1": [
+    1,
+    46
+   ],
+   "mage|staff_lv01_g2": [
+    2,
+    46
+   ],
+   "mage|staff_lv15_g0": [
+    3,
+    46
+   ],
+   "mage|staff_lv15_g1": [
+    4,
+    46
+   ],
+   "mage|staff_lv15_g2": [
+    5,
+    46
+   ],
+   "mage|staff_lv15_g3": [
+    6,
+    46
+   ],
+   "mage|staff_lv30_g0": [
+    7,
+    46
+   ],
+   "mage|staff_lv30_g1": [
+    8,
+    46
+   ],
+   "mage|staff_lv30_g2": [
+    9,
+    46
+   ],
+   "mage|staff_lv30_g3": [
+    10,
+    46
+   ],
+   "mage|staff_lv30_g4": [
+    11,
+    46
+   ],
+   "mage|staff_lv45_g0": [
+    12,
+    46
+   ],
+   "mage|staff_lv45_g1": [
+    13,
+    46
+   ],
+   "mage|staff_lv45_g2": [
+    14,
+    46
+   ],
+   "mage|staff_lv45_g3": [
+    15,
+    46
+   ],
+   "mage|staff_lv45_g4": [
+    0,
+    47
+   ],
+   "mage|staff_lv45_g5": [
+    1,
+    47
+   ],
+   "mage|staff_lv60_g0": [
+    2,
+    47
+   ],
+   "mage|staff_lv60_g1": [
+    3,
+    47
+   ],
+   "mage|staff_lv60_g2": [
+    4,
+    47
+   ],
+   "mage|staff_lv60_g3": [
+    5,
+    47
+   ],
+   "mage|staff_lv60_g4": [
+    6,
+    47
+   ],
+   "mage|staff_lv60_g5": [
+    7,
+    47
+   ],
+   "mage|staff_lv60_g6": [
+    8,
+    47
+   ],
+   "mage|staff_lv75_g0": [
+    9,
+    47
+   ],
+   "mage|staff_lv75_g1": [
+    10,
+    47
+   ],
+   "mage|staff_lv75_g2": [
+    11,
+    47
+   ],
+   "mage|staff_lv75_g3": [
+    12,
+    47
+   ],
+   "mage|staff_lv75_g4": [
+    13,
+    47
+   ],
+   "mage|staff_lv75_g5": [
+    14,
+    47
+   ],
+   "mage|staff_lv75_g6": [
+    15,
+    47
+   ],
+   "mage|wand_lv01_g0": [
+    0,
+    48
+   ],
+   "mage|wand_lv01_g1": [
+    1,
+    48
+   ],
+   "mage|wand_lv01_g2": [
+    2,
+    48
+   ],
+   "mage|wand_lv15_g0": [
+    3,
+    48
+   ],
+   "mage|wand_lv15_g1": [
+    4,
+    48
+   ],
+   "mage|wand_lv15_g2": [
+    5,
+    48
+   ],
+   "mage|wand_lv15_g3": [
+    6,
+    48
+   ],
+   "mage|wand_lv30_g0": [
+    7,
+    48
+   ],
+   "mage|wand_lv30_g1": [
+    8,
+    48
+   ],
+   "mage|wand_lv30_g2": [
+    9,
+    48
+   ],
+   "mage|wand_lv30_g3": [
+    10,
+    48
+   ],
+   "mage|wand_lv30_g4": [
+    11,
+    48
+   ],
+   "mage|wand_lv45_g0": [
+    12,
+    48
+   ],
+   "mage|wand_lv45_g1": [
+    13,
+    48
+   ],
+   "mage|wand_lv45_g2": [
+    14,
+    48
+   ],
+   "mage|wand_lv45_g3": [
+    15,
+    48
+   ],
+   "mage|wand_lv45_g4": [
+    0,
+    49
+   ],
+   "mage|wand_lv45_g5": [
+    1,
+    49
+   ],
+   "mage|wand_lv60_g0": [
+    2,
+    49
+   ],
+   "mage|wand_lv60_g1": [
+    3,
+    49
+   ],
+   "mage|wand_lv60_g2": [
+    4,
+    49
+   ],
+   "mage|wand_lv60_g3": [
+    5,
+    49
+   ],
+   "mage|wand_lv60_g4": [
+    6,
+    49
+   ],
+   "mage|wand_lv60_g5": [
+    7,
+    49
+   ],
+   "mage|wand_lv60_g6": [
+    8,
+    49
+   ],
+   "mage|wand_lv75_g0": [
+    9,
+    49
+   ],
+   "mage|wand_lv75_g1": [
+    10,
+    49
+   ],
+   "mage|wand_lv75_g2": [
+    11,
+    49
+   ],
+   "mage|wand_lv75_g3": [
+    12,
+    49
+   ],
+   "mage|wand_lv75_g4": [
+    13,
+    49
+   ],
+   "mage|wand_lv75_g5": [
+    14,
+    49
+   ],
+   "mage|wand_lv75_g6": [
+    15,
+    49
+   ],
+   "mage|amulet_lv01_g0": [
+    0,
+    50
+   ],
+   "mage|amulet_lv01_g1": [
+    1,
+    50
+   ],
+   "mage|amulet_lv01_g2": [
+    2,
+    50
+   ],
+   "mage|amulet_lv15_g0": [
+    3,
+    50
+   ],
+   "mage|amulet_lv15_g1": [
+    4,
+    50
+   ],
+   "mage|amulet_lv15_g2": [
+    5,
+    50
+   ],
+   "mage|amulet_lv15_g3": [
+    6,
+    50
+   ],
+   "mage|amulet_lv30_g0": [
+    7,
+    50
+   ],
+   "mage|amulet_lv30_g1": [
+    8,
+    50
+   ],
+   "mage|amulet_lv30_g2": [
+    9,
+    50
+   ],
+   "mage|amulet_lv30_g3": [
+    10,
+    50
+   ],
+   "mage|amulet_lv30_g4": [
+    11,
+    50
+   ],
+   "mage|amulet_lv45_g0": [
+    12,
+    50
+   ],
+   "mage|amulet_lv45_g1": [
+    13,
+    50
+   ],
+   "mage|amulet_lv45_g2": [
+    14,
+    50
+   ],
+   "mage|amulet_lv45_g3": [
+    15,
+    50
+   ],
+   "mage|amulet_lv45_g4": [
+    0,
+    51
+   ],
+   "mage|amulet_lv45_g5": [
+    1,
+    51
+   ],
+   "mage|amulet_lv60_g0": [
+    2,
+    51
+   ],
+   "mage|amulet_lv60_g1": [
+    3,
+    51
+   ],
+   "mage|amulet_lv60_g2": [
+    4,
+    51
+   ],
+   "mage|amulet_lv60_g3": [
+    5,
+    51
+   ],
+   "mage|amulet_lv60_g4": [
+    6,
+    51
+   ],
+   "mage|amulet_lv60_g5": [
+    7,
+    51
+   ],
+   "mage|amulet_lv60_g6": [
+    8,
+    51
+   ],
+   "mage|amulet_lv75_g0": [
+    9,
+    51
+   ],
+   "mage|amulet_lv75_g1": [
+    10,
+    51
+   ],
+   "mage|amulet_lv75_g2": [
+    11,
+    51
+   ],
+   "mage|amulet_lv75_g3": [
+    12,
+    51
+   ],
+   "mage|amulet_lv75_g4": [
+    13,
+    51
+   ],
+   "mage|amulet_lv75_g5": [
+    14,
+    51
+   ],
+   "mage|amulet_lv75_g6": [
+    15,
+    51
+   ],
+   "mage|belt_lv01_g0": [
+    0,
+    52
+   ],
+   "mage|belt_lv01_g1": [
+    1,
+    52
+   ],
+   "mage|belt_lv01_g2": [
+    2,
+    52
+   ],
+   "mage|belt_lv15_g0": [
+    3,
+    52
+   ],
+   "mage|belt_lv15_g1": [
+    4,
+    52
+   ],
+   "mage|belt_lv15_g2": [
+    5,
+    52
+   ],
+   "mage|belt_lv15_g3": [
+    6,
+    52
+   ],
+   "mage|belt_lv30_g0": [
+    7,
+    52
+   ],
+   "mage|belt_lv30_g1": [
+    8,
+    52
+   ],
+   "mage|belt_lv30_g2": [
+    9,
+    52
+   ],
+   "mage|belt_lv30_g3": [
+    10,
+    52
+   ],
+   "mage|belt_lv30_g4": [
+    11,
+    52
+   ],
+   "mage|belt_lv45_g0": [
+    12,
+    52
+   ],
+   "mage|belt_lv45_g1": [
+    13,
+    52
+   ],
+   "mage|belt_lv45_g2": [
+    14,
+    52
+   ],
+   "mage|belt_lv45_g3": [
+    15,
+    52
+   ],
+   "mage|belt_lv45_g4": [
+    0,
+    53
+   ],
+   "mage|belt_lv45_g5": [
+    1,
+    53
+   ],
+   "mage|belt_lv60_g0": [
+    2,
+    53
+   ],
+   "mage|belt_lv60_g1": [
+    3,
+    53
+   ],
+   "mage|belt_lv60_g2": [
+    4,
+    53
+   ],
+   "mage|belt_lv60_g3": [
+    5,
+    53
+   ],
+   "mage|belt_lv60_g4": [
+    6,
+    53
+   ],
+   "mage|belt_lv60_g5": [
+    7,
+    53
+   ],
+   "mage|belt_lv60_g6": [
+    8,
+    53
+   ],
+   "mage|belt_lv75_g0": [
+    9,
+    53
+   ],
+   "mage|belt_lv75_g1": [
+    10,
+    53
+   ],
+   "mage|belt_lv75_g2": [
+    11,
+    53
+   ],
+   "mage|belt_lv75_g3": [
+    12,
+    53
+   ],
+   "mage|belt_lv75_g4": [
+    13,
+    53
+   ],
+   "mage|belt_lv75_g5": [
+    14,
+    53
+   ],
+   "mage|belt_lv75_g6": [
+    15,
+    53
+   ],
+   "mage|boots_lv01_g0": [
+    0,
+    54
+   ],
+   "mage|boots_lv01_g1": [
+    1,
+    54
+   ],
+   "mage|boots_lv01_g2": [
+    2,
+    54
+   ],
+   "mage|boots_lv15_g0": [
+    3,
+    54
+   ],
+   "mage|boots_lv15_g1": [
+    4,
+    54
+   ],
+   "mage|boots_lv15_g2": [
+    5,
+    54
+   ],
+   "mage|boots_lv15_g3": [
+    6,
+    54
+   ],
+   "mage|boots_lv30_g0": [
+    7,
+    54
+   ],
+   "mage|boots_lv30_g1": [
+    8,
+    54
+   ],
+   "mage|boots_lv30_g2": [
+    9,
+    54
+   ],
+   "mage|boots_lv30_g3": [
+    10,
+    54
+   ],
+   "mage|boots_lv30_g4": [
+    11,
+    54
+   ],
+   "mage|boots_lv45_g0": [
+    12,
+    54
+   ],
+   "mage|boots_lv45_g1": [
+    13,
+    54
+   ],
+   "mage|boots_lv45_g2": [
+    14,
+    54
+   ],
+   "mage|boots_lv45_g3": [
+    15,
+    54
+   ],
+   "mage|boots_lv45_g4": [
+    0,
+    55
+   ],
+   "mage|boots_lv45_g5": [
+    1,
+    55
+   ],
+   "mage|boots_lv60_g0": [
+    2,
+    55
+   ],
+   "mage|boots_lv60_g1": [
+    3,
+    55
+   ],
+   "mage|boots_lv60_g2": [
+    4,
+    55
+   ],
+   "mage|boots_lv60_g3": [
+    5,
+    55
+   ],
+   "mage|boots_lv60_g4": [
+    6,
+    55
+   ],
+   "mage|boots_lv60_g5": [
+    7,
+    55
+   ],
+   "mage|boots_lv60_g6": [
+    8,
+    55
+   ],
+   "mage|boots_lv75_g0": [
+    9,
+    55
+   ],
+   "mage|boots_lv75_g1": [
+    10,
+    55
+   ],
+   "mage|boots_lv75_g2": [
+    11,
+    55
+   ],
+   "mage|boots_lv75_g3": [
+    12,
+    55
+   ],
+   "mage|boots_lv75_g4": [
+    13,
+    55
+   ],
+   "mage|boots_lv75_g5": [
+    14,
+    55
+   ],
+   "mage|boots_lv75_g6": [
+    15,
+    55
+   ],
+   "mage|cloak_lv01_g0": [
+    0,
+    56
+   ],
+   "mage|cloak_lv01_g1": [
+    1,
+    56
+   ],
+   "mage|cloak_lv01_g2": [
+    2,
+    56
+   ],
+   "mage|cloak_lv15_g0": [
+    3,
+    56
+   ],
+   "mage|cloak_lv15_g1": [
+    4,
+    56
+   ],
+   "mage|cloak_lv15_g2": [
+    5,
+    56
+   ],
+   "mage|cloak_lv15_g3": [
+    6,
+    56
+   ],
+   "mage|cloak_lv30_g0": [
+    7,
+    56
+   ],
+   "mage|cloak_lv30_g1": [
+    8,
+    56
+   ],
+   "mage|cloak_lv30_g2": [
+    9,
+    56
+   ],
+   "mage|cloak_lv30_g3": [
+    10,
+    56
+   ],
+   "mage|cloak_lv30_g4": [
+    11,
+    56
+   ],
+   "mage|cloak_lv45_g0": [
+    12,
+    56
+   ],
+   "mage|cloak_lv45_g1": [
+    13,
+    56
+   ],
+   "mage|cloak_lv45_g2": [
+    14,
+    56
+   ],
+   "mage|cloak_lv45_g3": [
+    15,
+    56
+   ],
+   "mage|cloak_lv45_g4": [
+    0,
+    57
+   ],
+   "mage|cloak_lv45_g5": [
+    1,
+    57
+   ],
+   "mage|cloak_lv60_g0": [
+    2,
+    57
+   ],
+   "mage|cloak_lv60_g1": [
+    3,
+    57
+   ],
+   "mage|cloak_lv60_g2": [
+    4,
+    57
+   ],
+   "mage|cloak_lv60_g3": [
+    5,
+    57
+   ],
+   "mage|cloak_lv60_g4": [
+    6,
+    57
+   ],
+   "mage|cloak_lv60_g5": [
+    7,
+    57
+   ],
+   "mage|cloak_lv60_g6": [
+    8,
+    57
+   ],
+   "mage|cloak_lv75_g0": [
+    9,
+    57
+   ],
+   "mage|cloak_lv75_g1": [
+    10,
+    57
+   ],
+   "mage|cloak_lv75_g2": [
+    11,
+    57
+   ],
+   "mage|cloak_lv75_g3": [
+    12,
+    57
+   ],
+   "mage|cloak_lv75_g4": [
+    13,
+    57
+   ],
+   "mage|cloak_lv75_g5": [
+    14,
+    57
+   ],
+   "mage|cloak_lv75_g6": [
+    15,
+    57
+   ],
+   "mage|gloves_lv01_g0": [
+    0,
+    58
+   ],
+   "mage|gloves_lv01_g1": [
+    1,
+    58
+   ],
+   "mage|gloves_lv01_g2": [
+    2,
+    58
+   ],
+   "mage|gloves_lv15_g0": [
+    3,
+    58
+   ],
+   "mage|gloves_lv15_g1": [
+    4,
+    58
+   ],
+   "mage|gloves_lv15_g2": [
+    5,
+    58
+   ],
+   "mage|gloves_lv15_g3": [
+    6,
+    58
+   ],
+   "mage|gloves_lv30_g0": [
+    7,
+    58
+   ],
+   "mage|gloves_lv30_g1": [
+    8,
+    58
+   ],
+   "mage|gloves_lv30_g2": [
+    9,
+    58
+   ],
+   "mage|gloves_lv30_g3": [
+    10,
+    58
+   ],
+   "mage|gloves_lv30_g4": [
+    11,
+    58
+   ],
+   "mage|gloves_lv45_g0": [
+    12,
+    58
+   ],
+   "mage|gloves_lv45_g1": [
+    13,
+    58
+   ],
+   "mage|gloves_lv45_g2": [
+    14,
+    58
+   ],
+   "mage|gloves_lv45_g3": [
+    15,
+    58
+   ],
+   "mage|gloves_lv45_g4": [
+    0,
+    59
+   ],
+   "mage|gloves_lv45_g5": [
+    1,
+    59
+   ],
+   "mage|gloves_lv60_g0": [
+    2,
+    59
+   ],
+   "mage|gloves_lv60_g1": [
+    3,
+    59
+   ],
+   "mage|gloves_lv60_g2": [
+    4,
+    59
+   ],
+   "mage|gloves_lv60_g3": [
+    5,
+    59
+   ],
+   "mage|gloves_lv60_g4": [
+    6,
+    59
+   ],
+   "mage|gloves_lv60_g5": [
+    7,
+    59
+   ],
+   "mage|gloves_lv60_g6": [
+    8,
+    59
+   ],
+   "mage|gloves_lv75_g0": [
+    9,
+    59
+   ],
+   "mage|gloves_lv75_g1": [
+    10,
+    59
+   ],
+   "mage|gloves_lv75_g2": [
+    11,
+    59
+   ],
+   "mage|gloves_lv75_g3": [
+    12,
+    59
+   ],
+   "mage|gloves_lv75_g4": [
+    13,
+    59
+   ],
+   "mage|gloves_lv75_g5": [
+    14,
+    59
+   ],
+   "mage|gloves_lv75_g6": [
+    15,
+    59
+   ],
+   "mage|helm_lv01_g0": [
+    0,
+    60
+   ],
+   "mage|helm_lv01_g1": [
+    1,
+    60
+   ],
+   "mage|helm_lv01_g2": [
+    2,
+    60
+   ],
+   "mage|helm_lv15_g0": [
+    3,
+    60
+   ],
+   "mage|helm_lv15_g1": [
+    4,
+    60
+   ],
+   "mage|helm_lv15_g2": [
+    5,
+    60
+   ],
+   "mage|helm_lv15_g3": [
+    6,
+    60
+   ],
+   "mage|helm_lv30_g0": [
+    7,
+    60
+   ],
+   "mage|helm_lv30_g1": [
+    8,
+    60
+   ],
+   "mage|helm_lv30_g2": [
+    9,
+    60
+   ],
+   "mage|helm_lv30_g3": [
+    10,
+    60
+   ],
+   "mage|helm_lv30_g4": [
+    11,
+    60
+   ],
+   "mage|helm_lv45_g0": [
+    12,
+    60
+   ],
+   "mage|helm_lv45_g1": [
+    13,
+    60
+   ],
+   "mage|helm_lv45_g2": [
+    14,
+    60
+   ],
+   "mage|helm_lv45_g3": [
+    15,
+    60
+   ],
+   "mage|helm_lv45_g4": [
+    0,
+    61
+   ],
+   "mage|helm_lv45_g5": [
+    1,
+    61
+   ],
+   "mage|helm_lv60_g0": [
+    2,
+    61
+   ],
+   "mage|helm_lv60_g1": [
+    3,
+    61
+   ],
+   "mage|helm_lv60_g2": [
+    4,
+    61
+   ],
+   "mage|helm_lv60_g3": [
+    5,
+    61
+   ],
+   "mage|helm_lv60_g4": [
+    6,
+    61
+   ],
+   "mage|helm_lv60_g5": [
+    7,
+    61
+   ],
+   "mage|helm_lv60_g6": [
+    8,
+    61
+   ],
+   "mage|helm_lv75_g0": [
+    9,
+    61
+   ],
+   "mage|helm_lv75_g1": [
+    10,
+    61
+   ],
+   "mage|helm_lv75_g2": [
+    11,
+    61
+   ],
+   "mage|helm_lv75_g3": [
+    12,
+    61
+   ],
+   "mage|helm_lv75_g4": [
+    13,
+    61
+   ],
+   "mage|helm_lv75_g5": [
+    14,
+    61
+   ],
+   "mage|helm_lv75_g6": [
+    15,
+    61
+   ],
+   "mage|plate_lv01_g0": [
+    0,
+    62
+   ],
+   "mage|plate_lv01_g1": [
+    1,
+    62
+   ],
+   "mage|plate_lv01_g2": [
+    2,
+    62
+   ],
+   "mage|plate_lv15_g0": [
+    3,
+    62
+   ],
+   "mage|plate_lv15_g1": [
+    4,
+    62
+   ],
+   "mage|plate_lv15_g2": [
+    5,
+    62
+   ],
+   "mage|plate_lv15_g3": [
+    6,
+    62
+   ],
+   "mage|plate_lv30_g0": [
+    7,
+    62
+   ],
+   "mage|plate_lv30_g1": [
+    8,
+    62
+   ],
+   "mage|plate_lv30_g2": [
+    9,
+    62
+   ],
+   "mage|plate_lv30_g3": [
+    10,
+    62
+   ],
+   "mage|plate_lv30_g4": [
+    11,
+    62
+   ],
+   "mage|plate_lv45_g0": [
+    12,
+    62
+   ],
+   "mage|plate_lv45_g1": [
+    13,
+    62
+   ],
+   "mage|plate_lv45_g2": [
+    14,
+    62
+   ],
+   "mage|plate_lv45_g3": [
+    15,
+    62
+   ],
+   "mage|plate_lv45_g4": [
+    0,
+    63
+   ],
+   "mage|plate_lv45_g5": [
+    1,
+    63
+   ],
+   "mage|plate_lv60_g0": [
+    2,
+    63
+   ],
+   "mage|plate_lv60_g1": [
+    3,
+    63
+   ],
+   "mage|plate_lv60_g2": [
+    4,
+    63
+   ],
+   "mage|plate_lv60_g3": [
+    5,
+    63
+   ],
+   "mage|plate_lv60_g4": [
+    6,
+    63
+   ],
+   "mage|plate_lv60_g5": [
+    7,
+    63
+   ],
+   "mage|plate_lv60_g6": [
+    8,
+    63
+   ],
+   "mage|plate_lv75_g0": [
+    9,
+    63
+   ],
+   "mage|plate_lv75_g1": [
+    10,
+    63
+   ],
+   "mage|plate_lv75_g2": [
+    11,
+    63
+   ],
+   "mage|plate_lv75_g3": [
+    12,
+    63
+   ],
+   "mage|plate_lv75_g4": [
+    13,
+    63
+   ],
+   "mage|plate_lv75_g5": [
+    14,
+    63
+   ],
+   "mage|plate_lv75_g6": [
+    15,
+    63
+   ],
+   "mage|ring_lv01_g0": [
+    0,
+    64
+   ],
+   "mage|ring_lv01_g1": [
+    1,
+    64
+   ],
+   "mage|ring_lv01_g2": [
+    2,
+    64
+   ],
+   "mage|ring_lv15_g0": [
+    3,
+    64
+   ],
+   "mage|ring_lv15_g1": [
+    4,
+    64
+   ],
+   "mage|ring_lv15_g2": [
+    5,
+    64
+   ],
+   "mage|ring_lv15_g3": [
+    6,
+    64
+   ],
+   "mage|ring_lv30_g0": [
+    7,
+    64
+   ],
+   "mage|ring_lv30_g1": [
+    8,
+    64
+   ],
+   "mage|ring_lv30_g2": [
+    9,
+    64
+   ],
+   "mage|ring_lv30_g3": [
+    10,
+    64
+   ],
+   "mage|ring_lv30_g4": [
+    11,
+    64
+   ],
+   "mage|ring_lv45_g0": [
+    12,
+    64
+   ],
+   "mage|ring_lv45_g1": [
+    13,
+    64
+   ],
+   "mage|ring_lv45_g2": [
+    14,
+    64
+   ],
+   "mage|ring_lv45_g3": [
+    15,
+    64
+   ],
+   "mage|ring_lv45_g4": [
+    0,
+    65
+   ],
+   "mage|ring_lv45_g5": [
+    1,
+    65
+   ],
+   "mage|ring_lv60_g0": [
+    2,
+    65
+   ],
+   "mage|ring_lv60_g1": [
+    3,
+    65
+   ],
+   "mage|ring_lv60_g2": [
+    4,
+    65
+   ],
+   "mage|ring_lv60_g3": [
+    5,
+    65
+   ],
+   "mage|ring_lv60_g4": [
+    6,
+    65
+   ],
+   "mage|ring_lv60_g5": [
+    7,
+    65
+   ],
+   "mage|ring_lv60_g6": [
+    8,
+    65
+   ],
+   "mage|ring_lv75_g0": [
+    9,
+    65
+   ],
+   "mage|ring_lv75_g1": [
+    10,
+    65
+   ],
+   "mage|ring_lv75_g2": [
+    11,
+    65
+   ],
+   "mage|ring_lv75_g3": [
+    12,
+    65
+   ],
+   "mage|ring_lv75_g4": [
+    13,
+    65
+   ],
+   "mage|ring_lv75_g5": [
+    14,
+    65
+   ],
+   "mage|ring_lv75_g6": [
+    15,
+    65
+   ],
+   "thief|dagger_lv01_g0": [
+    0,
+    66
+   ],
+   "thief|dagger_lv01_g1": [
+    1,
+    66
+   ],
+   "thief|dagger_lv01_g2": [
+    2,
+    66
+   ],
+   "thief|dagger_lv15_g0": [
+    3,
+    66
+   ],
+   "thief|dagger_lv15_g1": [
+    4,
+    66
+   ],
+   "thief|dagger_lv15_g2": [
+    5,
+    66
+   ],
+   "thief|dagger_lv15_g3": [
+    6,
+    66
+   ],
+   "thief|dagger_lv30_g0": [
+    7,
+    66
+   ],
+   "thief|dagger_lv30_g1": [
+    8,
+    66
+   ],
+   "thief|dagger_lv30_g2": [
+    9,
+    66
+   ],
+   "thief|dagger_lv30_g3": [
+    10,
+    66
+   ],
+   "thief|dagger_lv30_g4": [
+    11,
+    66
+   ],
+   "thief|dagger_lv45_g0": [
+    12,
+    66
+   ],
+   "thief|dagger_lv45_g1": [
+    13,
+    66
+   ],
+   "thief|dagger_lv45_g2": [
+    14,
+    66
+   ],
+   "thief|dagger_lv45_g3": [
+    15,
+    66
+   ],
+   "thief|dagger_lv45_g4": [
+    0,
+    67
+   ],
+   "thief|dagger_lv45_g5": [
+    1,
+    67
+   ],
+   "thief|dagger_lv60_g0": [
+    2,
+    67
+   ],
+   "thief|dagger_lv60_g1": [
+    3,
+    67
+   ],
+   "thief|dagger_lv60_g2": [
+    4,
+    67
+   ],
+   "thief|dagger_lv60_g3": [
+    5,
+    67
+   ],
+   "thief|dagger_lv60_g4": [
+    6,
+    67
+   ],
+   "thief|dagger_lv60_g5": [
+    7,
+    67
+   ],
+   "thief|dagger_lv60_g6": [
+    8,
+    67
+   ],
+   "thief|dagger_lv75_g0": [
+    9,
+    67
+   ],
+   "thief|dagger_lv75_g1": [
+    10,
+    67
+   ],
+   "thief|dagger_lv75_g2": [
+    11,
+    67
+   ],
+   "thief|dagger_lv75_g3": [
+    12,
+    67
+   ],
+   "thief|dagger_lv75_g4": [
+    13,
+    67
+   ],
+   "thief|dagger_lv75_g5": [
+    14,
+    67
+   ],
+   "thief|dagger_lv75_g6": [
+    15,
+    67
+   ],
+   "thief|katar_lv01_g0": [
+    0,
+    68
+   ],
+   "thief|katar_lv01_g1": [
+    1,
+    68
+   ],
+   "thief|katar_lv01_g2": [
+    2,
+    68
+   ],
+   "thief|katar_lv15_g0": [
+    3,
+    68
+   ],
+   "thief|katar_lv15_g1": [
+    4,
+    68
+   ],
+   "thief|katar_lv15_g2": [
+    5,
+    68
+   ],
+   "thief|katar_lv15_g3": [
+    6,
+    68
+   ],
+   "thief|katar_lv30_g0": [
+    7,
+    68
+   ],
+   "thief|katar_lv30_g1": [
+    8,
+    68
+   ],
+   "thief|katar_lv30_g2": [
+    9,
+    68
+   ],
+   "thief|katar_lv30_g3": [
+    10,
+    68
+   ],
+   "thief|katar_lv30_g4": [
+    11,
+    68
+   ],
+   "thief|katar_lv45_g0": [
+    12,
+    68
+   ],
+   "thief|katar_lv45_g1": [
+    13,
+    68
+   ],
+   "thief|katar_lv45_g2": [
+    14,
+    68
+   ],
+   "thief|katar_lv45_g3": [
+    15,
+    68
+   ],
+   "thief|katar_lv45_g4": [
+    0,
+    69
+   ],
+   "thief|katar_lv45_g5": [
+    1,
+    69
+   ],
+   "thief|katar_lv60_g0": [
+    2,
+    69
+   ],
+   "thief|katar_lv60_g1": [
+    3,
+    69
+   ],
+   "thief|katar_lv60_g2": [
+    4,
+    69
+   ],
+   "thief|katar_lv60_g3": [
+    5,
+    69
+   ],
+   "thief|katar_lv60_g4": [
+    6,
+    69
+   ],
+   "thief|katar_lv60_g5": [
+    7,
+    69
+   ],
+   "thief|katar_lv60_g6": [
+    8,
+    69
+   ],
+   "thief|katar_lv75_g0": [
+    9,
+    69
+   ],
+   "thief|katar_lv75_g1": [
+    10,
+    69
+   ],
+   "thief|katar_lv75_g2": [
+    11,
+    69
+   ],
+   "thief|katar_lv75_g3": [
+    12,
+    69
+   ],
+   "thief|katar_lv75_g4": [
+    13,
+    69
+   ],
+   "thief|katar_lv75_g5": [
+    14,
+    69
+   ],
+   "thief|katar_lv75_g6": [
+    15,
+    69
+   ],
+   "thief|shuriken_lv01_g0": [
+    0,
+    70
+   ],
+   "thief|shuriken_lv01_g1": [
+    1,
+    70
+   ],
+   "thief|shuriken_lv01_g2": [
+    2,
+    70
+   ],
+   "thief|shuriken_lv15_g0": [
+    3,
+    70
+   ],
+   "thief|shuriken_lv15_g1": [
+    4,
+    70
+   ],
+   "thief|shuriken_lv15_g2": [
+    5,
+    70
+   ],
+   "thief|shuriken_lv15_g3": [
+    6,
+    70
+   ],
+   "thief|shuriken_lv30_g0": [
+    7,
+    70
+   ],
+   "thief|shuriken_lv30_g1": [
+    8,
+    70
+   ],
+   "thief|shuriken_lv30_g2": [
+    9,
+    70
+   ],
+   "thief|shuriken_lv30_g3": [
+    10,
+    70
+   ],
+   "thief|shuriken_lv30_g4": [
+    11,
+    70
+   ],
+   "thief|shuriken_lv45_g0": [
+    12,
+    70
+   ],
+   "thief|shuriken_lv45_g1": [
+    13,
+    70
+   ],
+   "thief|shuriken_lv45_g2": [
+    14,
+    70
+   ],
+   "thief|shuriken_lv45_g3": [
+    15,
+    70
+   ],
+   "thief|shuriken_lv45_g4": [
+    0,
+    71
+   ],
+   "thief|shuriken_lv45_g5": [
+    1,
+    71
+   ],
+   "thief|shuriken_lv60_g0": [
+    2,
+    71
+   ],
+   "thief|shuriken_lv60_g1": [
+    3,
+    71
+   ],
+   "thief|shuriken_lv60_g2": [
+    4,
+    71
+   ],
+   "thief|shuriken_lv60_g3": [
+    5,
+    71
+   ],
+   "thief|shuriken_lv60_g4": [
+    6,
+    71
+   ],
+   "thief|shuriken_lv60_g5": [
+    7,
+    71
+   ],
+   "thief|shuriken_lv60_g6": [
+    8,
+    71
+   ],
+   "thief|shuriken_lv75_g0": [
+    9,
+    71
+   ],
+   "thief|shuriken_lv75_g1": [
+    10,
+    71
+   ],
+   "thief|shuriken_lv75_g2": [
+    11,
+    71
+   ],
+   "thief|shuriken_lv75_g3": [
+    12,
+    71
+   ],
+   "thief|shuriken_lv75_g4": [
+    13,
+    71
+   ],
+   "thief|shuriken_lv75_g5": [
+    14,
+    71
+   ],
+   "thief|shuriken_lv75_g6": [
+    15,
+    71
+   ],
+   "thief|amulet_lv01_g0": [
+    0,
+    72
+   ],
+   "thief|amulet_lv01_g1": [
+    1,
+    72
+   ],
+   "thief|amulet_lv01_g2": [
+    2,
+    72
+   ],
+   "thief|amulet_lv15_g0": [
+    3,
+    72
+   ],
+   "thief|amulet_lv15_g1": [
+    4,
+    72
+   ],
+   "thief|amulet_lv15_g2": [
+    5,
+    72
+   ],
+   "thief|amulet_lv15_g3": [
+    6,
+    72
+   ],
+   "thief|amulet_lv30_g0": [
+    7,
+    72
+   ],
+   "thief|amulet_lv30_g1": [
+    8,
+    72
+   ],
+   "thief|amulet_lv30_g2": [
+    9,
+    72
+   ],
+   "thief|amulet_lv30_g3": [
+    10,
+    72
+   ],
+   "thief|amulet_lv30_g4": [
+    11,
+    72
+   ],
+   "thief|amulet_lv45_g0": [
+    12,
+    72
+   ],
+   "thief|amulet_lv45_g1": [
+    13,
+    72
+   ],
+   "thief|amulet_lv45_g2": [
+    14,
+    72
+   ],
+   "thief|amulet_lv45_g3": [
+    15,
+    72
+   ],
+   "thief|amulet_lv45_g4": [
+    0,
+    73
+   ],
+   "thief|amulet_lv45_g5": [
+    1,
+    73
+   ],
+   "thief|amulet_lv60_g0": [
+    2,
+    73
+   ],
+   "thief|amulet_lv60_g1": [
+    3,
+    73
+   ],
+   "thief|amulet_lv60_g2": [
+    4,
+    73
+   ],
+   "thief|amulet_lv60_g3": [
+    5,
+    73
+   ],
+   "thief|amulet_lv60_g4": [
+    6,
+    73
+   ],
+   "thief|amulet_lv60_g5": [
+    7,
+    73
+   ],
+   "thief|amulet_lv60_g6": [
+    8,
+    73
+   ],
+   "thief|amulet_lv75_g0": [
+    9,
+    73
+   ],
+   "thief|amulet_lv75_g1": [
+    10,
+    73
+   ],
+   "thief|amulet_lv75_g2": [
+    11,
+    73
+   ],
+   "thief|amulet_lv75_g3": [
+    12,
+    73
+   ],
+   "thief|amulet_lv75_g4": [
+    13,
+    73
+   ],
+   "thief|amulet_lv75_g5": [
+    14,
+    73
+   ],
+   "thief|amulet_lv75_g6": [
+    15,
+    73
+   ],
+   "thief|belt_lv01_g0": [
+    0,
+    74
+   ],
+   "thief|belt_lv01_g1": [
+    1,
+    74
+   ],
+   "thief|belt_lv01_g2": [
+    2,
+    74
+   ],
+   "thief|belt_lv15_g0": [
+    3,
+    74
+   ],
+   "thief|belt_lv15_g1": [
+    4,
+    74
+   ],
+   "thief|belt_lv15_g2": [
+    5,
+    74
+   ],
+   "thief|belt_lv15_g3": [
+    6,
+    74
+   ],
+   "thief|belt_lv30_g0": [
+    7,
+    74
+   ],
+   "thief|belt_lv30_g1": [
+    8,
+    74
+   ],
+   "thief|belt_lv30_g2": [
+    9,
+    74
+   ],
+   "thief|belt_lv30_g3": [
+    10,
+    74
+   ],
+   "thief|belt_lv30_g4": [
+    11,
+    74
+   ],
+   "thief|belt_lv45_g0": [
+    12,
+    74
+   ],
+   "thief|belt_lv45_g1": [
+    13,
+    74
+   ],
+   "thief|belt_lv45_g2": [
+    14,
+    74
+   ],
+   "thief|belt_lv45_g3": [
+    15,
+    74
+   ],
+   "thief|belt_lv45_g4": [
+    0,
+    75
+   ],
+   "thief|belt_lv45_g5": [
+    1,
+    75
+   ],
+   "thief|belt_lv60_g0": [
+    2,
+    75
+   ],
+   "thief|belt_lv60_g1": [
+    3,
+    75
+   ],
+   "thief|belt_lv60_g2": [
+    4,
+    75
+   ],
+   "thief|belt_lv60_g3": [
+    5,
+    75
+   ],
+   "thief|belt_lv60_g4": [
+    6,
+    75
+   ],
+   "thief|belt_lv60_g5": [
+    7,
+    75
+   ],
+   "thief|belt_lv60_g6": [
+    8,
+    75
+   ],
+   "thief|belt_lv75_g0": [
+    9,
+    75
+   ],
+   "thief|belt_lv75_g1": [
+    10,
+    75
+   ],
+   "thief|belt_lv75_g2": [
+    11,
+    75
+   ],
+   "thief|belt_lv75_g3": [
+    12,
+    75
+   ],
+   "thief|belt_lv75_g4": [
+    13,
+    75
+   ],
+   "thief|belt_lv75_g5": [
+    14,
+    75
+   ],
+   "thief|belt_lv75_g6": [
+    15,
+    75
+   ],
+   "thief|boots_lv01_g0": [
+    0,
+    76
+   ],
+   "thief|boots_lv01_g1": [
+    1,
+    76
+   ],
+   "thief|boots_lv01_g2": [
+    2,
+    76
+   ],
+   "thief|boots_lv15_g0": [
+    3,
+    76
+   ],
+   "thief|boots_lv15_g1": [
+    4,
+    76
+   ],
+   "thief|boots_lv15_g2": [
+    5,
+    76
+   ],
+   "thief|boots_lv15_g3": [
+    6,
+    76
+   ],
+   "thief|boots_lv30_g0": [
+    7,
+    76
+   ],
+   "thief|boots_lv30_g1": [
+    8,
+    76
+   ],
+   "thief|boots_lv30_g2": [
+    9,
+    76
+   ],
+   "thief|boots_lv30_g3": [
+    10,
+    76
+   ],
+   "thief|boots_lv30_g4": [
+    11,
+    76
+   ],
+   "thief|boots_lv45_g0": [
+    12,
+    76
+   ],
+   "thief|boots_lv45_g1": [
+    13,
+    76
+   ],
+   "thief|boots_lv45_g2": [
+    14,
+    76
+   ],
+   "thief|boots_lv45_g3": [
+    15,
+    76
+   ],
+   "thief|boots_lv45_g4": [
+    0,
+    77
+   ],
+   "thief|boots_lv45_g5": [
+    1,
+    77
+   ],
+   "thief|boots_lv60_g0": [
+    2,
+    77
+   ],
+   "thief|boots_lv60_g1": [
+    3,
+    77
+   ],
+   "thief|boots_lv60_g2": [
+    4,
+    77
+   ],
+   "thief|boots_lv60_g3": [
+    5,
+    77
+   ],
+   "thief|boots_lv60_g4": [
+    6,
+    77
+   ],
+   "thief|boots_lv60_g5": [
+    7,
+    77
+   ],
+   "thief|boots_lv60_g6": [
+    8,
+    77
+   ],
+   "thief|boots_lv75_g0": [
+    9,
+    77
+   ],
+   "thief|boots_lv75_g1": [
+    10,
+    77
+   ],
+   "thief|boots_lv75_g2": [
+    11,
+    77
+   ],
+   "thief|boots_lv75_g3": [
+    12,
+    77
+   ],
+   "thief|boots_lv75_g4": [
+    13,
+    77
+   ],
+   "thief|boots_lv75_g5": [
+    14,
+    77
+   ],
+   "thief|boots_lv75_g6": [
+    15,
+    77
+   ],
+   "thief|cloak_lv01_g0": [
+    0,
+    78
+   ],
+   "thief|cloak_lv01_g1": [
+    1,
+    78
+   ],
+   "thief|cloak_lv01_g2": [
+    2,
+    78
+   ],
+   "thief|cloak_lv15_g0": [
+    3,
+    78
+   ],
+   "thief|cloak_lv15_g1": [
+    4,
+    78
+   ],
+   "thief|cloak_lv15_g2": [
+    5,
+    78
+   ],
+   "thief|cloak_lv15_g3": [
+    6,
+    78
+   ],
+   "thief|cloak_lv30_g0": [
+    7,
+    78
+   ],
+   "thief|cloak_lv30_g1": [
+    8,
+    78
+   ],
+   "thief|cloak_lv30_g2": [
+    9,
+    78
+   ],
+   "thief|cloak_lv30_g3": [
+    10,
+    78
+   ],
+   "thief|cloak_lv30_g4": [
+    11,
+    78
+   ],
+   "thief|cloak_lv45_g0": [
+    12,
+    78
+   ],
+   "thief|cloak_lv45_g1": [
+    13,
+    78
+   ],
+   "thief|cloak_lv45_g2": [
+    14,
+    78
+   ],
+   "thief|cloak_lv45_g3": [
+    15,
+    78
+   ],
+   "thief|cloak_lv45_g4": [
+    0,
+    79
+   ],
+   "thief|cloak_lv45_g5": [
+    1,
+    79
+   ],
+   "thief|cloak_lv60_g0": [
+    2,
+    79
+   ],
+   "thief|cloak_lv60_g1": [
+    3,
+    79
+   ],
+   "thief|cloak_lv60_g2": [
+    4,
+    79
+   ],
+   "thief|cloak_lv60_g3": [
+    5,
+    79
+   ],
+   "thief|cloak_lv60_g4": [
+    6,
+    79
+   ],
+   "thief|cloak_lv60_g5": [
+    7,
+    79
+   ],
+   "thief|cloak_lv60_g6": [
+    8,
+    79
+   ],
+   "thief|cloak_lv75_g0": [
+    9,
+    79
+   ],
+   "thief|cloak_lv75_g1": [
+    10,
+    79
+   ],
+   "thief|cloak_lv75_g2": [
+    11,
+    79
+   ],
+   "thief|cloak_lv75_g3": [
+    12,
+    79
+   ],
+   "thief|cloak_lv75_g4": [
+    13,
+    79
+   ],
+   "thief|cloak_lv75_g5": [
+    14,
+    79
+   ],
+   "thief|cloak_lv75_g6": [
+    15,
+    79
+   ],
+   "thief|gloves_lv01_g0": [
+    0,
+    80
+   ],
+   "thief|gloves_lv01_g1": [
+    1,
+    80
+   ],
+   "thief|gloves_lv01_g2": [
+    2,
+    80
+   ],
+   "thief|gloves_lv15_g0": [
+    3,
+    80
+   ],
+   "thief|gloves_lv15_g1": [
+    4,
+    80
+   ],
+   "thief|gloves_lv15_g2": [
+    5,
+    80
+   ],
+   "thief|gloves_lv15_g3": [
+    6,
+    80
+   ],
+   "thief|gloves_lv30_g0": [
+    7,
+    80
+   ],
+   "thief|gloves_lv30_g1": [
+    8,
+    80
+   ],
+   "thief|gloves_lv30_g2": [
+    9,
+    80
+   ],
+   "thief|gloves_lv30_g3": [
+    10,
+    80
+   ],
+   "thief|gloves_lv30_g4": [
+    11,
+    80
+   ],
+   "thief|gloves_lv45_g0": [
+    12,
+    80
+   ],
+   "thief|gloves_lv45_g1": [
+    13,
+    80
+   ],
+   "thief|gloves_lv45_g2": [
+    14,
+    80
+   ],
+   "thief|gloves_lv45_g3": [
+    15,
+    80
+   ],
+   "thief|gloves_lv45_g4": [
+    0,
+    81
+   ],
+   "thief|gloves_lv45_g5": [
+    1,
+    81
+   ],
+   "thief|gloves_lv60_g0": [
+    2,
+    81
+   ],
+   "thief|gloves_lv60_g1": [
+    3,
+    81
+   ],
+   "thief|gloves_lv60_g2": [
+    4,
+    81
+   ],
+   "thief|gloves_lv60_g3": [
+    5,
+    81
+   ],
+   "thief|gloves_lv60_g4": [
+    6,
+    81
+   ],
+   "thief|gloves_lv60_g5": [
+    7,
+    81
+   ],
+   "thief|gloves_lv60_g6": [
+    8,
+    81
+   ],
+   "thief|gloves_lv75_g0": [
+    9,
+    81
+   ],
+   "thief|gloves_lv75_g1": [
+    10,
+    81
+   ],
+   "thief|gloves_lv75_g2": [
+    11,
+    81
+   ],
+   "thief|gloves_lv75_g3": [
+    12,
+    81
+   ],
+   "thief|gloves_lv75_g4": [
+    13,
+    81
+   ],
+   "thief|gloves_lv75_g5": [
+    14,
+    81
+   ],
+   "thief|gloves_lv75_g6": [
+    15,
+    81
+   ],
+   "thief|helm_lv01_g0": [
+    0,
+    82
+   ],
+   "thief|helm_lv01_g1": [
+    1,
+    82
+   ],
+   "thief|helm_lv01_g2": [
+    2,
+    82
+   ],
+   "thief|helm_lv15_g0": [
+    3,
+    82
+   ],
+   "thief|helm_lv15_g1": [
+    4,
+    82
+   ],
+   "thief|helm_lv15_g2": [
+    5,
+    82
+   ],
+   "thief|helm_lv15_g3": [
+    6,
+    82
+   ],
+   "thief|helm_lv30_g0": [
+    7,
+    82
+   ],
+   "thief|helm_lv30_g1": [
+    8,
+    82
+   ],
+   "thief|helm_lv30_g2": [
+    9,
+    82
+   ],
+   "thief|helm_lv30_g3": [
+    10,
+    82
+   ],
+   "thief|helm_lv30_g4": [
+    11,
+    82
+   ],
+   "thief|helm_lv45_g0": [
+    12,
+    82
+   ],
+   "thief|helm_lv45_g1": [
+    13,
+    82
+   ],
+   "thief|helm_lv45_g2": [
+    14,
+    82
+   ],
+   "thief|helm_lv45_g3": [
+    15,
+    82
+   ],
+   "thief|helm_lv45_g4": [
+    0,
+    83
+   ],
+   "thief|helm_lv45_g5": [
+    1,
+    83
+   ],
+   "thief|helm_lv60_g0": [
+    2,
+    83
+   ],
+   "thief|helm_lv60_g1": [
+    3,
+    83
+   ],
+   "thief|helm_lv60_g2": [
+    4,
+    83
+   ],
+   "thief|helm_lv60_g3": [
+    5,
+    83
+   ],
+   "thief|helm_lv60_g4": [
+    6,
+    83
+   ],
+   "thief|helm_lv60_g5": [
+    7,
+    83
+   ],
+   "thief|helm_lv60_g6": [
+    8,
+    83
+   ],
+   "thief|helm_lv75_g0": [
+    9,
+    83
+   ],
+   "thief|helm_lv75_g1": [
+    10,
+    83
+   ],
+   "thief|helm_lv75_g2": [
+    11,
+    83
+   ],
+   "thief|helm_lv75_g3": [
+    12,
+    83
+   ],
+   "thief|helm_lv75_g4": [
+    13,
+    83
+   ],
+   "thief|helm_lv75_g5": [
+    14,
+    83
+   ],
+   "thief|helm_lv75_g6": [
+    15,
+    83
+   ],
+   "thief|plate_lv01_g0": [
+    0,
+    84
+   ],
+   "thief|plate_lv01_g1": [
+    1,
+    84
+   ],
+   "thief|plate_lv01_g2": [
+    2,
+    84
+   ],
+   "thief|plate_lv15_g0": [
+    3,
+    84
+   ],
+   "thief|plate_lv15_g1": [
+    4,
+    84
+   ],
+   "thief|plate_lv15_g2": [
+    5,
+    84
+   ],
+   "thief|plate_lv15_g3": [
+    6,
+    84
+   ],
+   "thief|plate_lv30_g0": [
+    7,
+    84
+   ],
+   "thief|plate_lv30_g1": [
+    8,
+    84
+   ],
+   "thief|plate_lv30_g2": [
+    9,
+    84
+   ],
+   "thief|plate_lv30_g3": [
+    10,
+    84
+   ],
+   "thief|plate_lv30_g4": [
+    11,
+    84
+   ],
+   "thief|plate_lv45_g0": [
+    12,
+    84
+   ],
+   "thief|plate_lv45_g1": [
+    13,
+    84
+   ],
+   "thief|plate_lv45_g2": [
+    14,
+    84
+   ],
+   "thief|plate_lv45_g3": [
+    15,
+    84
+   ],
+   "thief|plate_lv45_g4": [
+    0,
+    85
+   ],
+   "thief|plate_lv45_g5": [
+    1,
+    85
+   ],
+   "thief|plate_lv60_g0": [
+    2,
+    85
+   ],
+   "thief|plate_lv60_g1": [
+    3,
+    85
+   ],
+   "thief|plate_lv60_g2": [
+    4,
+    85
+   ],
+   "thief|plate_lv60_g3": [
+    5,
+    85
+   ],
+   "thief|plate_lv60_g4": [
+    6,
+    85
+   ],
+   "thief|plate_lv60_g5": [
+    7,
+    85
+   ],
+   "thief|plate_lv60_g6": [
+    8,
+    85
+   ],
+   "thief|plate_lv75_g0": [
+    9,
+    85
+   ],
+   "thief|plate_lv75_g1": [
+    10,
+    85
+   ],
+   "thief|plate_lv75_g2": [
+    11,
+    85
+   ],
+   "thief|plate_lv75_g3": [
+    12,
+    85
+   ],
+   "thief|plate_lv75_g4": [
+    13,
+    85
+   ],
+   "thief|plate_lv75_g5": [
+    14,
+    85
+   ],
+   "thief|plate_lv75_g6": [
+    15,
+    85
+   ],
+   "thief|ring_lv01_g0": [
+    0,
+    86
+   ],
+   "thief|ring_lv01_g1": [
+    1,
+    86
+   ],
+   "thief|ring_lv01_g2": [
+    2,
+    86
+   ],
+   "thief|ring_lv15_g0": [
+    3,
+    86
+   ],
+   "thief|ring_lv15_g1": [
+    4,
+    86
+   ],
+   "thief|ring_lv15_g2": [
+    5,
+    86
+   ],
+   "thief|ring_lv15_g3": [
+    6,
+    86
+   ],
+   "thief|ring_lv30_g0": [
+    7,
+    86
+   ],
+   "thief|ring_lv30_g1": [
+    8,
+    86
+   ],
+   "thief|ring_lv30_g2": [
+    9,
+    86
+   ],
+   "thief|ring_lv30_g3": [
+    10,
+    86
+   ],
+   "thief|ring_lv30_g4": [
+    11,
+    86
+   ],
+   "thief|ring_lv45_g0": [
+    12,
+    86
+   ],
+   "thief|ring_lv45_g1": [
+    13,
+    86
+   ],
+   "thief|ring_lv45_g2": [
+    14,
+    86
+   ],
+   "thief|ring_lv45_g3": [
+    15,
+    86
+   ],
+   "thief|ring_lv45_g4": [
+    0,
+    87
+   ],
+   "thief|ring_lv45_g5": [
+    1,
+    87
+   ],
+   "thief|ring_lv60_g0": [
+    2,
+    87
+   ],
+   "thief|ring_lv60_g1": [
+    3,
+    87
+   ],
+   "thief|ring_lv60_g2": [
+    4,
+    87
+   ],
+   "thief|ring_lv60_g3": [
+    5,
+    87
+   ],
+   "thief|ring_lv60_g4": [
+    6,
+    87
+   ],
+   "thief|ring_lv60_g5": [
+    7,
+    87
+   ],
+   "thief|ring_lv60_g6": [
+    8,
+    87
+   ],
+   "thief|ring_lv75_g0": [
+    9,
+    87
+   ],
+   "thief|ring_lv75_g1": [
+    10,
+    87
+   ],
+   "thief|ring_lv75_g2": [
+    11,
+    87
+   ],
+   "thief|ring_lv75_g3": [
+    12,
+    87
+   ],
+   "thief|ring_lv75_g4": [
+    13,
+    87
+   ],
+   "thief|ring_lv75_g5": [
+    14,
+    87
+   ],
+   "thief|ring_lv75_g6": [
+    15,
+    87
+   ]
+  }
+ },
+ "bgm": {
+  "field": {
+   "1": "bgm_bgm_ep1_wasteland.mp3",
+   "2": "bgm_bgm_ep2_meadow.mp3",
+   "3": "bgm_bgm_ep3_ancient_forest.mp3",
+   "4": "bgm_bgm_ep4_sea.mp3",
+   "5": "bgm_bgm_ep5_desert.mp3",
+   "6": "bgm_bgm_ep6_snow.mp3",
+   "7": "bgm_bgm_ep7_volcano.mp3",
+   "8": "bgm_bgm_ep8_heaven.mp3",
+   "9": "bgm_bgm_ep9_hell.mp3",
+   "10": "bgm_bgm_ep10_temple.mp3",
+   "11": "bgm_bgm_ep11_cosmos.mp3"
+  },
+  "title": "bgm_bgm_title.mp3",
+  "town": "bgm_bgm_town.mp3",
+  "boss": "bgm_bgm_boss.mp3",
+  "final": "bgm_bgm_final_boss.mp3",
+  "victory": "bgm_bgm_victory.mp3",
+  "gameover": "bgm_bgm_gameover.mp3"
+ },
+ "sfx": [
+  "sfx_boss_warn",
+  "sfx_bow",
+  "sfx_coin",
+  "sfx_crit",
+  "sfx_dagger",
+  "sfx_dash",
+  "sfx_death",
+  "sfx_drop_rare",
+  "sfx_enhance_ok",
+  "sfx_hit",
+  "sfx_job_advance",
+  "sfx_levelup",
+  "sfx_magic",
+  "sfx_portal",
+  "sfx_potion",
+  "sfx_quest_clear",
+  "sfx_slash",
+  "sfx_ui_click"
+ ],
+ "sets": [
+  {
+   "id": "duskCarnak",
+   "ep": 1,
+   "name": "황혼 사막의 패자",
+   "short": "황혼 사막의 패자",
+   "lv": 10,
+   "rar": 2,
+   "col": "#2563eb",
+   "lore": "황혼의 제단에서 카르나크의 갈기를 꺾은 자만이 두르는 재와 혈사의 예장. 아직 타오르는 잿불이 판금 틈에서 식지 않는다.",
+   "parts": {
+    "helm": {
+     "name": "패자의 재 투구",
+     "desc": "갈기 장식이 달린 전면 투구. 면갑에 균열이 번져 있다.",
+     "ss": {
+      "atk": 0,
+      "def": 16,
+      "hp": 32,
+      "mp": 4,
+      "crit": 0,
+      "movePct": 0
+     }
+    },
+    "armor": {
+     "name": "패자의 혈사 판금",
+     "desc": "잿불이 스민 흉갑. 어깨에 갈기 모양 판금이 솟았다.",
+     "ss": {
+      "atk": 0,
+      "def": 49,
+      "hp": 99,
+      "mp": 0,
+      "crit": 0,
+      "movePct": 0
+     }
+    },
+    "gloves": {
+     "name": "패자의 모래갈퀴 건틀릿",
+     "desc": "전갈 갈퀴를 닮은 손가락 판금.",
+     "ss": {
+      "atk": 5,
+      "def": 11,
+      "hp": 0,
+      "mp": 0,
+      "crit": 1,
+      "movePct": 0
+     }
+    },
+    "boots": {
+     "name": "패자의 황혼 각반",
+     "desc": "모래를 박차고 나가는 각반. 뒤꿈치에서 재가 흩날린다.",
+     "ss": {
+      "atk": 0,
+      "def": 11,
+      "hp": 21,
+      "mp": 0,
+      "crit": 0,
+      "movePct": 3
+     }
+    },
+    "acc": {
+     "name": "패자의 재갈기 망토",
+     "desc": "찢긴 재빛 천. 자락 끝이 잿불로 타들어 간다.",
+     "ss": {
+      "atk": 0,
+      "def": 16,
+      "hp": 43,
+      "mp": 0,
+      "crit": 1,
+      "movePct": 2
+     }
+    }
+   },
+   "weapons": {
+    "warrior": {
+     "kind": "axe",
+     "name": "황혼갈기 대도끼",
+     "atk": 50,
+     "crit": 2
+    },
+    "archer": {
+     "kind": "bow",
+     "name": "재의 사막 장궁",
+     "atk": 33,
+     "crit": 2
+    },
+    "mage": {
+     "kind": "staff",
+     "name": "잿불 황혼 지팡이",
+     "atk": 39,
+     "crit": 2
+    },
+    "thief": {
+     "kind": "thiefDagger",
+     "name": "모래송곳니 단검",
+     "atk": 33,
+     "crit": 2
+    }
+   },
+   "bonus": [
+    {
+     "n": 2,
+     "text": "공격력 +10% · 방어력 +8%",
+     "unique": null,
+     "atkPct": 10,
+     "defPct": 8
+    },
+    {
+     "n": 4,
+     "text": "치명타 +8% · 공격속도 +6% · 이동속도 +4%",
+     "unique": null,
+     "crit": 8,
+     "spdPct": 6,
+     "movePct": 4
+    },
+    {
+     "n": 6,
+     "text": "atkPct +12% · hpPct +10% · movePct +8% · dmgReduce +6%",
+     "unique": {
+      "key": "ashBrand",
+      "name": "재의 낙인",
+      "text": "적중 시 3초간 화상(초당 공격력 12%) · 받는 피해 -6% · 이동속도 +8%"
+     },
+     "atkPct": 12,
+     "hpPct": 10,
+     "movePct": 8,
+     "dmgReduce": 6
+    }
+   ]
+  },
+  {
+   "id": "verdantWarden",
+   "ep": 2,
+   "name": "녹엽의 파수꾼",
+   "short": "녹엽의 파수꾼",
+   "lv": 12,
+   "rar": 2,
+   "col": "#2563eb",
+   "lore": "잎이 다시 돋기 시작한 첫 새벽, 엘븐우드의 파수꾼들이 걸쳤던 이끼빛 판금. 숲이 스스로를 지키려 할 때 갑주에서 새순이 돋는다.",
+   "parts": {
+    "helm": {
+     "name": "파수꾼의 사슴뿔 투구",
+     "desc": "가지처럼 뻗은 사슴뿔과 이끼가 붙은 투구.",
+     "ss": {
+      "atk": 0,
+      "def": 18,
+      "hp": 37,
+      "mp": 5,
+      "crit": 0,
+      "movePct": 0
+     }
+    },
+    "armor": {
+     "name": "파수꾼의 이끼 판금",
+     "desc": "이끼가 자란 판금. 가슴에 잎 엠블럼이 새겨졌다.",
+     "ss": {
+      "atk": 0,
+      "def": 56,
+      "hp": 111,
+      "mp": 0,
+      "crit": 0,
+      "movePct": 0
+     }
+    },
+    "gloves": {
+     "name": "파수꾼의 덩굴 건틀릿",
+     "desc": "덩굴이 손등을 감은 건틀릿.",
+     "ss": {
+      "atk": 6,
+      "def": 12,
+      "hp": 0,
+      "mp": 0,
+      "crit": 1,
+      "movePct": 0
+     }
+    },
+    "boots": {
+     "name": "파수꾼의 뿌리 각반",
+     "desc": "뿌리를 닮은 발가락 판금과 흙이 밴 각반.",
+     "ss": {
+      "atk": 0,
+      "def": 12,
+      "hp": 24,
+      "mp": 0,
+      "crit": 0,
+      "movePct": 3
+     }
+    },
+    "acc": {
+     "name": "파수꾼의 이파리 성표",
+     "desc": "이파리를 감은 사슴뿔 문장의 목걸이.",
+     "ss": {
+      "atk": 12,
+      "def": 0,
+      "hp": 0,
+      "mp": 0,
+      "crit": 2,
+      "movePct": 2
+     }
+    }
+   },
+   "weapons": {
+    "warrior": {
+     "kind": "axe",
+     "name": "고목 파수꾼 도끼",
+     "atk": 57,
+     "crit": 2
+    },
+    "archer": {
+     "kind": "bow",
+     "name": "잎새 추적 장궁",
+     "atk": 38,
+     "crit": 2
+    },
+    "mage": {
+     "kind": "staff",
+     "name": "녹음의 지팡이",
+     "atk": 44,
+     "crit": 2
+    },
+    "thief": {
+     "kind": "twinBlade",
+     "name": "이파리 쌍검",
+     "atk": 50,
+     "crit": 2
+    }
+   },
+   "bonus": [
+    {
+     "n": 2,
+     "text": "방어력 +14% · HP +10%",
+     "unique": null,
+     "defPct": 14,
+     "hpPct": 10
+    },
+    {
+     "n": 4,
+     "text": "치명타 +8% · 스킬 쿨 -8%",
+     "unique": null,
+     "crit": 8,
+     "cdr": 8
+    },
+    {
+     "n": 6,
+     "text": "atkPct +14% · hpPct +12% · regenPct +2% · movePct +6%",
+     "unique": {
+      "key": "forestBreath",
+      "name": "숲의 숨결",
+      "text": "3초마다 최대 HP 2% 회복 · 공격력 +14% · HP +12% · 이동속도 +6%"
+     },
+     "atkPct": 14,
+     "hpPct": 12,
+     "regenPct": 2,
+     "movePct": 6
+    }
+   ]
+  },
+  {
+   "id": "worldrootOath",
+   "ep": 3,
+   "name": "천년 뿌리의 서약",
+   "short": "천년 뿌리의 서약",
+   "lv": 18,
+   "rar": 3,
+   "col": "#9333ea",
+   "lore": "세계수의 뿌리 아래에서 천 년을 잠들었던 서약의 갑주. 나무껍질이 판금이 되고 호박빛 수액이 룬으로 굳었다.",
+   "parts": {
+    "helm": {
+     "name": "서약의 수피 투구",
+     "desc": "나무껍질 판금과 옹이 뿔이 달린 투구.",
+     "ss": {
+      "atk": 0,
+      "def": 32,
+      "hp": 64,
+      "mp": 6,
+      "crit": 0,
+      "movePct": 0
+     }
+    },
+    "armor": {
+     "name": "서약의 뿌리 판금",
+     "desc": "뿌리 홈이 깊게 파인 판금. 심장부에 호박 씨앗핵이 빛난다.",
+     "ss": {
+      "atk": 0,
+      "def": 97,
+      "hp": 194,
+      "mp": 0,
+      "crit": 0,
+      "movePct": 0
+     }
+    },
+    "gloves": {
+     "name": "서약의 옹이 건틀릿",
+     "desc": "옹이가 박힌 나무판 건틀릿.",
+     "ss": {
+      "atk": 10,
+      "def": 21,
+      "hp": 0,
+      "mp": 0,
+      "crit": 1,
+      "movePct": 0
+     }
+    },
+    "boots": {
+     "name": "서약의 뿌리각반",
+     "desc": "뿌리가 발목을 감은 각반.",
+     "ss": {
+      "atk": 0,
+      "def": 21,
+      "hp": 42,
+      "mp": 0,
+      "crit": 0,
+      "movePct": 4
+     }
+    },
+    "acc": {
+     "name": "서약의 이끼 망토",
+     "desc": "수피 섬유로 짠 이끼색 망토.",
+     "ss": {
+      "atk": 0,
+      "def": 32,
+      "hp": 85,
+      "mp": 0,
+      "crit": 1,
+      "movePct": 2
+     }
+    }
+   },
+   "weapons": {
+    "warrior": {
+     "kind": "hammer",
+     "name": "세계수 뿌리 망치",
+     "atk": 88,
+     "crit": 2
+    },
+    "archer": {
+     "kind": "crossbow",
+     "name": "뿌리그물 석궁",
+     "atk": 88,
+     "crit": 2
+    },
+    "mage": {
+     "kind": "staff",
+     "name": "고대수 지팡이",
+     "atk": 77,
+     "crit": 2
+    },
+    "thief": {
+     "kind": "thiefDagger",
+     "name": "뿌리가시 단검",
+     "atk": 66,
+     "crit": 2
+    }
+   },
+   "bonus": [
+    {
+     "n": 2,
+     "text": "방어력 +16% · HP +12%",
+     "unique": null,
+     "defPct": 16,
+     "hpPct": 12
+    },
+    {
+     "n": 4,
+     "text": "스킬 쿨 -12% · 치명타 +8%",
+     "unique": null,
+     "cdr": 12,
+     "crit": 8
+    },
+    {
+     "n": 6,
+     "text": "atkPct +16% · hpPct +16% · dmgReduce +8% · movePct +6%",
+     "unique": {
+      "key": "rootBind",
+      "name": "뿌리의 결속",
+      "text": "받는 피해 -8% · 최대 HP +16% · 넉백 저항 +50%"
+     },
+     "atkPct": 16,
+     "hpPct": 16,
+     "dmgReduce": 8,
+     "movePct": 6
+    }
+   ]
+  },
+  {
+   "id": "coralAbyss",
+   "ep": 4,
+   "name": "산호 심연의 노래",
+   "short": "산호 심연의 노래",
+   "lv": 28,
+   "rar": 3,
+   "col": "#9333ea",
+   "lore": "바다가 돌아온 뒤 산호 아래에서 건져 올린 예장. 조가비 판금 사이로 파도 소리가 아직 남아 있다.",
+   "parts": {
+    "helm": {
+     "name": "노래의 산호 투구",
+     "desc": "산호 가지가 뻗은 조가비 투구.",
+     "ss": {
+      "atk": 0,
+      "def": 46,
+      "hp": 91,
+      "mp": 8,
+      "crit": 0,
+      "movePct": 0
+     }
+    },
+    "armor": {
+     "name": "노래의 조가비 판금",
+     "desc": "조가비 판을 겹친 흉갑. 나선 엠블럼이 새겨졌다.",
+     "ss": {
+      "atk": 0,
+      "def": 139,
+      "hp": 278,
+      "mp": 0,
+      "crit": 0,
+      "movePct": 0
+     }
+    },
+    "gloves": {
+     "name": "노래의 산호 건틀릿",
+     "desc": "산호 마디를 닮은 손가락 판금.",
+     "ss": {
+      "atk": 15,
+      "def": 30,
+      "hp": 0,
+      "mp": 0,
+      "crit": 1,
+      "movePct": 0
+     }
+    },
+    "boots": {
+     "name": "노래의 파도 각반",
+     "desc": "파도 문양이 흐르는 비늘 각반.",
+     "ss": {
+      "atk": 0,
+      "def": 30,
+      "hp": 60,
+      "mp": 0,
+      "crit": 0,
+      "movePct": 4
+     }
+    },
+    "acc": {
+     "name": "노래의 진주 반지",
+     "desc": "나선 문양과 진주를 물린 반지.",
+     "ss": {
+      "atk": 15,
+      "def": 0,
+      "hp": 0,
+      "mp": 0,
+      "crit": 2,
+      "movePct": 3
+     }
+    }
+   },
+   "weapons": {
+    "warrior": {
+     "kind": "sword",
+     "name": "해일 대검",
+     "atk": 110,
+     "crit": 2
+    },
+    "archer": {
+     "kind": "crossbow",
+     "name": "산호 석궁",
+     "atk": 125,
+     "crit": 2
+    },
+    "mage": {
+     "kind": "orb",
+     "name": "심연 오브",
+     "atk": 125,
+     "crit": 2
+    },
+    "thief": {
+     "kind": "shuriken",
+     "name": "조수 수리검",
+     "atk": 110,
+     "crit": 2
+    }
+   },
+   "bonus": [
+    {
+     "n": 2,
+     "text": "공격력 +12% · MP +12%",
+     "unique": null,
+     "atkPct": 12,
+     "mpPct": 12
+    },
+    {
+     "n": 4,
+     "text": "치명타 +10% · 스킬 쿨 -10%",
+     "unique": null,
+     "crit": 10,
+     "cdr": 10
+    },
+    {
+     "n": 6,
+     "text": "atkPct +18% · hpPct +12% · movePct +8%",
+     "unique": {
+      "key": "tideEcho",
+      "name": "파도의 노래",
+      "text": "스킬 적중 시 20% 확률로 물결 폭발(주변 60px, 공격력 80%) · 이동속도 +8%"
+     },
+     "atkPct": 18,
+     "hpPct": 12,
+     "movePct": 8
+    }
+   ]
+  },
+  {
+   "id": "undyingSun",
+   "ep": 5,
+   "name": "불멸 태양의 왕관",
+   "short": "불멸 태양의 왕관",
+   "lv": 34,
+   "rar": 4,
+   "col": "#eab308",
+   "lore": "해가 지지 않는 왕좌를 지키던 사막의 왕의 예장. 금빛 판금에 상아와 홍옥이 박혀 정오의 빛을 그대로 머금는다.",
+   "parts": {
+    "helm": {
+     "name": "태양왕의 황금관 투구",
+     "desc": "왕관이 솟은 금빛 전면 투구.",
+     "ss": {
+      "atk": 0,
+      "def": 73,
+      "hp": 147,
+      "mp": 9,
+      "crit": 0,
+      "movePct": 0
+     }
+    },
+    "armor": {
+     "name": "태양왕의 상아 판금",
+     "desc": "상아를 상감한 금빛 흉갑. 심장에 태양석.",
+     "ss": {
+      "atk": 0,
+      "def": 224,
+      "hp": 448,
+      "mp": 0,
+      "crit": 0,
+      "movePct": 0
+     }
+    },
+    "gloves": {
+     "name": "태양왕의 성화 건틀릿",
+     "desc": "광선 문양이 새겨진 금장 건틀릿.",
+     "ss": {
+      "atk": 24,
+      "def": 48,
+      "hp": 0,
+      "mp": 0,
+      "crit": 2,
+      "movePct": 0
+     }
+    },
+    "boots": {
+     "name": "태양왕의 열사 각반",
+     "desc": "황금 비늘과 상아 장식의 각반.",
+     "ss": {
+      "atk": 0,
+      "def": 48,
+      "hp": 96,
+      "mp": 0,
+      "crit": 0,
+      "movePct": 4
+     }
+    },
+    "acc": {
+     "name": "태양왕의 왕실 망토",
+     "desc": "홍색 왕실 천에 금사 자수 태양 문장.",
+     "ss": {
+      "atk": 0,
+      "def": 73,
+      "hp": 196,
+      "mp": 0,
+      "crit": 2,
+      "movePct": 3
+     }
+    }
+   },
+   "weapons": {
+    "warrior": {
+     "kind": "hammer",
+     "name": "태양왕의 심판 망치",
+     "atk": 202,
+     "crit": 3
+    },
+    "archer": {
+     "kind": "bow",
+     "name": "황금열사 장궁",
+     "atk": 151,
+     "crit": 3
+    },
+    "mage": {
+     "kind": "orb",
+     "name": "태양핵 오브",
+     "atk": 202,
+     "crit": 3
+    },
+    "thief": {
+     "kind": "twinBlade",
+     "name": "모래왕 쌍검",
+     "atk": 202,
+     "crit": 3
+    }
+   },
+   "bonus": [
+    {
+     "n": 2,
+     "text": "공격력 +18% · 치명타 +8%",
+     "unique": null,
+     "atkPct": 18,
+     "crit": 8
+    },
+    {
+     "n": 4,
+     "text": "공격속도 +12% · 스킬 쿨 -12%",
+     "unique": null,
+     "spdPct": 12,
+     "cdr": 12
+    },
+    {
+     "n": 6,
+     "text": "atkPct +22% · hpPct +15% · lifesteal +4% · movePct +8%",
+     "unique": {
+      "key": "undyingSun",
+      "name": "불멸의 태양",
+      "text": "HP 30% 이하에서 8초간 공격 +25% · 방어 +20%(쿨 90초) · 흡혈 4%"
+     },
+     "atkPct": 22,
+     "hpPct": 15,
+     "lifesteal": 4,
+     "movePct": 8
+    }
+   ]
+  },
+  {
+   "id": "eternalFrost",
+   "ep": 6,
+   "name": "영원 서리의 백야",
+   "short": "영원 서리의 백야",
+   "lv": 44,
+   "rar": 4,
+   "col": "#eab308",
+   "lore": "백야의 요새 성벽에 천 년간 얼어붙어 있던 갑주. 두드리면 아직 종소리가 난다.",
+   "parts": {
+    "helm": {
+     "name": "백야의 서릿관 투구",
+     "desc": "고드름 왕관이 달린 은빛 투구와 흰 털 테두리.",
+     "ss": {
+      "atk": 0,
+      "def": 92,
+      "hp": 184,
+      "mp": 10,
+      "crit": 0,
+      "movePct": 0
+     }
+    },
+    "armor": {
+     "name": "백야의 빙갑 판금",
+     "desc": "서리 문양이 새겨진 은빛 흉갑. 가슴에 설화 별.",
+     "ss": {
+      "atk": 0,
+      "def": 281,
+      "hp": 562,
+      "mp": 0,
+      "crit": 0,
+      "movePct": 0
+     }
+    },
+    "gloves": {
+     "name": "백야의 서리 건틀릿",
+     "desc": "서리 가시가 돋은 판금 건틀릿.",
+     "ss": {
+      "atk": 30,
+      "def": 61,
+      "hp": 0,
+      "mp": 0,
+      "crit": 2,
+      "movePct": 0
+     }
+    },
+    "boots": {
+     "name": "백야의 설원 각반",
+     "desc": "털 테두리와 얼음 판금의 각반.",
+     "ss": {
+      "atk": 0,
+      "def": 61,
+      "hp": 121,
+      "mp": 0,
+      "crit": 0,
+      "movePct": 5
+     }
+    },
+    "acc": {
+     "name": "백야의 빙결 성표",
+     "desc": "눈송이 별과 얼음 결정을 매단 목걸이.",
+     "ss": {
+      "atk": 62,
+      "def": 0,
+      "hp": 0,
+      "mp": 0,
+      "crit": 3,
+      "movePct": 3
+     }
+    }
+   },
+   "weapons": {
+    "warrior": {
+     "kind": "axe",
+     "name": "백야 빙하 도끼",
+     "atk": 285,
+     "crit": 3
+    },
+    "archer": {
+     "kind": "bow",
+     "name": "서리바람 장궁",
+     "atk": 190,
+     "crit": 3
+    },
+    "mage": {
+     "kind": "staff",
+     "name": "백야의 지팡이",
+     "atk": 222,
+     "crit": 3
+    },
+    "thief": {
+     "kind": "shuriken",
+     "name": "고드름 수리검",
+     "atk": 222,
+     "crit": 3
+    }
+   },
+   "bonus": [
+    {
+     "n": 2,
+     "text": "방어력 +18% · HP +12%",
+     "unique": null,
+     "defPct": 18,
+     "hpPct": 12
+    },
+    {
+     "n": 4,
+     "text": "치명타 +12% · 스킬 쿨 -12%",
+     "unique": null,
+     "crit": 12,
+     "cdr": 12
+    },
+    {
+     "n": 6,
+     "text": "atkPct +22% · hpPct +16% · dmgReduce +8% · movePct +6%",
+     "unique": {
+      "key": "frostNail",
+      "name": "백야의 서릿발",
+      "text": "치명타 시 대상 1.2초 빙결(보스 0.4초, 쿨 6초) · 받는 피해 -8%"
+     },
+     "atkPct": 22,
+     "hpPct": 16,
+     "dmgReduce": 8,
+     "movePct": 6
+    }
+   ]
+  },
+  {
+   "id": "obsidianEmber",
+   "ep": 7,
+   "name": "흑요석 잿불의 군주",
+   "short": "흑요석 잿불의 군주",
+   "lv": 50,
+   "rar": 5,
+   "col": "#e11d48",
+   "lore": "흑요석 대장간에서 식지 않는 모루 위에 두들겨 만든 갑주. 검은 유리 판금 틈마다 용암이 아직 흐른다.",
+   "parts": {
+    "helm": {
+     "name": "군주의 흑요관 투구",
+     "desc": "흑요석 조각 왕관과 타오르는 눈의 투구.",
+     "ss": {
+      "atk": 0,
+      "def": 141,
+      "hp": 283,
+      "mp": 11,
+      "crit": 0,
+      "movePct": 0
+     }
+    },
+    "armor": {
+     "name": "군주의 잿불 판금",
+     "desc": "균열 사이로 용암이 비치는 흑요석 흉갑.",
+     "ss": {
+      "atk": 0,
+      "def": 431,
+      "hp": 861,
+      "mp": 0,
+      "crit": 0,
+      "movePct": 0
+     }
+    },
+    "gloves": {
+     "name": "군주의 흑요 건틀릿",
+     "desc": "잿불 가시가 돋은 흑요석 건틀릿.",
+     "ss": {
+      "atk": 46,
+      "def": 93,
+      "hp": 0,
+      "mp": 0,
+      "crit": 3,
+      "movePct": 0
+     }
+    },
+    "boots": {
+     "name": "군주의 용암 각반",
+     "desc": "용암 균열이 번진 판금 각반.",
+     "ss": {
+      "atk": 0,
+      "def": 93,
+      "hp": 186,
+      "mp": 0,
+      "crit": 0,
+      "movePct": 5
+     }
+    },
+    "acc": {
+     "name": "군주의 잿불 망토",
+     "desc": "불꽃이 달린 검은 망토.",
+     "ss": {
+      "atk": 0,
+      "def": 141,
+      "hp": 377,
+      "mp": 0,
+      "crit": 3,
+      "movePct": 3
+     }
+    }
+   },
+   "weapons": {
+    "warrior": {
+     "kind": "sword",
+     "name": "용암군주 대검",
+     "atk": 340,
+     "crit": 5
+    },
+    "archer": {
+     "kind": "crossbow",
+     "name": "잿불 석궁",
+     "atk": 389,
+     "crit": 5
+    },
+    "mage": {
+     "kind": "staff",
+     "name": "흑요 지팡이",
+     "atk": 340,
+     "crit": 5
+    },
+    "thief": {
+     "kind": "shuriken",
+     "name": "용암가시 수리검",
+     "atk": 340,
+     "crit": 5
+    }
+   },
+   "bonus": [
+    {
+     "n": 2,
+     "text": "공격력 +22% · MP +15%",
+     "unique": null,
+     "atkPct": 22,
+     "mpPct": 15
+    },
+    {
+     "n": 4,
+     "text": "치명타 +14% · 스킬 쿨 -15%",
+     "unique": null,
+     "crit": 14,
+     "cdr": 15
+    },
+    {
+     "n": 6,
+     "text": "atkPct +26% · hpPct +18% · lifesteal +6% · movePct +6%",
+     "unique": {
+      "key": "emberLord",
+      "name": "잿불의 군주",
+      "text": "적 처치 시 3초간 공격 +18%(최대 3중첩) · 흡혈 6%"
+     },
+     "atkPct": 26,
+     "hpPct": 18,
+     "lifesteal": 6,
+     "movePct": 6
+    }
+   ]
+  },
+  {
+   "id": "skyZodiac",
+   "ep": 8,
+   "name": "천공 빛의 성좌",
+   "short": "천공 빛의 성좌",
+   "lv": 60,
+   "rar": 5,
+   "col": "#e11d48",
+   "lore": "빛의 누각 꼭대기에서 별빛을 엮어 내린 백금 예장. 날개 깃 하나하나가 성좌를 이룬다.",
+   "parts": {
+    "helm": {
+     "name": "성좌의 빛관 투구",
+     "desc": "날개와 별고리가 달린 백금관 투구.",
+     "ss": {
+      "atk": 0,
+      "def": 167,
+      "hp": 334,
+      "mp": 12,
+      "crit": 0,
+      "movePct": 0
+     }
+    },
+    "armor": {
+     "name": "성좌의 천공 판금",
+     "desc": "깃털 판금을 겹친 백금 흉갑. 가슴에 날개 성좌.",
+     "ss": {
+      "atk": 0,
+      "def": 509,
+      "hp": 1017,
+      "mp": 0,
+      "crit": 0,
+      "movePct": 0
+     }
+    },
+    "gloves": {
+     "name": "성좌의 빛깃 건틀릿",
+     "desc": "깃털 장식과 별점이 새겨진 백금 건틀릿.",
+     "ss": {
+      "atk": 55,
+      "def": 110,
+      "hp": 0,
+      "mp": 0,
+      "crit": 3,
+      "movePct": 0
+     }
+    },
+    "boots": {
+     "name": "성좌의 구름 각반",
+     "desc": "구름 문양과 날개 발목의 백금 각반.",
+     "ss": {
+      "atk": 0,
+      "def": 110,
+      "hp": 219,
+      "mp": 0,
+      "crit": 0,
+      "movePct": 5
+     }
+    },
+    "acc": {
+     "name": "성좌의 유성 반지",
+     "desc": "별꼬리 문양과 빛고리를 두른 반지.",
+     "ss": {
+      "atk": 57,
+      "def": 0,
+      "hp": 0,
+      "mp": 0,
+      "crit": 4,
+      "movePct": 4
+     }
+    }
+   },
+   "weapons": {
+    "warrior": {
+     "kind": "hammer",
+     "name": "성좌 수호 망치",
+     "atk": 459,
+     "crit": 5
+    },
+    "archer": {
+     "kind": "crossbow",
+     "name": "천공 날개 석궁",
+     "atk": 459,
+     "crit": 5
+    },
+    "mage": {
+     "kind": "orb",
+     "name": "빛의 성좌 오브",
+     "atk": 459,
+     "crit": 5
+    },
+    "thief": {
+     "kind": "twinBlade",
+     "name": "유성 쌍검",
+     "atk": 459,
+     "crit": 5
+    }
+   },
+   "bonus": [
+    {
+     "n": 2,
+     "text": "공격력 +24% · 방어력 +18%",
+     "unique": null,
+     "atkPct": 24,
+     "defPct": 18
+    },
+    {
+     "n": 4,
+     "text": "치명타 +16% · 스킬 쿨 -18%",
+     "unique": null,
+     "crit": 16,
+     "cdr": 18
+    },
+    {
+     "n": 6,
+     "text": "atkPct +28% · hpPct +20% · movePct +10%",
+     "unique": {
+      "key": "skyZodiac",
+      "name": "천공의 성좌",
+      "text": "이동속도 +10% · 스킬 쿨 -18% · 치명타 +16% (6세트 종합)"
+     },
+     "atkPct": 28,
+     "hpPct": 20,
+     "movePct": 10
+    }
+   ]
+  },
+  {
+   "id": "crimsonAbyss",
+   "ep": 9,
+   "name": "심연 핏빛의 연옥",
+   "short": "심연 핏빛의 연옥",
+   "lv": 64,
+   "rar": 6,
+   "col": "#c2410c",
+   "lore": "나락의 문 너머에서 흘러나온 핏빛 판금. 입는 자의 그림자가 먼저 움직인다.",
+   "parts": {
+    "helm": {
+     "name": "연옥의 뿔투구",
+     "desc": "뿔과 박쥐 날개 문장이 달린 흑철 투구.",
+     "ss": {
+      "atk": 0,
+      "def": 242,
+      "hp": 484,
+      "mp": 14,
+      "crit": 0,
+      "movePct": 0
+     }
+    },
+    "armor": {
+     "name": "연옥의 핏빛 판금",
+     "desc": "핏줄 문양이 흐르는 흑철 흉갑.",
+     "ss": {
+      "atk": 0,
+      "def": 737,
+      "hp": 1474,
+      "mp": 0,
+      "crit": 0,
+      "movePct": 0
+     }
+    },
+    "gloves": {
+     "name": "연옥의 손톱 건틀릿",
+     "desc": "손톱 가시가 길게 뻗은 건틀릿.",
+     "ss": {
+      "atk": 79,
+      "def": 159,
+      "hp": 0,
+      "mp": 0,
+      "crit": 3,
+      "movePct": 0
+     }
+    },
+    "boots": {
+     "name": "연옥의 핏길 각반",
+     "desc": "가시와 핏줄 문양의 흑철 각반.",
+     "ss": {
+      "atk": 0,
+      "def": 159,
+      "hp": 318,
+      "mp": 0,
+      "crit": 0,
+      "movePct": 6
+     }
+    },
+    "acc": {
+     "name": "연옥의 심연 성표",
+     "desc": "뿔 해골과 핏빛 보석의 목걸이.",
+     "ss": {
+      "atk": 164,
+      "def": 0,
+      "hp": 0,
+      "mp": 0,
+      "crit": 4,
+      "movePct": 4
+     }
+    }
+   },
+   "weapons": {
+    "warrior": {
+     "kind": "sword",
+     "name": "연옥의 핏빛 대검",
+     "atk": 582,
+     "crit": 5
+    },
+    "archer": {
+     "kind": "crossbow",
+     "name": "심연 송곳니 석궁",
+     "atk": 665,
+     "crit": 5
+    },
+    "mage": {
+     "kind": "wand",
+     "name": "핏빛 완드",
+     "atk": 499,
+     "crit": 5
+    },
+    "thief": {
+     "kind": "thiefDagger",
+     "name": "연옥 단검",
+     "atk": 499,
+     "crit": 5
+    }
+   },
+   "bonus": [
+    {
+     "n": 2,
+     "text": "공격력 +26% · HP +16%",
+     "unique": null,
+     "atkPct": 26,
+     "hpPct": 16
+    },
+    {
+     "n": 4,
+     "text": "치명타 +18% · 스킬 쿨 -18%",
+     "unique": null,
+     "crit": 18,
+     "cdr": 18
+    },
+    {
+     "n": 6,
+     "text": "atkPct +30% · hpPct +20% · lifesteal +8%",
+     "unique": {
+      "key": "crimsonAbyss",
+      "name": "연옥의 핏빛",
+      "text": "흡혈 8% · 적 처치 시 HP 5% 회복 · 공격력 +30%"
+     },
+     "atkPct": 30,
+     "hpPct": 20,
+     "lifesteal": 8
+    }
+   ]
+  },
+  {
+   "id": "eternalHourglass",
+   "ep": 10,
+   "name": "영겁 시간의 회랑",
+   "short": "영겁 시간의 회랑",
+   "lv": 72,
+   "rar": 6,
+   "col": "#c2410c",
+   "lore": "시간이 멈춘 회랑의 바닥에 흩어져 있던 청동 태엽 예장. 움직일 때마다 모래가 한 알씩 흐른다.",
+   "parts": {
+    "helm": {
+     "name": "회랑의 시계관 투구",
+     "desc": "청동 톱니 왕관과 시계 문자판이 달린 투구.",
+     "ss": {
+      "atk": 0,
+      "def": 270,
+      "hp": 540,
+      "mp": 15,
+      "crit": 0,
+      "movePct": 0
+     }
+    },
+    "armor": {
+     "name": "회랑의 청동 판금",
+     "desc": "태엽이 드러난 청동 흉갑. 가슴에 모래시계 핵.",
+     "ss": {
+      "atk": 0,
+      "def": 822,
+      "hp": 1645,
+      "mp": 0,
+      "crit": 0,
+      "movePct": 0
+     }
+    },
+    "gloves": {
+     "name": "회랑의 태엽 건틀릿",
+     "desc": "태엽 장치가 붙은 청동 건틀릿.",
+     "ss": {
+      "atk": 89,
+      "def": 177,
+      "hp": 0,
+      "mp": 0,
+      "crit": 3,
+      "movePct": 0
+     }
+    },
+    "boots": {
+     "name": "회랑의 모래 각반",
+     "desc": "모래가 흐르는 유리창이 달린 각반.",
+     "ss": {
+      "atk": 0,
+      "def": 177,
+      "hp": 354,
+      "mp": 0,
+      "crit": 0,
+      "movePct": 6
+     }
+    },
+    "acc": {
+     "name": "회랑의 시간 망토",
+     "desc": "흐르는 모래와 청동 실로 짠 남색 망토.",
+     "ss": {
+      "atk": 0,
+      "def": 270,
+      "hp": 720,
+      "mp": 0,
+      "crit": 3,
+      "movePct": 4
+     }
+    }
+   },
+   "weapons": {
+    "warrior": {
+     "kind": "axe",
+     "name": "시간의 종말 도끼",
+     "atk": 835,
+     "crit": 5
+    },
+    "archer": {
+     "kind": "crossbow",
+     "name": "영겁 석궁",
+     "atk": 742,
+     "crit": 5
+    },
+    "mage": {
+     "kind": "staff",
+     "name": "크로노스 지팡이",
+     "atk": 649,
+     "crit": 5
+    },
+    "thief": {
+     "kind": "shuriken",
+     "name": "모래시계 수리검",
+     "atk": 649,
+     "crit": 5
+    }
+   },
+   "bonus": [
+    {
+     "n": 2,
+     "text": "공격력 +28% · 방어력 +22%",
+     "unique": null,
+     "atkPct": 28,
+     "defPct": 22
+    },
+    {
+     "n": 4,
+     "text": "치명타 +18% · 스킬 쿨 -20%",
+     "unique": null,
+     "crit": 18,
+     "cdr": 20
+    },
+    {
+     "n": 6,
+     "text": "atkPct +32% · hpPct +22% · movePct +8%",
+     "unique": {
+      "key": "eternalHourglass",
+      "name": "영겁의 회랑",
+      "text": "스킬 쿨 -20% · 모든 스킬 1회 추가 시전(쿨 30초) · 이동속도 +8%"
+     },
+     "atkPct": 32,
+     "hpPct": 22,
+     "movePct": 8
+    }
+   ]
+  },
+  {
+   "id": "astralSovereign",
+   "ep": 11,
+   "name": "성좌 아스트랄의 주인",
+   "short": "성좌 아스트랄의 주인",
+   "lv": 78,
+   "rar": 6,
+   "col": "#c2410c",
+   "lore": "성좌의 경계에서 별들이 직접 엮어 내린 최종 예장. 입는 순간 몸에 성좌 하나가 새겨지고, 그 별이 꺼지지 않는 한 죽지 않는다.",
+   "parts": {
+    "helm": {
+     "name": "주인의 성좌관",
+     "desc": "별관과 성좌선이 새겨진 흑금 투구.",
+     "ss": {
+      "atk": 0,
+      "def": 291,
+      "hp": 582,
+      "mp": 16,
+      "crit": 0,
+      "movePct": 0
+     }
+    },
+    "armor": {
+     "name": "주인의 성단 판금",
+     "desc": "성운이 흐르는 흑금 흉갑. 가슴에 다중 별눈.",
+     "ss": {
+      "atk": 0,
+      "def": 886,
+      "hp": 1772,
+      "mp": 0,
+      "crit": 0,
+      "movePct": 0
+     }
+    },
+    "gloves": {
+     "name": "주인의 별빛 건틀릿",
+     "desc": "별가루가 박힌 판금 건틀릿.",
+     "ss": {
+      "atk": 95,
+      "def": 191,
+      "hp": 0,
+      "mp": 0,
+      "crit": 3,
+      "movePct": 0
+     }
+    },
+    "boots": {
+     "name": "주인의 유성 각반",
+     "desc": "유성 꼬리 문양과 떠 있는 별 조각의 각반.",
+     "ss": {
+      "atk": 0,
+      "def": 191,
+      "hp": 382,
+      "mp": 0,
+      "crit": 0,
+      "movePct": 6
+     }
+    },
+    "acc": {
+     "name": "주인의 성좌 성표",
+     "desc": "성좌관과 작은 은하를 매단 목걸이.",
+     "ss": {
+      "atk": 197,
+      "def": 0,
+      "hp": 0,
+      "mp": 0,
+      "crit": 4,
+      "movePct": 4
+     }
+    }
+   },
+   "weapons": {
+    "warrior": {
+     "kind": "axe",
+     "name": "성좌의 종말 도끼",
+     "atk": 900,
+     "crit": 5
+    },
+    "archer": {
+     "kind": "crossbow",
+     "name": "아스트랄 석궁",
+     "atk": 800,
+     "crit": 5
+    },
+    "mage": {
+     "kind": "orb",
+     "name": "성단 오브",
+     "atk": 800,
+     "crit": 5
+    },
+    "thief": {
+     "kind": "twinBlade",
+     "name": "별빛 쌍검",
+     "atk": 800,
+     "crit": 5
+    }
+   },
+   "bonus": [
+    {
+     "n": 2,
+     "text": "공격력 +30% · HP +22%",
+     "unique": null,
+     "atkPct": 30,
+     "hpPct": 22
+    },
+    {
+     "n": 4,
+     "text": "치명타 +20% · 스킬 쿨 -20%",
+     "unique": null,
+     "crit": 20,
+     "cdr": 20
+    },
+    {
+     "n": 6,
+     "text": "atkPct +30% · crit +15% · critDmgPct +35% · movePct +10%",
+     "unique": {
+      "key": "astralSovereign",
+      "name": "성좌의 주인",
+      "text": "공격력 +30% · 치명타 +15% · 치명타 피해 +35% · 이동속도 +10%"
+     },
+     "atkPct": 30,
+     "crit": 15,
+     "critDmgPct": 35,
+     "movePct": 10
+    }
+   ]
+  }
+ ],
+ "files": [
+  "hero_walk.webp",
+  "hero_atk.webp",
+  "boss.webp",
+  "icons.webp",
+  "eq.webp",
+  "mobs_1.webp",
+  "mobs_2.webp",
+  "mobs_3.webp",
+  "mobs_4.webp",
+  "map_ep01_town.webp",
+  "map_ep01_field.webp",
+  "ep01_props.webp",
+  "map_ep02_town.webp",
+  "map_ep02_field.webp",
+  "ep02_props.webp",
+  "map_ep03_town.webp",
+  "map_ep03_field.webp",
+  "ep03_props.webp",
+  "map_ep04_town.webp",
+  "map_ep04_field.webp",
+  "ep04_props.webp",
+  "map_ep05_town.webp",
+  "map_ep05_field.webp",
+  "ep05_props.webp",
+  "map_ep06_town.webp",
+  "map_ep06_field.webp",
+  "ep06_props.webp",
+  "map_ep07_town.webp",
+  "map_ep07_field.webp",
+  "ep07_props.webp",
+  "map_ep08_town.webp",
+  "map_ep08_field.webp",
+  "ep08_props.webp",
+  "map_ep09_town.webp",
+  "map_ep09_field.webp",
+  "ep09_props.webp",
+  "map_ep10_town.webp",
+  "map_ep10_field.webp",
+  "ep10_props.webp",
+  "map_ep11_town.webp",
+  "map_ep11_field.webp",
+  "ep11_props.webp",
+  "room_01_karnak.webp",
+  "room_02_eldros.webp",
+  "room_03_gram.webp",
+  "room_04_aquaron.webp",
+  "room_05_rasol.webp",
+  "room_06_valt.webp",
+  "room_07_ignir.webp",
+  "room_08_seraphim.webp",
+  "room_09_belzeros.webp",
+  "room_10_chronos.webp",
+  "room_11_arka.webp",
+  "cut_01_karnak_intro.webp",
+  "cut_01_karnak_defeat.webp",
+  "cut_02_eldros_intro.webp",
+  "cut_02_eldros_defeat.webp",
+  "cut_03_gram_intro.webp",
+  "cut_03_gram_defeat.webp",
+  "cut_04_aquaron_intro.webp",
+  "cut_04_aquaron_defeat.webp",
+  "cut_05_rasol_intro.webp",
+  "cut_05_rasol_defeat.webp",
+  "cut_06_valt_intro.webp",
+  "cut_06_valt_defeat.webp",
+  "cut_07_ignir_intro.webp",
+  "cut_07_ignir_defeat.webp",
+  "cut_08_seraphim_intro.webp",
+  "cut_08_seraphim_defeat.webp",
+  "cut_09_belzeros_intro.webp",
+  "cut_09_belzeros_defeat.webp",
+  "cut_10_chronos_intro.webp",
+  "cut_10_chronos_defeat.webp",
+  "cut_11_arka_intro.webp",
+  "cut_11_arka_defeat.webp"
+ ]
+}
