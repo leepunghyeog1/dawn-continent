@@ -6998,14 +6998,7 @@ OW.ART.V17_META = {"version":"v2.0","note":"여명의 대륙 정식 앱 v2.0 에
   V.preload = function () {
     var list = (M.files && M.files.length) ? M.files : LEGACY;
     V.total = list.length;
-    /* 동시 요청 폭주를 피해 8개씩 70ms 간격으로 받는다 */
-    var i = 0;
-    function chunk() {
-      var end = Math.min(list.length, i + 8);
-      for (; i < end; i++) { if (!PRELOADED[list[i]]) { PRELOADED[list[i]] = 1; } slot(list[i]); }
-      if (i < list.length) setTimeout(chunk, 70);
-    }
-    chunk();
+    for (var i = 0; i < list.length; i++) { if (!PRELOADED[list[i]]) { PRELOADED[list[i]] = 1; } slot(list[i]); }
     return V.total;
   };
   /* 화면에서 처음 쓰는 파일은 그때 로드한다(백그라운드) */
