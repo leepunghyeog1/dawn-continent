@@ -684,6 +684,7 @@ body.rot #rot{ transform:translateX(100dvw) rotate(90deg); }
   #banner .bn2{ font-size:28px; }
   #toast{ max-width:30vw; }
   .toast{ font-size:13.5px; padding:7px 12px; }
+  #dropBanner{ left:46%; top:calc(var(--safeT) + 8px); max-width:40%; }
   #dlg{ width:min(66%,560px); }
   .dlgBox{ min-height:86px; padding:9px 11px 9px 9px; gap:9px; }
   .dlgPortrait{ width:58px; height:58px; margin-top:-18px; }
@@ -797,6 +798,7 @@ body.rot #rot{ transform:translateX(100dvw) rotate(90deg); }
   #game.boss-on #banner{ display:none !important; }
   #toast{ top:auto; bottom:calc(var(--safeB) + 300px); max-width:86%; }
   #toast .toast{ font-size:14px; }
+  #dropBanner{ top:auto; bottom:calc(var(--safeB) + 300px); max-width:82%; }
   #bossBar{ width:92%; top:calc(var(--safeT) + 158px); }
   /* 보스전 동안에는 우측 메뉴 레일을 감춰 보스 바가 화면 폭을 온전히 쓸 수 있게 한다 */
   #game.boss-on .menuBtns, #game.boss-on #mmWrap, #game.boss-on .goldPill,
@@ -21774,8 +21776,14 @@ V.TM = {"town":{"1":{"note":"메마른 붉은 땅 — 일러스트 픽셀 분석
     var m = OW.MOBS[t.mob]; if (!m) return;
     var locked = (G.lockTarget === t);
     var alpha = locked ? 1 : (G.targetT < 0.45 ? Math.max(0, G.targetT / 0.45) : 1);
-    var W = Math.min(300, cssW * 0.46), H = 56;
-    var x = (cssW - W) / 2, y = 8;
+    /* v2.5 — 세로화면은 좌상단 생명 패널 아래, 가로화면은 상단 중앙 빈 자리에 그린다
+       (예전에는 항상 상단 중앙이라 세로화면에서 HUD와 겹쳤다) */
+    var portrait = cssW < cssH;
+    var narrow = portrait;
+    var W = portrait ? Math.min(200, cssW * 0.50) : Math.min(292, cssW * 0.34);
+    var H = narrow ? 58 : 58;
+    var x = portrait ? 8 : Math.round(cssW * 0.487 - W / 2);
+    var y = portrait ? Math.round(cssH * 0.185) : 8;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.globalAlpha = alpha;
     // 패널
@@ -21800,26 +21808,45 @@ V.TM = {"town":{"1":{"note":"메마른 붉은 땅 — 일러스트 픽셀 분석
     ctx.fillText('Lv.' + (t.lv || m.lv || 1), x + 11, y + 12);
     // 이름
     ctx.fillStyle = '#f6edda';
-    ctx.font = '700 15px ' + UI_FONT;
-    ctx.fillText(m.name, x + 60, y + 12);
-    // HP 수치
-    var hpTxt = Math.max(0, Math.ceil(t.hp)) + ' / ' + Math.ceil(t.maxHp);
-    ctx.textAlign = 'right';
-    ctx.fillStyle = '#f0e6d2';
-    ctx.font = '700 12.5px ' + UI_FONT;
-    ctx.fillText(hpTxt, x + W - 8, y + 12);
+    ctx.font = '700 ' + (narrow ? 14 : 15) + 'px ' + UI_FONT;
+    var nmTxt = m.name || '';
+    var maxNm = x + W - 8 - (x + 60);
+    if (narrow) {
+      /* 좁은 패널: 이름은 잘라 쓰고 HP 수치는 게이지 안에 넣는다 */
+      var tn = 0;
+      try { tn = ctx.measureText(nmTxt).width; } catch (e3) { tn = 0; }
+      if (tn > maxNm) {
+        while (nmTxt.length > 1 && tn > maxNm) { nmTxt = nmTxt.slice(0, -1); try { tn = ctx.measureText(nmTxt + '…').width; } catch (e4) { tn = 0; break; } }
+        nmTxt += '…';
+      }
+      ctx.fillText(nmTxt, x + 60, y + 12);
+    } else {
+      ctx.fillText(nmTxt, x + 60, y + 12);
+      // HP 수치(오른쪽)
+      var hpTxt = Math.max(0, Math.ceil(t.hp)) + ' / ' + Math.ceil(t.maxHp);
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#f0e6d2';
+      ctx.font = '700 12.5px ' + UI_FONT;
+      ctx.fillText(hpTxt, x + W - 8, y + 12);
+      ctx.textAlign = 'left';
+    }
     if (locked) {
-      ctx.fillStyle = 'rgba(160,28,18,0.95)';
-      ctx.fillRect(x + W - 62, y + 3, 54, 13);
-      ctx.strokeStyle = '#ffd24a';
-      ctx.strokeRect(x + W - 62.5, y + 3.5, 55, 13);
-      ctx.textAlign = 'center';
-      ctx.fillStyle = '#ffeaa0';
-      ctx.font = '800 10px ' + UI_FONT;
-      ctx.fillText('LOCK ON', x + W - 35, y + 10);
+      if (narrow) {
+        ctx.fillStyle = '#ffd24a';
+        ctx.beginPath(); ctx.arc(x + W - 12, y + 12, 3.4, 0, Math.PI * 2); ctx.fill();
+      } else {
+        ctx.fillStyle = 'rgba(160,28,18,0.95)';
+        ctx.fillRect(x + W - 62, y + 3, 54, 13);
+        ctx.strokeStyle = '#ffd24a';
+        ctx.strokeRect(x + W - 62.5, y + 3.5, 55, 13);
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#ffeaa0';
+        ctx.font = '800 10px ' + UI_FONT;
+        ctx.fillText('LOCK ON', x + W - 35, y + 10);
+      }
     }
     // HP 게이지
-    var bx = x + 7, by = y + 30, bw = W - 14, bh = 15;
+    var bx = x + 7, by = y + (narrow ? 28 : 30), bw = W - 14, bh = 16;
     ctx.fillStyle = '#0a0d14';
     ctx.fillRect(bx, by, bw, bh);
     var pct = OW.clamp(t.hp / t.maxHp, 0, 1);
@@ -21831,6 +21858,13 @@ V.TM = {"town":{"1":{"note":"메마른 붉은 땅 — 일러스트 픽셀 분석
     ctx.fillRect(bx + 1, by + 1, (bw - 2) * pct, 1);
     ctx.strokeStyle = '#6a4a34';
     ctx.strokeRect(bx + 0.5, by + 0.5, bw - 1, bh - 1);
+    if (narrow) {
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#fff';
+      ctx.font = '700 11.5px ' + UI_FONT;
+      ctx.fillText(Math.max(0, Math.ceil(t.hp)) + ' / ' + Math.ceil(t.maxHp), bx + bw / 2, by + bh / 2 + 0.5);
+      ctx.textAlign = 'left';
+    }
     // 속성 표시
     ctx.textAlign = 'left';
     ctx.fillStyle = '#a6b4c6';
