@@ -22629,15 +22629,20 @@ V.TM = {"town":{"1":{"note":"EP.1 모래바람 전초기지 — 부감 마을, �
       G.cut = null;
       var b = G.boss;
       if (b) {
-        b.hp = b.maxHp * 0.55; b.phase = 1; b.phase2 = true; b.atkCd = 0.2; b.state = 'idle';
+        b.hp = b.maxHp * 0.55; b.phase = 1; b.phase2 = true; b.atkCd = 0.3; b.state = 'idle';
+        b.x = G.zone.w * 0.5; b.y = G.zone.h * 0.42;
+        G.player.x = b.x; G.player.y = b.y + 170;
         G.player.hp = 1e9; G.player.mp = 9999;
-        G.zoom = 0.62; G.cam.x = G.zone.w * 0.5; G.cam.y = G.zone.h * 0.42;
-        at(0.35, function () {
+        G.zoom = parseFloat(Q.zoom || '0.85');
+        G.cam.x = G.player.x; G.cam.y = G.player.y - 40;
+        at(0.5, function () {
           var list = OW.bossPatternList(b, 2);
-          var pick = list.filter(function (k) { return ['multi', 'cross', 'storm', 'ring2', 'spiral'].indexOf(k) >= 0; })[0] || list[0];
+          var want = Q.pat;
+          var pick = want && list.indexOf(want) >= 0 ? want
+            : (list.filter(function (k) { return ['multi', 'cross', 'storm', 'ring2', 'spiral'].indexOf(k) >= 0; })[0] || list[0]);
           try { OW.bossCast(b, pick, 2); } catch (e) { }
         });
-        at(0.85, function () { G.time = 2.2; });
+        at(0.9, function () { G.cam.shake = 0; G.time = 2.2; });
       }
     } else if (kind === 'clear') {
       OW.enterZone(ep, OW.bossIdx(ep));
@@ -22649,8 +22654,12 @@ V.TM = {"town":{"1":{"note":"EP.1 모래바람 전초기지 — 부감 마을, �
       G.bossDefeatPending = 0; G.bossDefeatCutDone = 1;
       var info = OW.epClearInfo({ x: G.zone.w * 0.5, y: G.zone.h * 0.5 }, OW.BOSSES[OW.ep(ep).boss], 1200, 400, G.drops.slice(0, 4), false);
       if (OW.openBossRoom) OW.openBossRoom(info);
-      G.zoom = 0.72; G.cam.x = G.zone.w * 0.5; G.cam.y = G.zone.h * 0.5;
-      at(0.5, function () { G.time = 2.2; });
+      var ex = (G.zone.portals || []).filter(function (p) { return p.kind === 'exit'; })[0];
+      var fx0 = ex ? ex.x : G.zone.w * 0.5, fy0 = ex ? ex.y : G.zone.h * 0.5;
+      G.player.x = fx0 - 10; G.player.y = fy0 + 74;
+      G.zoom = parseFloat(Q.zoom || '1.0');
+      G.cam.x = fx0; G.cam.y = fy0 - 10;
+      at(0.4, function () { G.cam.x = fx0; G.cam.y = fy0 - 10; G.time = 2.2; });
     } else if (kind === 'skill') {
       OW.enterZone(ep, 1);
       dummyField();
