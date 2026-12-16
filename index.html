@@ -22655,7 +22655,13 @@ V.TM = {"town":{"1":{"note":"EP.1 모래바람 전초기지 — 부감 마을, �
       var info = OW.epClearInfo({ x: G.zone.w * 0.5, y: G.zone.h * 0.5 }, OW.BOSSES[OW.ep(ep).boss], 1200, 400, G.drops.slice(0, 4), false);
       if (OW.openBossRoom) OW.openBossRoom(info);
       /* 보스가 쓰러진 자리(드랍) 중심으로 프레임 — 플레이어는 자석 반경(96) 밖 */
-      var cxr = bpos.x, cyr = bpos.y;
+      var cxr = G.zone.w * 0.5, cyr = G.zone.h * 0.5;
+      var ds0 = (G.drops || []).filter(function (d) { return isFinite(d.x) && isFinite(d.y); });
+      if (ds0.length) {
+        var sx = 0, sy = 0;
+        for (var di = 0; di < ds0.length; di++) { sx += ds0[di].x; sy += ds0[di].y; }
+        cxr = sx / ds0.length; cyr = sy / ds0.length;
+      } else if (isFinite(bpos.x) && isFinite(bpos.y)) { cxr = bpos.x; cyr = bpos.y; }
       G.player.x = cxr + 34; G.player.y = cyr + 124;
       G.zoom = parseFloat(Q.zoom || '0.8');
       G.cam.x = cxr + 10; G.cam.y = cyr + 30;
