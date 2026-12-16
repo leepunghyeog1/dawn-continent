@@ -3095,12 +3095,15 @@
     var wtier = tier;
     if (w) wtier = Math.max(wtier, (w.rar | 0) <= 1 ? 1 : ((w.rar | 0) <= 3 ? 2 : ((w.rar | 0) <= 5 ? 3 : 4)));
     look.wt = wt; look.wtier = wtier; look.blade = blade;
+    /* v2.3 — 장비 착용 외형(착용 티어·검광·세트 틴트)을 appearance 에 함께 실어 보낸다 */
+    look.gear = OW.gearLook ? OW.gearLook(G) : null;
     return {
       cls: cls, branch: br, tier: tier, job: job ? job.key : '', wt: wt, wtier: wtier, look: look,
       blade: blade, body: body, bodyD: bodyD, bodyL: bodyL, cape: cape, helm: helm,
       boots: boots, gloves: gloves, armorKind: armor ? armor.kind : '', trim: trim,
       hair: hair, hairStyle: hairStyle, hairL: sh(hair, 0.30), hairD: sh(hair, -0.46),
       eye: eyeCol, skin: skinCol, gender: gender, avatar: av,
+      gear: look.gear,
       aura: tier >= 3 ? (job ? job.col : '#8ad0ff') : null
     };
   };
@@ -4934,7 +4937,7 @@
     return d;
   }
   ART.heroOut = function (app, dir, anim, f) {
-    var key = 'ho|' + app.cls + app.wt + (app.wtier || 1) + app.blade + app.body + app.helm + (app.cape || '-') + app.hair + (app.hairStyle || '') + '|' + dir + anim + f;
+    var key = 'ho|' + app.cls + app.wt + (app.wtier || 1) + app.blade + app.body + app.helm + (app.cape || '-') + app.hair + (app.hairStyle || '') + ((app.look && app.look.gear) ? app.look.gear.sig : '') + '|' + dir + anim + f;
     return outlineOf(key, ART.heroSprite(app, dir, anim, f), ART.heroSprite(darkApp(app), dir, anim, f), 2);
   };
   ART.monOut = function (id, f) {
@@ -6188,7 +6191,7 @@
     return P;
   };
   ART.heroSprite = function (app, dir, anim, f) {
-    var key = 'h11|' + app.cls + app.wt + app.wtier + app.blade + app.body + app.helm + (app.cape || '-') + app.hair + app.hairStyle + app.armorKind + app.trim + app.eye + '|' + dir + anim + f;
+    var key = 'h11|' + app.cls + app.wt + app.wtier + app.blade + app.body + app.helm + (app.cape || '-') + app.hair + app.hairStyle + app.armorKind + app.trim + app.eye + ((app.look && app.look.gear) ? app.look.gear.sig : '') + '|' + dir + anim + f;
     if (cache[key]) return cache[key];
     var p = new Px(W, H);
     var P = ART.heroPose(anim, f);
@@ -6934,6 +6937,119 @@
   ART.clearHeroHdCache = function () { frames = {}; };
 })();
 
+/* =========================================================================
+   v2.3 — 장비 착용 외형(착용 룩) 계산
+   · 예전(v2.2)에는 인게임 전신/모션 시트가 '플레이어 레벨'로만 골라져서
+     가방·장비창에서 무기·방어구·세트를 바꿔 착용해도 캐릭터 그림이 그대로였다.
+   · 이제 착용 중인 무기·방어구(무기·갑옷·투구·망토·장갑·부츠)의
+     에피소드/등급/강화 티어와 세트 여부로
+       ① 6단계 전신/모션 시트(대기·이동·공격) 0~5단계를 고르고
+       ② 무기 등급 색의 검광·오라(glowCol/glowA)
+       ③ 세트(2부위 이상) 또는 신화·유물 장비의 색 틴트(tintCol/tintA)를 덧입힌다.
+   · 장비를 바꿔 끼우는 순간(equipItem → 다음 프레임 drawPlayer)부터 즉시 반영된다.
+   ========================================================================= */
+(function () {
+  'use strict';
+  var OW = window.OW;
+  var LOOK_ORDER = ['weapon', 'armor', 'helm', 'cloak', 'gloves', 'boots'];
+  var LOOK_W = { weapon: 1.5, armor: 1.5, helm: 1.0, cloak: 0.8, gloves: 0.7, boots: 0.7 };
+  var W_SUM = 6.2;
+
+  function eq(slot) { return OW.equipped ? OW.equipped(slot) : null; }
+  function rarOf(r) { return OW.rar ? OW.rar(r) : { col: '#e2e8f0', name: '일반', n: 0 }; }
+
+  /* 아이템 하나의 '외형 티어' 0..5 : 에피소드 구간(0~4) 또는 레벨 구간 + 등급 보정(0~3) + 고강화(≥+10) */
+  OW.itemLookTier = function (it) {
+    if (!it) return 0;
+    var kd = (OW.KINDS && OW.KINDS[it.kind]) || {};
+    if (kd.slot === 'quest') return 0;
+    var ep = it.ep | 0;
+    var base = ep >= 11 ? 4 : ep >= 9 ? 3 : ep >= 6 ? 2 : ep >= 3 ? 1 : 0;
+    var lv = Math.max(it.lv | 0, it.reqLv | 0, 1);
+    var lb = lv >= 75 ? 5 : lv >= 60 ? 4 : lv >= 45 ? 3 : lv >= 30 ? 2 : lv >= 15 ? 1 : 0;
+    if (lb > base) base = lb;
+    var r = it.rar | 0;
+    var rb = r >= 6 ? 3 : r >= 4 ? 2 : r >= 2 ? 1 : 0;
+    var t = base + rb + ((it.plus | 0) >= 10 ? 1 : 0);
+    return Math.max(0, Math.min(5, t));
+  };
+
+  OW.gearLook = function (G) {
+    if (!G) G = OW.G || {};
+    var parts = {}, tsum = 0, wsumEq = 0, equipped = 0, i;
+    for (i = 0; i < LOOK_ORDER.length; i++) {
+      var s = LOOK_ORDER[i], it = eq(s);
+      parts[s] = it || null;
+      if (it) { equipped++; wsumEq += LOOK_W[s]; tsum += LOOK_W[s] * OW.itemLookTier(it); }
+    }
+    /* 세트 집계 — 세트 장비는 착용 슬롯 전체(무기·장신구 포함)에서 센다 */
+    var counts = {}, slot;
+    if (G.equip) {
+      for (slot in G.equip) {
+        var e = eq(slot);
+        if (e && e.set && OW.SETS && OW.SETS[e.set]) counts[e.set] = (counts[e.set] || 0) + 1;
+      }
+    }
+    var setId = null, setCount = 0;
+    for (var id in counts) if (counts[id] > setCount) { setId = id; setCount = counts[id]; }
+    var setDef = setId && OW.SETS ? OW.SETS[setId] : null;
+    var setCol = setDef ? setDef.col : null;
+    /* 점수 = 입은 부위들의 가중 평균 티어 + 착용 부위 수 보정 + 세트 보정
+       · 한 자루만 끼도 고티어 무기는 바로 외형이 바뀌고(아래 최소 단계 보장),
+         세트를 갖춰 입을수록 단계가 올라간다. */
+    var avg = wsumEq > 0 ? tsum / wsumEq : 0;
+    var fill = equipped / 6;
+    var score = equipped > 0 ? (avg + (fill - 0.5) * 1.2 + 0.25) : 0;
+    if (setCount >= 2) score += 0.30;     /* 세트 2부위 */
+    if (setCount >= 4) score += 0.30;     /* 세트 4부위 */
+    var tier = Math.max(0, Math.min(5, Math.floor(score + 0.02)));
+
+    var w = parts.weapon, ak = parts.armor, hk = parts.helm;
+    var wkd = w ? (OW.KINDS[w.kind] || {}) : {};
+    var wr = w ? rarOf(w.rar) : null;
+    var ar = ak ? rarOf(ak.rar) : null;
+    var hr = hk ? rarOf(hk.rar) : null;
+    var wRar = w ? (w.rar | 0) : -1;
+    var akRar = ak ? (ak.rar | 0) : -1;
+    /* 최소 외형 보장 — 한 부위라도 확실히 좋은 장비면 그 이상으로 보인다 */
+    if (wRar >= 2 || akRar >= 2) tier = Math.max(tier, 1);
+    if (wRar >= 4 || akRar >= 4) tier = Math.max(tier, 2);
+    if (wRar >= 6 || akRar >= 6) tier = Math.max(tier, 3);
+    if (setCount >= 2) tier = Math.max(tier, 2);
+    if (setCount >= 4) tier = Math.max(tier, 3);
+    if (setCount >= 6) tier = Math.max(tier, 4);
+    /* 무기 검광 — 레어(2)부터. 등급이 높을수록 진하고 화려하다 */
+    var glowCol = (wRar >= 2 && wr) ? wr.col : null;
+    var glowA = wRar >= 6 ? 0.55 : wRar >= 5 ? 0.48 : wRar >= 4 ? 0.40 : wRar >= 3 ? 0.30 : wRar >= 2 ? 0.20 : 0;
+    /* 틴트 — 세트 2부위 이상이면 세트 색, 아니면 신화·유물 무기(또는 4등급 이상 갑옷) 색 */
+    var tintCol = null, tintA = 0;
+    if (setCol && setCount >= 2) { tintCol = setCol; tintA = setCount >= 4 ? 0.26 : 0.16; }
+    else if (wRar >= 5 && wr) { tintCol = wr.col; tintA = 0.14; }
+    else if (wRar >= 4 && wr) { tintCol = wr.col; tintA = 0.08; }
+    else if (ak && (ak.rar | 0) >= 4 && ar) { tintCol = ar.col; tintA = 0.08; }
+    var sig = LOOK_ORDER.map(function (s2) {
+      var it2 = parts[s2];
+      return it2 ? (it2.u + ':' + (it2.rar | 0) + ':' + OW.itemLookTier(it2)) : '-';
+    }).join('|') + '|' + (setId || '') + setCount;
+    return {
+      tier: tier, score: Math.round(score * 100) / 100, equipped: equipped,
+      set: setId, setCount: setCount, setCol: setCol,
+      parts: parts,
+      weapon: {
+        kind: w ? w.kind : null,
+        wtype: wkd.wtype || (G.cls === 'archer' ? 'bow' : G.cls === 'mage' ? 'staff' : G.cls === 'thief' ? 'dagger' : 'sword'),
+        rar: wRar, col: wr ? wr.col : null, tier: OW.itemLookTier(w)
+      },
+      armor: ak ? { rar: ak.rar | 0, col: ar.col, tier: OW.itemLookTier(ak), kind: ak.kind } : null,
+      helm: hk ? { rar: hk.rar | 0, col: hr.col, tier: OW.itemLookTier(hk) } : null,
+      glowCol: glowCol, glowA: glowA, tintCol: tintCol, tintA: tintA, sig: sig
+    };
+  };
+
+  /* 전신 시트가 고르는 0~5 '착용 외형 티어' (장비 기준) */
+  OW.heroLookTier = function (G) { return OW.gearLook(G).tier; };
+})();
+
 /* 자동 생성: tools/pack_release.py — 정식 앱 에셋 좌표표 */
 (function(){ var OW = window.OW = window.OW || {}; OW.ART = OW.ART || {};
 OW.ART.V17_META = {"version":"v2.0","note":"여명의 대륙 정식 앱 v2.0 에셋 팩","launchEp":11,"tiers":["lv01","lv15","lv30","lv45","lv60","lv75"],"base":"assets/","heroWalk":{"file":"hero_walk.webp","cell":[128,128],"cols":4,"rows":{"warrior|lv01|d":0,"warrior|lv01|u":1,"warrior|lv01|l":2,"warrior|lv01|r":3,"warrior|lv15|d":4,"warrior|lv15|u":5,"warrior|lv15|l":6,"warrior|lv15|r":7,"warrior|lv30|d":8,"warrior|lv30|u":9,"warrior|lv30|l":10,"warrior|lv30|r":11,"warrior|lv45|d":12,"warrior|lv45|u":13,"warrior|lv45|l":14,"warrior|lv45|r":15,"warrior|lv60|d":16,"warrior|lv60|u":17,"warrior|lv60|l":18,"warrior|lv60|r":19,"warrior|lv75|d":20,"warrior|lv75|u":21,"warrior|lv75|l":22,"warrior|lv75|r":23,"archer|lv01|d":24,"archer|lv01|u":25,"archer|lv01|l":26,"archer|lv01|r":27,"archer|lv15|d":28,"archer|lv15|u":29,"archer|lv15|l":30,"archer|lv15|r":31,"archer|lv30|d":32,"archer|lv30|u":33,"archer|lv30|l":34,"archer|lv30|r":35,"archer|lv45|d":36,"archer|lv45|u":37,"archer|lv45|l":38,"archer|lv45|r":39,"archer|lv60|d":40,"archer|lv60|u":41,"archer|lv60|l":42,"archer|lv60|r":43,"archer|lv75|d":44,"archer|lv75|u":45,"archer|lv75|l":46,"archer|lv75|r":47,"mage|lv01|d":48,"mage|lv01|u":49,"mage|lv01|l":50,"mage|lv01|r":51,"mage|lv15|d":52,"mage|lv15|u":53,"mage|lv15|l":54,"mage|lv15|r":55,"mage|lv30|d":56,"mage|lv30|u":57,"mage|lv30|l":58,"mage|lv30|r":59,"mage|lv45|d":60,"mage|lv45|u":61,"mage|lv45|l":62,"mage|lv45|r":63,"mage|lv60|d":64,"mage|lv60|u":65,"mage|lv60|l":66,"mage|lv60|r":67,"mage|lv75|d":68,"mage|lv75|u":69,"mage|lv75|l":70,"mage|lv75|r":71,"thief|lv01|d":72,"thief|lv01|u":73,"thief|lv01|l":74,"thief|lv01|r":75,"thief|lv15|d":76,"thief|lv15|u":77,"thief|lv15|l":78,"thief|lv15|r":79,"thief|lv30|d":80,"thief|lv30|u":81,"thief|lv30|l":82,"thief|lv30|r":83,"thief|lv45|d":84,"thief|lv45|u":85,"thief|lv45|l":86,"thief|lv45|r":87,"thief|lv60|d":88,"thief|lv60|u":89,"thief|lv60|l":90,"thief|lv60|r":91,"thief|lv75|d":92,"thief|lv75|u":93,"thief|lv75|l":94,"thief|lv75|r":95}},"heroAtk":{"file":"hero_atk.webp","cell":[176,128],"cols":5,"rows":{"warrior|lv01":0,"warrior|lv15":1,"warrior|lv30":2,"warrior|lv45":3,"warrior|lv60":4,"warrior|lv75":5,"archer|lv01":6,"archer|lv15":7,"archer|lv30":8,"archer|lv45":9,"archer|lv60":10,"archer|lv75":11,"mage|lv01":12,"mage|lv15":13,"mage|lv30":14,"mage|lv45":15,"mage|lv60":16,"mage|lv75":17,"thief|lv01":18,"thief|lv15":19,"thief|lv30":20,"thief|lv45":21,"thief|lv60":22,"thief|lv75":23}},"heroBody":{"file":"hero_body.webp","cell":[384,512],"clsRow":{"warrior":0,"archer":1,"mage":2,"thief":3},"tierCol":{"lv01":0,"lv15":1,"lv30":2,"lv45":3,"lv60":4,"lv75":5}},"mobs":{"cell":[128,128],"cols":4,"anims":["idle","walk","attack","death"],"rows":{"bandit":[0,0],"boar":[0,4],"boneKnight":[0,8],"chronoGolem":[0,12],"clockWraith":[0,16],"crab":[0,20],"drowned":[0,24],"eliteGuard":[0,28],"emberImp":[0,32],"forestSprite":[0,36],"frostWolf":[0,40],"giantBeetle":[0,44],"goblinRaider":[0,48],"guardianStatue":[0,52],"hellhound":[0,56],"iceGolem":[1,0],"iceSlime":[1,4],"imp":[1,8],"jellyfish":[1,12],"lavaGolem":[1,16],"lightWisp":[1,20],"magmaHound":[1,24],"merman":[1,28],"mirrorKnight":[1,32],"mossSlime":[1,36],"mummy":[1,40],"mushroom":[1,44],"nebulaWisp":[1,48],"panther":[1,52],"salamander":[1,56],"sandDog":[2,0],"sandLizard":[2,4],"sandScorpion":[2,8],"sandSlime":[2,12],"sandWorm":[2,16],"scorpion":[2,20],"seraph":[2,24],"shark":[2,28],"sphinxHound":[2,32],"starSerpent":[2,36],"stoneGolem":[2,40],"tormentor":[2,44],"treant":[2,48],"venomSpider":[2,52],"vineCrawler":[2,56],"voidling":[3,0],"wolf":[3,4],"yeti":[3,8],"anel":[3,12],"grunel":[3,16],"grysha":[3,20],"ivar":[3,24],"kaul":[3,28],"kephra":[3,32],"morg":[3,36],"nel":[3,40],"riel":[3,44],"skadi":[3,48],"thamos":[3,52]},"files":["mobs_1.webp","mobs_2.webp","mobs_3.webp","mobs_4.webp"]},"boss":{"file":"boss.webp","cell":[256,256],"cols":4,"anims":["idle","walk","attack","death"],"rows":{"karnak":0,"elderEnt":4,"primeGuardian":8,"tideLord":12,"sunSphinx":16,"frostKnight":20,"flameTyant":24,"celestialWarden":28,"fallenSovereign":32,"chronos":36,"dawnEater":40}},"maps":{"1":{"town":"map_ep01_town.webp","field":"map_ep01_field.webp","props":"ep01_props.webp"},"2":{"town":"map_ep02_town.webp","field":"map_ep02_field.webp","props":"ep02_props.webp"},"3":{"town":"map_ep03_town.webp","field":"map_ep03_field.webp","props":"ep03_props.webp"},"4":{"town":"map_ep04_town.webp","field":"map_ep04_field.webp","props":"ep04_props.webp"},"5":{"town":"map_ep05_town.webp","field":"map_ep05_field.webp","props":"ep05_props.webp"},"6":{"town":"map_ep06_town.webp","field":"map_ep06_field.webp","props":"ep06_props.webp"},"7":{"town":"map_ep07_town.webp","field":"map_ep07_field.webp","props":"ep07_props.webp"},"8":{"town":"map_ep08_town.webp","field":"map_ep08_field.webp","props":"ep08_props.webp"},"9":{"town":"map_ep09_town.webp","field":"map_ep09_field.webp","props":"ep09_props.webp"},"10":{"town":"map_ep10_town.webp","field":"map_ep10_field.webp","props":"ep10_props.webp"},"11":{"town":"map_ep11_town.webp","field":"map_ep11_field.webp","props":"ep11_props.webp"}},"rooms":{"1":"room_01_karnak.webp","karnak":"room_01_karnak.webp","2":"room_02_eldros.webp","elderEnt":"room_02_eldros.webp","3":"room_03_gram.webp","primeGuardian":"room_03_gram.webp","4":"room_04_aquaron.webp","tideLord":"room_04_aquaron.webp","5":"room_05_rasol.webp","sunSphinx":"room_05_rasol.webp","6":"room_06_valt.webp","frostKnight":"room_06_valt.webp","7":"room_07_ignir.webp","flameTyant":"room_07_ignir.webp","8":"room_08_seraphim.webp","celestialWarden":"room_08_seraphim.webp","9":"room_09_belzeros.webp","fallenSovereign":"room_09_belzeros.webp","10":"room_10_chronos.webp","chronos":"room_10_chronos.webp","11":"room_11_arka.webp","dawnEater":"room_11_arka.webp"},"cuts":{"karnak":{"intro":"cut_01_karnak_intro.webp","defeat":"cut_01_karnak_defeat.webp"},"1":{"intro":"cut_01_karnak_intro.webp","defeat":"cut_01_karnak_defeat.webp"},"elderEnt":{"intro":"cut_02_eldros_intro.webp","defeat":"cut_02_eldros_defeat.webp"},"2":{"intro":"cut_02_eldros_intro.webp","defeat":"cut_02_eldros_defeat.webp"},"primeGuardian":{"intro":"cut_03_gram_intro.webp","defeat":"cut_03_gram_defeat.webp"},"3":{"intro":"cut_03_gram_intro.webp","defeat":"cut_03_gram_defeat.webp"},"tideLord":{"intro":"cut_04_aquaron_intro.webp","defeat":"cut_04_aquaron_defeat.webp"},"4":{"intro":"cut_04_aquaron_intro.webp","defeat":"cut_04_aquaron_defeat.webp"},"sunSphinx":{"intro":"cut_05_rasol_intro.webp","defeat":"cut_05_rasol_defeat.webp"},"5":{"intro":"cut_05_rasol_intro.webp","defeat":"cut_05_rasol_defeat.webp"},"frostKnight":{"intro":"cut_06_valt_intro.webp","defeat":"cut_06_valt_defeat.webp"},"6":{"intro":"cut_06_valt_intro.webp","defeat":"cut_06_valt_defeat.webp"},"flameTyant":{"intro":"cut_07_ignir_intro.webp","defeat":"cut_07_ignir_defeat.webp"},"7":{"intro":"cut_07_ignir_intro.webp","defeat":"cut_07_ignir_defeat.webp"},"celestialWarden":{"intro":"cut_08_seraphim_intro.webp","defeat":"cut_08_seraphim_defeat.webp"},"8":{"intro":"cut_08_seraphim_intro.webp","defeat":"cut_08_seraphim_defeat.webp"},"fallenSovereign":{"intro":"cut_09_belzeros_intro.webp","defeat":"cut_09_belzeros_defeat.webp"},"9":{"intro":"cut_09_belzeros_intro.webp","defeat":"cut_09_belzeros_defeat.webp"},"chronos":{"intro":"cut_10_chronos_intro.webp","defeat":"cut_10_chronos_defeat.webp"},"10":{"intro":"cut_10_chronos_intro.webp","defeat":"cut_10_chronos_defeat.webp"},"dawnEater":{"intro":"cut_11_arka_intro.webp","defeat":"cut_11_arka_defeat.webp"},"11":{"intro":"cut_11_arka_intro.webp","defeat":"cut_11_arka_defeat.webp"}},"icons":{"file":"icons.webp","cell":80,"cols":16,"rows":18,"map":{"set:duskCarnak:armor":[0,0],"set:duskCarnak:boots":[1,0],"set:duskCarnak:cloak":[2,0],"set:duskCarnak:gloves":[3,0],"set:duskCarnak:helm":[4,0],"set:duskCarnak:weapon:archer":[5,0],"set:duskCarnak:weapon:mage":[6,0],"set:duskCarnak:weapon:thief":[7,0],"set:duskCarnak:weapon:warrior":[8,0],"set:verdantWarden:amulet":[9,0],"set:verdantWarden:armor":[10,0],"set:verdantWarden:boots":[11,0],"set:verdantWarden:gloves":[12,0],"set:verdantWarden:helm":[13,0],"set:verdantWarden:weapon:archer":[14,0],"set:verdantWarden:weapon:mage":[15,0],"set:verdantWarden:weapon:thief":[0,1],"set:verdantWarden:weapon:warrior":[1,1],"set:worldrootOath:armor":[2,1],"set:worldrootOath:boots":[3,1],"set:worldrootOath:cloak":[4,1],"set:worldrootOath:gloves":[5,1],"set:worldrootOath:helm":[6,1],"set:worldrootOath:weapon:archer":[7,1],"set:worldrootOath:weapon:mage":[8,1],"set:worldrootOath:weapon:thief":[9,1],"set:worldrootOath:weapon:warrior":[10,1],"set:coralAbyss:armor":[11,1],"set:coralAbyss:boots":[12,1],"set:coralAbyss:gloves":[13,1],"set:coralAbyss:helm":[14,1],"set:coralAbyss:ring":[15,1],"set:coralAbyss:weapon:archer":[0,2],"set:coralAbyss:weapon:mage":[1,2],"set:coralAbyss:weapon:thief":[2,2],"set:coralAbyss:weapon:warrior":[3,2],"set:undyingSun:armor":[4,2],"set:undyingSun:boots":[5,2],"set:undyingSun:cloak":[6,2],"set:undyingSun:gloves":[7,2],"set:undyingSun:helm":[8,2],"set:undyingSun:weapon:archer":[9,2],"set:undyingSun:weapon:mage":[10,2],"set:undyingSun:weapon:thief":[11,2],"set:undyingSun:weapon:warrior":[12,2],"set:eternalFrost:amulet":[13,2],"set:eternalFrost:armor":[14,2],"set:eternalFrost:boots":[15,2],"set:eternalFrost:gloves":[0,3],"set:eternalFrost:helm":[1,3],"set:eternalFrost:weapon:archer":[2,3],"set:eternalFrost:weapon:mage":[3,3],"set:eternalFrost:weapon:thief":[4,3],"set:eternalFrost:weapon:warrior":[5,3],"set:obsidianEmber:armor":[6,3],"set:obsidianEmber:boots":[7,3],"set:obsidianEmber:cloak":[8,3],"set:obsidianEmber:gloves":[9,3],"set:obsidianEmber:helm":[10,3],"set:obsidianEmber:weapon:archer":[11,3],"set:obsidianEmber:weapon:mage":[12,3],"set:obsidianEmber:weapon:thief":[13,3],"set:obsidianEmber:weapon:warrior":[14,3],"set:skyZodiac:armor":[15,3],"set:skyZodiac:boots":[0,4],"set:skyZodiac:gloves":[1,4],"set:skyZodiac:helm":[2,4],"set:skyZodiac:ring":[3,4],"set:skyZodiac:weapon:archer":[4,4],"set:skyZodiac:weapon:mage":[5,4],"set:skyZodiac:weapon:thief":[6,4],"set:skyZodiac:weapon:warrior":[7,4],"set:crimsonAbyss:amulet":[8,4],"set:crimsonAbyss:armor":[9,4],"set:crimsonAbyss:boots":[10,4],"set:crimsonAbyss:gloves":[11,4],"set:crimsonAbyss:helm":[12,4],"set:crimsonAbyss:weapon:archer":[13,4],"set:crimsonAbyss:weapon:mage":[14,4],"set:crimsonAbyss:weapon:thief":[15,4],"set:crimsonAbyss:weapon:warrior":[0,5],"set:eternalHourglass:armor":[1,5],"set:eternalHourglass:boots":[2,5],"set:eternalHourglass:cloak":[3,5],"set:eternalHourglass:gloves":[4,5],"set:eternalHourglass:helm":[5,5],"set:eternalHourglass:weapon:archer":[6,5],"set:eternalHourglass:weapon:mage":[7,5],"set:eternalHourglass:weapon:thief":[8,5],"set:eternalHourglass:weapon:warrior":[9,5],"set:astralSovereign:amulet":[10,5],"set:astralSovereign:armor":[11,5],"set:astralSovereign:boots":[12,5],"set:astralSovereign:gloves":[13,5],"set:astralSovereign:helm":[14,5],"set:astralSovereign:weapon:archer":[15,5],"set:astralSovereign:weapon:mage":[0,6],"set:astralSovereign:weapon:thief":[1,6],"set:astralSovereign:weapon:warrior":[2,6],"skill:w_hit":[3,6],"skill:w_guard":[4,6],"skill:w_vigor":[5,6],"skill:w_roar":[6,6],"skill:w_moon":[7,6],"skill:w_rush":[8,6],"skill:b_rage":[9,6],"skill:b_thirst":[10,6],"skill:b_whirl":[11,6],"skill:b_frenzy":[12,6],"skill:b_slaughter":[13,6],"skill:s_aura":[14,6],"skill:s_master":[15,6],"skill:s_lunge":[0,7],"skill:s_stance":[1,7],"skill:s_starfall":[2,7],"skill:p_judge":[3,7],"skill:p_aegis":[4,7],"skill:p_heal":[5,7],"skill:p_bless":[6,7],"skill:p_verdict":[7,7],"skill:x3_ber_a":[8,7],"skill:x3_ber_p":[9,7],"skill:x3_ber_b":[10,7],"skill:x4_ber_a":[11,7],"skill:x4_ber_p":[12,7],"skill:x4_ber_b":[13,7],"skill:x3_swd_a":[14,7],"skill:x3_swd_p":[15,7],"skill:x3_swd_b":[0,8],"skill:x4_swd_a":[1,8],"skill:x4_swd_p":[2,8],"skill:x4_swd_b":[3,8],"skill:x3_pal_a":[4,8],"skill:x3_pal_p":[5,8],"skill:x3_pal_b":[6,8],"skill:x4_pal_a":[7,8],"skill:x4_pal_p":[8,8],"skill:x4_pal_b":[9,8],"skill:a_triple":[10,8],"skill:a_eye":[11,8],"skill:a_step":[12,8],"skill:a_hunt":[13,8],"skill:a_focus":[14,8],"skill:a_roll":[15,8],"skill:l_pierce":[0,9],"skill:l_mark":[1,9],"skill:l_rain":[2,9],"skill:l_wind":[3,9],"skill:l_sky":[4,9],"skill:c_bolt":[5,9],"skill:c_load":[6,9],"skill:c_burst":[7,9],"skill:c_pierce":[8,9],"skill:c_ruin":[9,9],"skill:t_shadow":[10,9],"skill:t_nimble":[11,9],"skill:t_trap":[12,9],"skill:t_track":[13,9],"skill:t_kill":[14,9],"skill:x3_lbw_a":[15,9],"skill:x3_lbw_p":[0,10],"skill:x3_lbw_b":[1,10],"skill:x4_lbw_a":[2,10],"skill:x4_lbw_p":[3,10],"skill:x4_lbw_b":[4,10],"skill:x3_cbw_a":[5,10],"skill:x3_cbw_p":[6,10],"skill:x3_cbw_b":[7,10],"skill:x4_cbw_a":[8,10],"skill:x4_cbw_p":[9,10],"skill:x4_cbw_b":[10,10],"skill:x3_sct_a":[11,10],"skill:x3_sct_p":[12,10],"skill:x3_sct_b":[13,10],"skill:x4_sct_a":[14,10],"skill:x4_sct_p":[15,10],"skill:x4_sct_b":[0,11],"skill:m_fire":[1,11],"skill:m_mana":[2,11],"skill:m_focus":[3,11],"skill:m_awaken":[4,11],"skill:m_ward":[5,11],"skill:m_blink":[6,11],"skill:f_ignite":[7,11],"skill:f_storm":[8,11],"skill:f_meteor":[9,11],"skill:f_spirit":[10,11],"skill:f_hell":[11,11],"skill:i_shard":[12,11],"skill:i_armor":[13,11],"skill:i_storm":[14,11],"skill:i_chill":[15,11],"skill:i_zero":[0,12],"skill:z_bolt":[1,12],"skill:z_static":[2,12],"skill:z_chain":[3,12],"skill:z_surge":[4,12],"skill:z_judge":[5,12],"skill:x3_flm_a":[6,12],"skill:x3_flm_p":[7,12],"skill:x3_flm_b":[8,12],"skill:x4_flm_a":[9,12],"skill:x4_flm_p":[10,12],"skill:x4_flm_b":[11,12],"skill:x3_frs_a":[12,12],"skill:x3_frs_p":[13,12],"skill:x3_frs_b":[14,12],"skill:x4_frs_a":[15,12],"skill:x4_frs_p":[0,13],"skill:x4_frs_b":[1,13],"skill:x3_stm_a":[2,13],"skill:x3_stm_p":[3,13],"skill:x3_stm_b":[4,13],"skill:x4_stm_a":[5,13],"skill:x4_stm_p":[6,13],"skill:x4_stm_b":[7,13],"skill:t_edge":[8,13],"skill:t_step":[9,13],"skill:t_eye":[10,13],"skill:t_venom":[11,13],"skill:t_stab":[12,13],"skill:t_shadowstep":[13,13],"skill:as_mark":[14,13],"skill:as_bleed":[15,13],"skill:as_step":[0,14],"skill:as_dead":[1,14],"skill:as_exec":[2,14],"skill:sh_twin":[3,14],"skill:sh_haste":[4,14],"skill:sh_focus":[5,14],"skill:sh_clone":[6,14],"skill:sh_master":[7,14],"skill:nj_shuriken":[8,14],"skill:nj_smoke":[9,14],"skill:nj_poison":[10,14],"skill:nj_clone":[11,14],"skill:nj_wind":[12,14],"skill:x3_asn_a":[13,14],"skill:x3_asn_p":[14,14],"skill:x3_asn_b":[15,14],"skill:x4_asn_a":[0,15],"skill:x4_asn_p":[1,15],"skill:x4_asn_b":[2,15],"skill:x3_shd_a":[3,15],"skill:x3_shd_p":[4,15],"skill:x3_shd_b":[5,15],"skill:x4_shd_a":[6,15],"skill:x4_shd_p":[7,15],"skill:x4_shd_b":[8,15],"skill:x3_nin_a":[9,15],"skill:x3_nin_p":[10,15],"skill:x3_nin_b":[11,15],"skill:x4_nin_a":[12,15],"skill:x4_nin_p":[13,15],"skill:x4_nin_b":[14,15],"con:hp_s":[15,15],"con:hp_m":[0,16],"con:hp_l":[1,16],"con:hp_xl":[2,16],"con:mp_s":[3,16],"con:mp_m":[4,16],"con:mp_l":[5,16],"con:mp_xl":[6,16],"con:elixir":[7,16],"con:stone_normal":[8,16],"con:stone_magic":[9,16],"con:stone_rare":[10,16],"con:stone_unique":[11,16],"con:stone_legend":[12,16],"con:stone_myth":[13,16],"con:stone_relic":[14,16],"con:whet":[15,16],"con:scroll":[0,17],"con:mat_hide":[1,17],"con:mat_ore":[2,17],"con:mat_wood":[3,17],"con:mat_herb":[4,17],"con:mat_crystal":[5,17],"con:mat_essence":[6,17],"con:mat_bone":[7,17],"con:mat_manacore":[8,17],"con:q_venomsac":[9,17],"con:q_runeshard":[10,17]}},"eq":{"file":"eq.webp","cell":72,"cols":16,"map":{"warrior|axe_lv01_g0":[0,0],"warrior|axe_lv01_g1":[1,0],"warrior|axe_lv01_g2":[2,0],"warrior|axe_lv15_g0":[3,0],"warrior|axe_lv15_g1":[4,0],"warrior|axe_lv15_g2":[5,0],"warrior|axe_lv15_g3":[6,0],"warrior|axe_lv30_g0":[7,0],"warrior|axe_lv30_g1":[8,0],"warrior|axe_lv30_g2":[9,0],"warrior|axe_lv30_g3":[10,0],"warrior|axe_lv30_g4":[11,0],"warrior|axe_lv45_g0":[12,0],"warrior|axe_lv45_g1":[13,0],"warrior|axe_lv45_g2":[14,0],"warrior|axe_lv45_g3":[15,0],"warrior|axe_lv45_g4":[0,1],"warrior|axe_lv45_g5":[1,1],"warrior|axe_lv60_g0":[2,1],"warrior|axe_lv60_g1":[3,1],"warrior|axe_lv60_g2":[4,1],"warrior|axe_lv60_g3":[5,1],"warrior|axe_lv60_g4":[6,1],"warrior|axe_lv60_g5":[7,1],"warrior|axe_lv60_g6":[8,1],"warrior|axe_lv75_g0":[9,1],"warrior|axe_lv75_g1":[10,1],"warrior|axe_lv75_g2":[11,1],"warrior|axe_lv75_g3":[12,1],"warrior|axe_lv75_g4":[13,1],"warrior|axe_lv75_g5":[14,1],"warrior|axe_lv75_g6":[15,1],"warrior|hammer_lv01_g0":[0,2],"warrior|hammer_lv01_g1":[1,2],"warrior|hammer_lv01_g2":[2,2],"warrior|hammer_lv15_g0":[3,2],"warrior|hammer_lv15_g1":[4,2],"warrior|hammer_lv15_g2":[5,2],"warrior|hammer_lv15_g3":[6,2],"warrior|hammer_lv30_g0":[7,2],"warrior|hammer_lv30_g1":[8,2],"warrior|hammer_lv30_g2":[9,2],"warrior|hammer_lv30_g3":[10,2],"warrior|hammer_lv30_g4":[11,2],"warrior|hammer_lv45_g0":[12,2],"warrior|hammer_lv45_g1":[13,2],"warrior|hammer_lv45_g2":[14,2],"warrior|hammer_lv45_g3":[15,2],"warrior|hammer_lv45_g4":[0,3],"warrior|hammer_lv45_g5":[1,3],"warrior|hammer_lv60_g0":[2,3],"warrior|hammer_lv60_g1":[3,3],"warrior|hammer_lv60_g2":[4,3],"warrior|hammer_lv60_g3":[5,3],"warrior|hammer_lv60_g4":[6,3],"warrior|hammer_lv60_g5":[7,3],"warrior|hammer_lv60_g6":[8,3],"warrior|hammer_lv75_g0":[9,3],"warrior|hammer_lv75_g1":[10,3],"warrior|hammer_lv75_g2":[11,3],"warrior|hammer_lv75_g3":[12,3],"warrior|hammer_lv75_g4":[13,3],"warrior|hammer_lv75_g5":[14,3],"warrior|hammer_lv75_g6":[15,3],"warrior|sword_lv01_g0":[0,4],"warrior|sword_lv01_g1":[1,4],"warrior|sword_lv01_g2":[2,4],"warrior|sword_lv15_g0":[3,4],"warrior|sword_lv15_g1":[4,4],"warrior|sword_lv15_g2":[5,4],"warrior|sword_lv15_g3":[6,4],"warrior|sword_lv30_g0":[7,4],"warrior|sword_lv30_g1":[8,4],"warrior|sword_lv30_g2":[9,4],"warrior|sword_lv30_g3":[10,4],"warrior|sword_lv30_g4":[11,4],"warrior|sword_lv45_g0":[12,4],"warrior|sword_lv45_g1":[13,4],"warrior|sword_lv45_g2":[14,4],"warrior|sword_lv45_g3":[15,4],"warrior|sword_lv45_g4":[0,5],"warrior|sword_lv45_g5":[1,5],"warrior|sword_lv60_g0":[2,5],"warrior|sword_lv60_g1":[3,5],"warrior|sword_lv60_g2":[4,5],"warrior|sword_lv60_g3":[5,5],"warrior|sword_lv60_g4":[6,5],"warrior|sword_lv60_g5":[7,5],"warrior|sword_lv60_g6":[8,5],"warrior|sword_lv75_g0":[9,5],"warrior|sword_lv75_g1":[10,5],"warrior|sword_lv75_g2":[11,5],"warrior|sword_lv75_g3":[12,5],"warrior|sword_lv75_g4":[13,5],"warrior|sword_lv75_g5":[14,5],"warrior|sword_lv75_g6":[15,5],"warrior|amulet_lv01_g0":[0,6],"warrior|amulet_lv01_g1":[1,6],"warrior|amulet_lv01_g2":[2,6],"warrior|amulet_lv15_g0":[3,6],"warrior|amulet_lv15_g1":[4,6],"warrior|amulet_lv15_g2":[5,6],"warrior|amulet_lv15_g3":[6,6],"warrior|amulet_lv30_g0":[7,6],"warrior|amulet_lv30_g1":[8,6],"warrior|amulet_lv30_g2":[9,6],"warrior|amulet_lv30_g3":[10,6],"warrior|amulet_lv30_g4":[11,6],"warrior|amulet_lv45_g0":[12,6],"warrior|amulet_lv45_g1":[13,6],"warrior|amulet_lv45_g2":[14,6],"warrior|amulet_lv45_g3":[15,6],"warrior|amulet_lv45_g4":[0,7],"warrior|amulet_lv45_g5":[1,7],"warrior|amulet_lv60_g0":[2,7],"warrior|amulet_lv60_g1":[3,7],"warrior|amulet_lv60_g2":[4,7],"warrior|amulet_lv60_g3":[5,7],"warrior|amulet_lv60_g4":[6,7],"warrior|amulet_lv60_g5":[7,7],"warrior|amulet_lv60_g6":[8,7],"warrior|amulet_lv75_g0":[9,7],"warrior|amulet_lv75_g1":[10,7],"warrior|amulet_lv75_g2":[11,7],"warrior|amulet_lv75_g3":[12,7],"warrior|amulet_lv75_g4":[13,7],"warrior|amulet_lv75_g5":[14,7],"warrior|amulet_lv75_g6":[15,7],"warrior|belt_lv01_g0":[0,8],"warrior|belt_lv01_g1":[1,8],"warrior|belt_lv01_g2":[2,8],"warrior|belt_lv15_g0":[3,8],"warrior|belt_lv15_g1":[4,8],"warrior|belt_lv15_g2":[5,8],"warrior|belt_lv15_g3":[6,8],"warrior|belt_lv30_g0":[7,8],"warrior|belt_lv30_g1":[8,8],"warrior|belt_lv30_g2":[9,8],"warrior|belt_lv30_g3":[10,8],"warrior|belt_lv30_g4":[11,8],"warrior|belt_lv45_g0":[12,8],"warrior|belt_lv45_g1":[13,8],"warrior|belt_lv45_g2":[14,8],"warrior|belt_lv45_g3":[15,8],"warrior|belt_lv45_g4":[0,9],"warrior|belt_lv45_g5":[1,9],"warrior|belt_lv60_g0":[2,9],"warrior|belt_lv60_g1":[3,9],"warrior|belt_lv60_g2":[4,9],"warrior|belt_lv60_g3":[5,9],"warrior|belt_lv60_g4":[6,9],"warrior|belt_lv60_g5":[7,9],"warrior|belt_lv60_g6":[8,9],"warrior|belt_lv75_g0":[9,9],"warrior|belt_lv75_g1":[10,9],"warrior|belt_lv75_g2":[11,9],"warrior|belt_lv75_g3":[12,9],"warrior|belt_lv75_g4":[13,9],"warrior|belt_lv75_g5":[14,9],"warrior|belt_lv75_g6":[15,9],"warrior|boots_lv01_g0":[0,10],"warrior|boots_lv01_g1":[1,10],"warrior|boots_lv01_g2":[2,10],"warrior|boots_lv15_g0":[3,10],"warrior|boots_lv15_g1":[4,10],"warrior|boots_lv15_g2":[5,10],"warrior|boots_lv15_g3":[6,10],"warrior|boots_lv30_g0":[7,10],"warrior|boots_lv30_g1":[8,10],"warrior|boots_lv30_g2":[9,10],"warrior|boots_lv30_g3":[10,10],"warrior|boots_lv30_g4":[11,10],"warrior|boots_lv45_g0":[12,10],"warrior|boots_lv45_g1":[13,10],"warrior|boots_lv45_g2":[14,10],"warrior|boots_lv45_g3":[15,10],"warrior|boots_lv45_g4":[0,11],"warrior|boots_lv45_g5":[1,11],"warrior|boots_lv60_g0":[2,11],"warrior|boots_lv60_g1":[3,11],"warrior|boots_lv60_g2":[4,11],"warrior|boots_lv60_g3":[5,11],"warrior|boots_lv60_g4":[6,11],"warrior|boots_lv60_g5":[7,11],"warrior|boots_lv60_g6":[8,11],"warrior|boots_lv75_g0":[9,11],"warrior|boots_lv75_g1":[10,11],"warrior|boots_lv75_g2":[11,11],"warrior|boots_lv75_g3":[12,11],"warrior|boots_lv75_g4":[13,11],"warrior|boots_lv75_g5":[14,11],"warrior|boots_lv75_g6":[15,11],"warrior|cloak_lv01_g0":[0,12],"warrior|cloak_lv01_g1":[1,12],"warrior|cloak_lv01_g2":[2,12],"warrior|cloak_lv15_g0":[3,12],"warrior|cloak_lv15_g1":[4,12],"warrior|cloak_lv15_g2":[5,12],"warrior|cloak_lv15_g3":[6,12],"warrior|cloak_lv30_g0":[7,12],"warrior|cloak_lv30_g1":[8,12],"warrior|cloak_lv30_g2":[9,12],"warrior|cloak_lv30_g3":[10,12],"warrior|cloak_lv30_g4":[11,12],"warrior|cloak_lv45_g0":[12,12],"warrior|cloak_lv45_g1":[13,12],"warrior|cloak_lv45_g2":[14,12],"warrior|cloak_lv45_g3":[15,12],"warrior|cloak_lv45_g4":[0,13],"warrior|cloak_lv45_g5":[1,13],"warrior|cloak_lv60_g0":[2,13],"warrior|cloak_lv60_g1":[3,13],"warrior|cloak_lv60_g2":[4,13],"warrior|cloak_lv60_g3":[5,13],"warrior|cloak_lv60_g4":[6,13],"warrior|cloak_lv60_g5":[7,13],"warrior|cloak_lv60_g6":[8,13],"warrior|cloak_lv75_g0":[9,13],"warrior|cloak_lv75_g1":[10,13],"warrior|cloak_lv75_g2":[11,13],"warrior|cloak_lv75_g3":[12,13],"warrior|cloak_lv75_g4":[13,13],"warrior|cloak_lv75_g5":[14,13],"warrior|cloak_lv75_g6":[15,13],"warrior|gloves_lv01_g0":[0,14],"warrior|gloves_lv01_g1":[1,14],"warrior|gloves_lv01_g2":[2,14],"warrior|gloves_lv15_g0":[3,14],"warrior|gloves_lv15_g1":[4,14],"warrior|gloves_lv15_g2":[5,14],"warrior|gloves_lv15_g3":[6,14],"warrior|gloves_lv30_g0":[7,14],"warrior|gloves_lv30_g1":[8,14],"warrior|gloves_lv30_g2":[9,14],"warrior|gloves_lv30_g3":[10,14],"warrior|gloves_lv30_g4":[11,14],"warrior|gloves_lv45_g0":[12,14],"warrior|gloves_lv45_g1":[13,14],"warrior|gloves_lv45_g2":[14,14],"warrior|gloves_lv45_g3":[15,14],"warrior|gloves_lv45_g4":[0,15],"warrior|gloves_lv45_g5":[1,15],"warrior|gloves_lv60_g0":[2,15],"warrior|gloves_lv60_g1":[3,15],"warrior|gloves_lv60_g2":[4,15],"warrior|gloves_lv60_g3":[5,15],"warrior|gloves_lv60_g4":[6,15],"warrior|gloves_lv60_g5":[7,15],"warrior|gloves_lv60_g6":[8,15],"warrior|gloves_lv75_g0":[9,15],"warrior|gloves_lv75_g1":[10,15],"warrior|gloves_lv75_g2":[11,15],"warrior|gloves_lv75_g3":[12,15],"warrior|gloves_lv75_g4":[13,15],"warrior|gloves_lv75_g5":[14,15],"warrior|gloves_lv75_g6":[15,15],"warrior|helm_lv01_g0":[0,16],"warrior|helm_lv01_g1":[1,16],"warrior|helm_lv01_g2":[2,16],"warrior|helm_lv15_g0":[3,16],"warrior|helm_lv15_g1":[4,16],"warrior|helm_lv15_g2":[5,16],"warrior|helm_lv15_g3":[6,16],"warrior|helm_lv30_g0":[7,16],"warrior|helm_lv30_g1":[8,16],"warrior|helm_lv30_g2":[9,16],"warrior|helm_lv30_g3":[10,16],"warrior|helm_lv30_g4":[11,16],"warrior|helm_lv45_g0":[12,16],"warrior|helm_lv45_g1":[13,16],"warrior|helm_lv45_g2":[14,16],"warrior|helm_lv45_g3":[15,16],"warrior|helm_lv45_g4":[0,17],"warrior|helm_lv45_g5":[1,17],"warrior|helm_lv60_g0":[2,17],"warrior|helm_lv60_g1":[3,17],"warrior|helm_lv60_g2":[4,17],"warrior|helm_lv60_g3":[5,17],"warrior|helm_lv60_g4":[6,17],"warrior|helm_lv60_g5":[7,17],"warrior|helm_lv60_g6":[8,17],"warrior|helm_lv75_g0":[9,17],"warrior|helm_lv75_g1":[10,17],"warrior|helm_lv75_g2":[11,17],"warrior|helm_lv75_g3":[12,17],"warrior|helm_lv75_g4":[13,17],"warrior|helm_lv75_g5":[14,17],"warrior|helm_lv75_g6":[15,17],"warrior|plate_lv01_g0":[0,18],"warrior|plate_lv01_g1":[1,18],"warrior|plate_lv01_g2":[2,18],"warrior|plate_lv15_g0":[3,18],"warrior|plate_lv15_g1":[4,18],"warrior|plate_lv15_g2":[5,18],"warrior|plate_lv15_g3":[6,18],"warrior|plate_lv30_g0":[7,18],"warrior|plate_lv30_g1":[8,18],"warrior|plate_lv30_g2":[9,18],"warrior|plate_lv30_g3":[10,18],"warrior|plate_lv30_g4":[11,18],"warrior|plate_lv45_g0":[12,18],"warrior|plate_lv45_g1":[13,18],"warrior|plate_lv45_g2":[14,18],"warrior|plate_lv45_g3":[15,18],"warrior|plate_lv45_g4":[0,19],"warrior|plate_lv45_g5":[1,19],"warrior|plate_lv60_g0":[2,19],"warrior|plate_lv60_g1":[3,19],"warrior|plate_lv60_g2":[4,19],"warrior|plate_lv60_g3":[5,19],"warrior|plate_lv60_g4":[6,19],"warrior|plate_lv60_g5":[7,19],"warrior|plate_lv60_g6":[8,19],"warrior|plate_lv75_g0":[9,19],"warrior|plate_lv75_g1":[10,19],"warrior|plate_lv75_g2":[11,19],"warrior|plate_lv75_g3":[12,19],"warrior|plate_lv75_g4":[13,19],"warrior|plate_lv75_g5":[14,19],"warrior|plate_lv75_g6":[15,19],"warrior|ring_lv01_g0":[0,20],"warrior|ring_lv01_g1":[1,20],"warrior|ring_lv01_g2":[2,20],"warrior|ring_lv15_g0":[3,20],"warrior|ring_lv15_g1":[4,20],"warrior|ring_lv15_g2":[5,20],"warrior|ring_lv15_g3":[6,20],"warrior|ring_lv30_g0":[7,20],"warrior|ring_lv30_g1":[8,20],"warrior|ring_lv30_g2":[9,20],"warrior|ring_lv30_g3":[10,20],"warrior|ring_lv30_g4":[11,20],"warrior|ring_lv45_g0":[12,20],"warrior|ring_lv45_g1":[13,20],"warrior|ring_lv45_g2":[14,20],"warrior|ring_lv45_g3":[15,20],"warrior|ring_lv45_g4":[0,21],"warrior|ring_lv45_g5":[1,21],"warrior|ring_lv60_g0":[2,21],"warrior|ring_lv60_g1":[3,21],"warrior|ring_lv60_g2":[4,21],"warrior|ring_lv60_g3":[5,21],"warrior|ring_lv60_g4":[6,21],"warrior|ring_lv60_g5":[7,21],"warrior|ring_lv60_g6":[8,21],"warrior|ring_lv75_g0":[9,21],"warrior|ring_lv75_g1":[10,21],"warrior|ring_lv75_g2":[11,21],"warrior|ring_lv75_g3":[12,21],"warrior|ring_lv75_g4":[13,21],"warrior|ring_lv75_g5":[14,21],"warrior|ring_lv75_g6":[15,21],"archer|bow_lv01_g0":[0,22],"archer|bow_lv01_g1":[1,22],"archer|bow_lv01_g2":[2,22],"archer|bow_lv15_g0":[3,22],"archer|bow_lv15_g1":[4,22],"archer|bow_lv15_g2":[5,22],"archer|bow_lv15_g3":[6,22],"archer|bow_lv30_g0":[7,22],"archer|bow_lv30_g1":[8,22],"archer|bow_lv30_g2":[9,22],"archer|bow_lv30_g3":[10,22],"archer|bow_lv30_g4":[11,22],"archer|bow_lv45_g0":[12,22],"archer|bow_lv45_g1":[13,22],"archer|bow_lv45_g2":[14,22],"archer|bow_lv45_g3":[15,22],"archer|bow_lv45_g4":[0,23],"archer|bow_lv45_g5":[1,23],"archer|bow_lv60_g0":[2,23],"archer|bow_lv60_g1":[3,23],"archer|bow_lv60_g2":[4,23],"archer|bow_lv60_g3":[5,23],"archer|bow_lv60_g4":[6,23],"archer|bow_lv60_g5":[7,23],"archer|bow_lv60_g6":[8,23],"archer|bow_lv75_g0":[9,23],"archer|bow_lv75_g1":[10,23],"archer|bow_lv75_g2":[11,23],"archer|bow_lv75_g3":[12,23],"archer|bow_lv75_g4":[13,23],"archer|bow_lv75_g5":[14,23],"archer|bow_lv75_g6":[15,23],"archer|crossbow_lv01_g0":[0,24],"archer|crossbow_lv01_g1":[1,24],"archer|crossbow_lv01_g2":[2,24],"archer|crossbow_lv15_g0":[3,24],"archer|crossbow_lv15_g1":[4,24],"archer|crossbow_lv15_g2":[5,24],"archer|crossbow_lv15_g3":[6,24],"archer|crossbow_lv30_g0":[7,24],"archer|crossbow_lv30_g1":[8,24],"archer|crossbow_lv30_g2":[9,24],"archer|crossbow_lv30_g3":[10,24],"archer|crossbow_lv30_g4":[11,24],"archer|crossbow_lv45_g0":[12,24],"archer|crossbow_lv45_g1":[13,24],"archer|crossbow_lv45_g2":[14,24],"archer|crossbow_lv45_g3":[15,24],"archer|crossbow_lv45_g4":[0,25],"archer|crossbow_lv45_g5":[1,25],"archer|crossbow_lv60_g0":[2,25],"archer|crossbow_lv60_g1":[3,25],"archer|crossbow_lv60_g2":[4,25],"archer|crossbow_lv60_g3":[5,25],"archer|crossbow_lv60_g4":[6,25],"archer|crossbow_lv60_g5":[7,25],"archer|crossbow_lv60_g6":[8,25],"archer|crossbow_lv75_g0":[9,25],"archer|crossbow_lv75_g1":[10,25],"archer|crossbow_lv75_g2":[11,25],"archer|crossbow_lv75_g3":[12,25],"archer|crossbow_lv75_g4":[13,25],"archer|crossbow_lv75_g5":[14,25],"archer|crossbow_lv75_g6":[15,25],"archer|dagger_lv01_g0":[0,26],"archer|dagger_lv01_g1":[1,26],"archer|dagger_lv01_g2":[2,26],"archer|dagger_lv15_g0":[3,26],"archer|dagger_lv15_g1":[4,26],"archer|dagger_lv15_g2":[5,26],"archer|dagger_lv15_g3":[6,26],"archer|dagger_lv30_g0":[7,26],"archer|dagger_lv30_g1":[8,26],"archer|dagger_lv30_g2":[9,26],"archer|dagger_lv30_g3":[10,26],"archer|dagger_lv30_g4":[11,26],"archer|dagger_lv45_g0":[12,26],"archer|dagger_lv45_g1":[13,26],"archer|dagger_lv45_g2":[14,26],"archer|dagger_lv45_g3":[15,26],"archer|dagger_lv45_g4":[0,27],"archer|dagger_lv45_g5":[1,27],"archer|dagger_lv60_g0":[2,27],"archer|dagger_lv60_g1":[3,27],"archer|dagger_lv60_g2":[4,27],"archer|dagger_lv60_g3":[5,27],"archer|dagger_lv60_g4":[6,27],"archer|dagger_lv60_g5":[7,27],"archer|dagger_lv60_g6":[8,27],"archer|dagger_lv75_g0":[9,27],"archer|dagger_lv75_g1":[10,27],"archer|dagger_lv75_g2":[11,27],"archer|dagger_lv75_g3":[12,27],"archer|dagger_lv75_g4":[13,27],"archer|dagger_lv75_g5":[14,27],"archer|dagger_lv75_g6":[15,27],"archer|amulet_lv01_g0":[0,28],"archer|amulet_lv01_g1":[1,28],"archer|amulet_lv01_g2":[2,28],"archer|amulet_lv15_g0":[3,28],"archer|amulet_lv15_g1":[4,28],"archer|amulet_lv15_g2":[5,28],"archer|amulet_lv15_g3":[6,28],"archer|amulet_lv30_g0":[7,28],"archer|amulet_lv30_g1":[8,28],"archer|amulet_lv30_g2":[9,28],"archer|amulet_lv30_g3":[10,28],"archer|amulet_lv30_g4":[11,28],"archer|amulet_lv45_g0":[12,28],"archer|amulet_lv45_g1":[13,28],"archer|amulet_lv45_g2":[14,28],"archer|amulet_lv45_g3":[15,28],"archer|amulet_lv45_g4":[0,29],"archer|amulet_lv45_g5":[1,29],"archer|amulet_lv60_g0":[2,29],"archer|amulet_lv60_g1":[3,29],"archer|amulet_lv60_g2":[4,29],"archer|amulet_lv60_g3":[5,29],"archer|amulet_lv60_g4":[6,29],"archer|amulet_lv60_g5":[7,29],"archer|amulet_lv60_g6":[8,29],"archer|amulet_lv75_g0":[9,29],"archer|amulet_lv75_g1":[10,29],"archer|amulet_lv75_g2":[11,29],"archer|amulet_lv75_g3":[12,29],"archer|amulet_lv75_g4":[13,29],"archer|amulet_lv75_g5":[14,29],"archer|amulet_lv75_g6":[15,29],"archer|belt_lv01_g0":[0,30],"archer|belt_lv01_g1":[1,30],"archer|belt_lv01_g2":[2,30],"archer|belt_lv15_g0":[3,30],"archer|belt_lv15_g1":[4,30],"archer|belt_lv15_g2":[5,30],"archer|belt_lv15_g3":[6,30],"archer|belt_lv30_g0":[7,30],"archer|belt_lv30_g1":[8,30],"archer|belt_lv30_g2":[9,30],"archer|belt_lv30_g3":[10,30],"archer|belt_lv30_g4":[11,30],"archer|belt_lv45_g0":[12,30],"archer|belt_lv45_g1":[13,30],"archer|belt_lv45_g2":[14,30],"archer|belt_lv45_g3":[15,30],"archer|belt_lv45_g4":[0,31],"archer|belt_lv45_g5":[1,31],"archer|belt_lv60_g0":[2,31],"archer|belt_lv60_g1":[3,31],"archer|belt_lv60_g2":[4,31],"archer|belt_lv60_g3":[5,31],"archer|belt_lv60_g4":[6,31],"archer|belt_lv60_g5":[7,31],"archer|belt_lv60_g6":[8,31],"archer|belt_lv75_g0":[9,31],"archer|belt_lv75_g1":[10,31],"archer|belt_lv75_g2":[11,31],"archer|belt_lv75_g3":[12,31],"archer|belt_lv75_g4":[13,31],"archer|belt_lv75_g5":[14,31],"archer|belt_lv75_g6":[15,31],"archer|boots_lv01_g0":[0,32],"archer|boots_lv01_g1":[1,32],"archer|boots_lv01_g2":[2,32],"archer|boots_lv15_g0":[3,32],"archer|boots_lv15_g1":[4,32],"archer|boots_lv15_g2":[5,32],"archer|boots_lv15_g3":[6,32],"archer|boots_lv30_g0":[7,32],"archer|boots_lv30_g1":[8,32],"archer|boots_lv30_g2":[9,32],"archer|boots_lv30_g3":[10,32],"archer|boots_lv30_g4":[11,32],"archer|boots_lv45_g0":[12,32],"archer|boots_lv45_g1":[13,32],"archer|boots_lv45_g2":[14,32],"archer|boots_lv45_g3":[15,32],"archer|boots_lv45_g4":[0,33],"archer|boots_lv45_g5":[1,33],"archer|boots_lv60_g0":[2,33],"archer|boots_lv60_g1":[3,33],"archer|boots_lv60_g2":[4,33],"archer|boots_lv60_g3":[5,33],"archer|boots_lv60_g4":[6,33],"archer|boots_lv60_g5":[7,33],"archer|boots_lv60_g6":[8,33],"archer|boots_lv75_g0":[9,33],"archer|boots_lv75_g1":[10,33],"archer|boots_lv75_g2":[11,33],"archer|boots_lv75_g3":[12,33],"archer|boots_lv75_g4":[13,33],"archer|boots_lv75_g5":[14,33],"archer|boots_lv75_g6":[15,33],"archer|cloak_lv01_g0":[0,34],"archer|cloak_lv01_g1":[1,34],"archer|cloak_lv01_g2":[2,34],"archer|cloak_lv15_g0":[3,34],"archer|cloak_lv15_g1":[4,34],"archer|cloak_lv15_g2":[5,34],"archer|cloak_lv15_g3":[6,34],"archer|cloak_lv30_g0":[7,34],"archer|cloak_lv30_g1":[8,34],"archer|cloak_lv30_g2":[9,34],"archer|cloak_lv30_g3":[10,34],"archer|cloak_lv30_g4":[11,34],"archer|cloak_lv45_g0":[12,34],"archer|cloak_lv45_g1":[13,34],"archer|cloak_lv45_g2":[14,34],"archer|cloak_lv45_g3":[15,34],"archer|cloak_lv45_g4":[0,35],"archer|cloak_lv45_g5":[1,35],"archer|cloak_lv60_g0":[2,35],"archer|cloak_lv60_g1":[3,35],"archer|cloak_lv60_g2":[4,35],"archer|cloak_lv60_g3":[5,35],"archer|cloak_lv60_g4":[6,35],"archer|cloak_lv60_g5":[7,35],"archer|cloak_lv60_g6":[8,35],"archer|cloak_lv75_g0":[9,35],"archer|cloak_lv75_g1":[10,35],"archer|cloak_lv75_g2":[11,35],"archer|cloak_lv75_g3":[12,35],"archer|cloak_lv75_g4":[13,35],"archer|cloak_lv75_g5":[14,35],"archer|cloak_lv75_g6":[15,35],"archer|gloves_lv01_g0":[0,36],"archer|gloves_lv01_g1":[1,36],"archer|gloves_lv01_g2":[2,36],"archer|gloves_lv15_g0":[3,36],"archer|gloves_lv15_g1":[4,36],"archer|gloves_lv15_g2":[5,36],"archer|gloves_lv15_g3":[6,36],"archer|gloves_lv30_g0":[7,36],"archer|gloves_lv30_g1":[8,36],"archer|gloves_lv30_g2":[9,36],"archer|gloves_lv30_g3":[10,36],"archer|gloves_lv30_g4":[11,36],"archer|gloves_lv45_g0":[12,36],"archer|gloves_lv45_g1":[13,36],"archer|gloves_lv45_g2":[14,36],"archer|gloves_lv45_g3":[15,36],"archer|gloves_lv45_g4":[0,37],"archer|gloves_lv45_g5":[1,37],"archer|gloves_lv60_g0":[2,37],"archer|gloves_lv60_g1":[3,37],"archer|gloves_lv60_g2":[4,37],"archer|gloves_lv60_g3":[5,37],"archer|gloves_lv60_g4":[6,37],"archer|gloves_lv60_g5":[7,37],"archer|gloves_lv60_g6":[8,37],"archer|gloves_lv75_g0":[9,37],"archer|gloves_lv75_g1":[10,37],"archer|gloves_lv75_g2":[11,37],"archer|gloves_lv75_g3":[12,37],"archer|gloves_lv75_g4":[13,37],"archer|gloves_lv75_g5":[14,37],"archer|gloves_lv75_g6":[15,37],"archer|helm_lv01_g0":[0,38],"archer|helm_lv01_g1":[1,38],"archer|helm_lv01_g2":[2,38],"archer|helm_lv15_g0":[3,38],"archer|helm_lv15_g1":[4,38],"archer|helm_lv15_g2":[5,38],"archer|helm_lv15_g3":[6,38],"archer|helm_lv30_g0":[7,38],"archer|helm_lv30_g1":[8,38],"archer|helm_lv30_g2":[9,38],"archer|helm_lv30_g3":[10,38],"archer|helm_lv30_g4":[11,38],"archer|helm_lv45_g0":[12,38],"archer|helm_lv45_g1":[13,38],"archer|helm_lv45_g2":[14,38],"archer|helm_lv45_g3":[15,38],"archer|helm_lv45_g4":[0,39],"archer|helm_lv45_g5":[1,39],"archer|helm_lv60_g0":[2,39],"archer|helm_lv60_g1":[3,39],"archer|helm_lv60_g2":[4,39],"archer|helm_lv60_g3":[5,39],"archer|helm_lv60_g4":[6,39],"archer|helm_lv60_g5":[7,39],"archer|helm_lv60_g6":[8,39],"archer|helm_lv75_g0":[9,39],"archer|helm_lv75_g1":[10,39],"archer|helm_lv75_g2":[11,39],"archer|helm_lv75_g3":[12,39],"archer|helm_lv75_g4":[13,39],"archer|helm_lv75_g5":[14,39],"archer|helm_lv75_g6":[15,39],"archer|plate_lv01_g0":[0,40],"archer|plate_lv01_g1":[1,40],"archer|plate_lv01_g2":[2,40],"archer|plate_lv15_g0":[3,40],"archer|plate_lv15_g1":[4,40],"archer|plate_lv15_g2":[5,40],"archer|plate_lv15_g3":[6,40],"archer|plate_lv30_g0":[7,40],"archer|plate_lv30_g1":[8,40],"archer|plate_lv30_g2":[9,40],"archer|plate_lv30_g3":[10,40],"archer|plate_lv30_g4":[11,40],"archer|plate_lv45_g0":[12,40],"archer|plate_lv45_g1":[13,40],"archer|plate_lv45_g2":[14,40],"archer|plate_lv45_g3":[15,40],"archer|plate_lv45_g4":[0,41],"archer|plate_lv45_g5":[1,41],"archer|plate_lv60_g0":[2,41],"archer|plate_lv60_g1":[3,41],"archer|plate_lv60_g2":[4,41],"archer|plate_lv60_g3":[5,41],"archer|plate_lv60_g4":[6,41],"archer|plate_lv60_g5":[7,41],"archer|plate_lv60_g6":[8,41],"archer|plate_lv75_g0":[9,41],"archer|plate_lv75_g1":[10,41],"archer|plate_lv75_g2":[11,41],"archer|plate_lv75_g3":[12,41],"archer|plate_lv75_g4":[13,41],"archer|plate_lv75_g5":[14,41],"archer|plate_lv75_g6":[15,41],"archer|ring_lv01_g0":[0,42],"archer|ring_lv01_g1":[1,42],"archer|ring_lv01_g2":[2,42],"archer|ring_lv15_g0":[3,42],"archer|ring_lv15_g1":[4,42],"archer|ring_lv15_g2":[5,42],"archer|ring_lv15_g3":[6,42],"archer|ring_lv30_g0":[7,42],"archer|ring_lv30_g1":[8,42],"archer|ring_lv30_g2":[9,42],"archer|ring_lv30_g3":[10,42],"archer|ring_lv30_g4":[11,42],"archer|ring_lv45_g0":[12,42],"archer|ring_lv45_g1":[13,42],"archer|ring_lv45_g2":[14,42],"archer|ring_lv45_g3":[15,42],"archer|ring_lv45_g4":[0,43],"archer|ring_lv45_g5":[1,43],"archer|ring_lv60_g0":[2,43],"archer|ring_lv60_g1":[3,43],"archer|ring_lv60_g2":[4,43],"archer|ring_lv60_g3":[5,43],"archer|ring_lv60_g4":[6,43],"archer|ring_lv60_g5":[7,43],"archer|ring_lv60_g6":[8,43],"archer|ring_lv75_g0":[9,43],"archer|ring_lv75_g1":[10,43],"archer|ring_lv75_g2":[11,43],"archer|ring_lv75_g3":[12,43],"archer|ring_lv75_g4":[13,43],"archer|ring_lv75_g5":[14,43],"archer|ring_lv75_g6":[15,43],"mage|orb_lv01_g0":[0,44],"mage|orb_lv01_g1":[1,44],"mage|orb_lv01_g2":[2,44],"mage|orb_lv15_g0":[3,44],"mage|orb_lv15_g1":[4,44],"mage|orb_lv15_g2":[5,44],"mage|orb_lv15_g3":[6,44],"mage|orb_lv30_g0":[7,44],"mage|orb_lv30_g1":[8,44],"mage|orb_lv30_g2":[9,44],"mage|orb_lv30_g3":[10,44],"mage|orb_lv30_g4":[11,44],"mage|orb_lv45_g0":[12,44],"mage|orb_lv45_g1":[13,44],"mage|orb_lv45_g2":[14,44],"mage|orb_lv45_g3":[15,44],"mage|orb_lv45_g4":[0,45],"mage|orb_lv45_g5":[1,45],"mage|orb_lv60_g0":[2,45],"mage|orb_lv60_g1":[3,45],"mage|orb_lv60_g2":[4,45],"mage|orb_lv60_g3":[5,45],"mage|orb_lv60_g4":[6,45],"mage|orb_lv60_g5":[7,45],"mage|orb_lv60_g6":[8,45],"mage|orb_lv75_g0":[9,45],"mage|orb_lv75_g1":[10,45],"mage|orb_lv75_g2":[11,45],"mage|orb_lv75_g3":[12,45],"mage|orb_lv75_g4":[13,45],"mage|orb_lv75_g5":[14,45],"mage|orb_lv75_g6":[15,45],"mage|staff_lv01_g0":[0,46],"mage|staff_lv01_g1":[1,46],"mage|staff_lv01_g2":[2,46],"mage|staff_lv15_g0":[3,46],"mage|staff_lv15_g1":[4,46],"mage|staff_lv15_g2":[5,46],"mage|staff_lv15_g3":[6,46],"mage|staff_lv30_g0":[7,46],"mage|staff_lv30_g1":[8,46],"mage|staff_lv30_g2":[9,46],"mage|staff_lv30_g3":[10,46],"mage|staff_lv30_g4":[11,46],"mage|staff_lv45_g0":[12,46],"mage|staff_lv45_g1":[13,46],"mage|staff_lv45_g2":[14,46],"mage|staff_lv45_g3":[15,46],"mage|staff_lv45_g4":[0,47],"mage|staff_lv45_g5":[1,47],"mage|staff_lv60_g0":[2,47],"mage|staff_lv60_g1":[3,47],"mage|staff_lv60_g2":[4,47],"mage|staff_lv60_g3":[5,47],"mage|staff_lv60_g4":[6,47],"mage|staff_lv60_g5":[7,47],"mage|staff_lv60_g6":[8,47],"mage|staff_lv75_g0":[9,47],"mage|staff_lv75_g1":[10,47],"mage|staff_lv75_g2":[11,47],"mage|staff_lv75_g3":[12,47],"mage|staff_lv75_g4":[13,47],"mage|staff_lv75_g5":[14,47],"mage|staff_lv75_g6":[15,47],"mage|wand_lv01_g0":[0,48],"mage|wand_lv01_g1":[1,48],"mage|wand_lv01_g2":[2,48],"mage|wand_lv15_g0":[3,48],"mage|wand_lv15_g1":[4,48],"mage|wand_lv15_g2":[5,48],"mage|wand_lv15_g3":[6,48],"mage|wand_lv30_g0":[7,48],"mage|wand_lv30_g1":[8,48],"mage|wand_lv30_g2":[9,48],"mage|wand_lv30_g3":[10,48],"mage|wand_lv30_g4":[11,48],"mage|wand_lv45_g0":[12,48],"mage|wand_lv45_g1":[13,48],"mage|wand_lv45_g2":[14,48],"mage|wand_lv45_g3":[15,48],"mage|wand_lv45_g4":[0,49],"mage|wand_lv45_g5":[1,49],"mage|wand_lv60_g0":[2,49],"mage|wand_lv60_g1":[3,49],"mage|wand_lv60_g2":[4,49],"mage|wand_lv60_g3":[5,49],"mage|wand_lv60_g4":[6,49],"mage|wand_lv60_g5":[7,49],"mage|wand_lv60_g6":[8,49],"mage|wand_lv75_g0":[9,49],"mage|wand_lv75_g1":[10,49],"mage|wand_lv75_g2":[11,49],"mage|wand_lv75_g3":[12,49],"mage|wand_lv75_g4":[13,49],"mage|wand_lv75_g5":[14,49],"mage|wand_lv75_g6":[15,49],"mage|amulet_lv01_g0":[0,50],"mage|amulet_lv01_g1":[1,50],"mage|amulet_lv01_g2":[2,50],"mage|amulet_lv15_g0":[3,50],"mage|amulet_lv15_g1":[4,50],"mage|amulet_lv15_g2":[5,50],"mage|amulet_lv15_g3":[6,50],"mage|amulet_lv30_g0":[7,50],"mage|amulet_lv30_g1":[8,50],"mage|amulet_lv30_g2":[9,50],"mage|amulet_lv30_g3":[10,50],"mage|amulet_lv30_g4":[11,50],"mage|amulet_lv45_g0":[12,50],"mage|amulet_lv45_g1":[13,50],"mage|amulet_lv45_g2":[14,50],"mage|amulet_lv45_g3":[15,50],"mage|amulet_lv45_g4":[0,51],"mage|amulet_lv45_g5":[1,51],"mage|amulet_lv60_g0":[2,51],"mage|amulet_lv60_g1":[3,51],"mage|amulet_lv60_g2":[4,51],"mage|amulet_lv60_g3":[5,51],"mage|amulet_lv60_g4":[6,51],"mage|amulet_lv60_g5":[7,51],"mage|amulet_lv60_g6":[8,51],"mage|amulet_lv75_g0":[9,51],"mage|amulet_lv75_g1":[10,51],"mage|amulet_lv75_g2":[11,51],"mage|amulet_lv75_g3":[12,51],"mage|amulet_lv75_g4":[13,51],"mage|amulet_lv75_g5":[14,51],"mage|amulet_lv75_g6":[15,51],"mage|belt_lv01_g0":[0,52],"mage|belt_lv01_g1":[1,52],"mage|belt_lv01_g2":[2,52],"mage|belt_lv15_g0":[3,52],"mage|belt_lv15_g1":[4,52],"mage|belt_lv15_g2":[5,52],"mage|belt_lv15_g3":[6,52],"mage|belt_lv30_g0":[7,52],"mage|belt_lv30_g1":[8,52],"mage|belt_lv30_g2":[9,52],"mage|belt_lv30_g3":[10,52],"mage|belt_lv30_g4":[11,52],"mage|belt_lv45_g0":[12,52],"mage|belt_lv45_g1":[13,52],"mage|belt_lv45_g2":[14,52],"mage|belt_lv45_g3":[15,52],"mage|belt_lv45_g4":[0,53],"mage|belt_lv45_g5":[1,53],"mage|belt_lv60_g0":[2,53],"mage|belt_lv60_g1":[3,53],"mage|belt_lv60_g2":[4,53],"mage|belt_lv60_g3":[5,53],"mage|belt_lv60_g4":[6,53],"mage|belt_lv60_g5":[7,53],"mage|belt_lv60_g6":[8,53],"mage|belt_lv75_g0":[9,53],"mage|belt_lv75_g1":[10,53],"mage|belt_lv75_g2":[11,53],"mage|belt_lv75_g3":[12,53],"mage|belt_lv75_g4":[13,53],"mage|belt_lv75_g5":[14,53],"mage|belt_lv75_g6":[15,53],"mage|boots_lv01_g0":[0,54],"mage|boots_lv01_g1":[1,54],"mage|boots_lv01_g2":[2,54],"mage|boots_lv15_g0":[3,54],"mage|boots_lv15_g1":[4,54],"mage|boots_lv15_g2":[5,54],"mage|boots_lv15_g3":[6,54],"mage|boots_lv30_g0":[7,54],"mage|boots_lv30_g1":[8,54],"mage|boots_lv30_g2":[9,54],"mage|boots_lv30_g3":[10,54],"mage|boots_lv30_g4":[11,54],"mage|boots_lv45_g0":[12,54],"mage|boots_lv45_g1":[13,54],"mage|boots_lv45_g2":[14,54],"mage|boots_lv45_g3":[15,54],"mage|boots_lv45_g4":[0,55],"mage|boots_lv45_g5":[1,55],"mage|boots_lv60_g0":[2,55],"mage|boots_lv60_g1":[3,55],"mage|boots_lv60_g2":[4,55],"mage|boots_lv60_g3":[5,55],"mage|boots_lv60_g4":[6,55],"mage|boots_lv60_g5":[7,55],"mage|boots_lv60_g6":[8,55],"mage|boots_lv75_g0":[9,55],"mage|boots_lv75_g1":[10,55],"mage|boots_lv75_g2":[11,55],"mage|boots_lv75_g3":[12,55],"mage|boots_lv75_g4":[13,55],"mage|boots_lv75_g5":[14,55],"mage|boots_lv75_g6":[15,55],"mage|cloak_lv01_g0":[0,56],"mage|cloak_lv01_g1":[1,56],"mage|cloak_lv01_g2":[2,56],"mage|cloak_lv15_g0":[3,56],"mage|cloak_lv15_g1":[4,56],"mage|cloak_lv15_g2":[5,56],"mage|cloak_lv15_g3":[6,56],"mage|cloak_lv30_g0":[7,56],"mage|cloak_lv30_g1":[8,56],"mage|cloak_lv30_g2":[9,56],"mage|cloak_lv30_g3":[10,56],"mage|cloak_lv30_g4":[11,56],"mage|cloak_lv45_g0":[12,56],"mage|cloak_lv45_g1":[13,56],"mage|cloak_lv45_g2":[14,56],"mage|cloak_lv45_g3":[15,56],"mage|cloak_lv45_g4":[0,57],"mage|cloak_lv45_g5":[1,57],"mage|cloak_lv60_g0":[2,57],"mage|cloak_lv60_g1":[3,57],"mage|cloak_lv60_g2":[4,57],"mage|cloak_lv60_g3":[5,57],"mage|cloak_lv60_g4":[6,57],"mage|cloak_lv60_g5":[7,57],"mage|cloak_lv60_g6":[8,57],"mage|cloak_lv75_g0":[9,57],"mage|cloak_lv75_g1":[10,57],"mage|cloak_lv75_g2":[11,57],"mage|cloak_lv75_g3":[12,57],"mage|cloak_lv75_g4":[13,57],"mage|cloak_lv75_g5":[14,57],"mage|cloak_lv75_g6":[15,57],"mage|gloves_lv01_g0":[0,58],"mage|gloves_lv01_g1":[1,58],"mage|gloves_lv01_g2":[2,58],"mage|gloves_lv15_g0":[3,58],"mage|gloves_lv15_g1":[4,58],"mage|gloves_lv15_g2":[5,58],"mage|gloves_lv15_g3":[6,58],"mage|gloves_lv30_g0":[7,58],"mage|gloves_lv30_g1":[8,58],"mage|gloves_lv30_g2":[9,58],"mage|gloves_lv30_g3":[10,58],"mage|gloves_lv30_g4":[11,58],"mage|gloves_lv45_g0":[12,58],"mage|gloves_lv45_g1":[13,58],"mage|gloves_lv45_g2":[14,58],"mage|gloves_lv45_g3":[15,58],"mage|gloves_lv45_g4":[0,59],"mage|gloves_lv45_g5":[1,59],"mage|gloves_lv60_g0":[2,59],"mage|gloves_lv60_g1":[3,59],"mage|gloves_lv60_g2":[4,59],"mage|gloves_lv60_g3":[5,59],"mage|gloves_lv60_g4":[6,59],"mage|gloves_lv60_g5":[7,59],"mage|gloves_lv60_g6":[8,59],"mage|gloves_lv75_g0":[9,59],"mage|gloves_lv75_g1":[10,59],"mage|gloves_lv75_g2":[11,59],"mage|gloves_lv75_g3":[12,59],"mage|gloves_lv75_g4":[13,59],"mage|gloves_lv75_g5":[14,59],"mage|gloves_lv75_g6":[15,59],"mage|helm_lv01_g0":[0,60],"mage|helm_lv01_g1":[1,60],"mage|helm_lv01_g2":[2,60],"mage|helm_lv15_g0":[3,60],"mage|helm_lv15_g1":[4,60],"mage|helm_lv15_g2":[5,60],"mage|helm_lv15_g3":[6,60],"mage|helm_lv30_g0":[7,60],"mage|helm_lv30_g1":[8,60],"mage|helm_lv30_g2":[9,60],"mage|helm_lv30_g3":[10,60],"mage|helm_lv30_g4":[11,60],"mage|helm_lv45_g0":[12,60],"mage|helm_lv45_g1":[13,60],"mage|helm_lv45_g2":[14,60],"mage|helm_lv45_g3":[15,60],"mage|helm_lv45_g4":[0,61],"mage|helm_lv45_g5":[1,61],"mage|helm_lv60_g0":[2,61],"mage|helm_lv60_g1":[3,61],"mage|helm_lv60_g2":[4,61],"mage|helm_lv60_g3":[5,61],"mage|helm_lv60_g4":[6,61],"mage|helm_lv60_g5":[7,61],"mage|helm_lv60_g6":[8,61],"mage|helm_lv75_g0":[9,61],"mage|helm_lv75_g1":[10,61],"mage|helm_lv75_g2":[11,61],"mage|helm_lv75_g3":[12,61],"mage|helm_lv75_g4":[13,61],"mage|helm_lv75_g5":[14,61],"mage|helm_lv75_g6":[15,61],"mage|plate_lv01_g0":[0,62],"mage|plate_lv01_g1":[1,62],"mage|plate_lv01_g2":[2,62],"mage|plate_lv15_g0":[3,62],"mage|plate_lv15_g1":[4,62],"mage|plate_lv15_g2":[5,62],"mage|plate_lv15_g3":[6,62],"mage|plate_lv30_g0":[7,62],"mage|plate_lv30_g1":[8,62],"mage|plate_lv30_g2":[9,62],"mage|plate_lv30_g3":[10,62],"mage|plate_lv30_g4":[11,62],"mage|plate_lv45_g0":[12,62],"mage|plate_lv45_g1":[13,62],"mage|plate_lv45_g2":[14,62],"mage|plate_lv45_g3":[15,62],"mage|plate_lv45_g4":[0,63],"mage|plate_lv45_g5":[1,63],"mage|plate_lv60_g0":[2,63],"mage|plate_lv60_g1":[3,63],"mage|plate_lv60_g2":[4,63],"mage|plate_lv60_g3":[5,63],"mage|plate_lv60_g4":[6,63],"mage|plate_lv60_g5":[7,63],"mage|plate_lv60_g6":[8,63],"mage|plate_lv75_g0":[9,63],"mage|plate_lv75_g1":[10,63],"mage|plate_lv75_g2":[11,63],"mage|plate_lv75_g3":[12,63],"mage|plate_lv75_g4":[13,63],"mage|plate_lv75_g5":[14,63],"mage|plate_lv75_g6":[15,63],"mage|ring_lv01_g0":[0,64],"mage|ring_lv01_g1":[1,64],"mage|ring_lv01_g2":[2,64],"mage|ring_lv15_g0":[3,64],"mage|ring_lv15_g1":[4,64],"mage|ring_lv15_g2":[5,64],"mage|ring_lv15_g3":[6,64],"mage|ring_lv30_g0":[7,64],"mage|ring_lv30_g1":[8,64],"mage|ring_lv30_g2":[9,64],"mage|ring_lv30_g3":[10,64],"mage|ring_lv30_g4":[11,64],"mage|ring_lv45_g0":[12,64],"mage|ring_lv45_g1":[13,64],"mage|ring_lv45_g2":[14,64],"mage|ring_lv45_g3":[15,64],"mage|ring_lv45_g4":[0,65],"mage|ring_lv45_g5":[1,65],"mage|ring_lv60_g0":[2,65],"mage|ring_lv60_g1":[3,65],"mage|ring_lv60_g2":[4,65],"mage|ring_lv60_g3":[5,65],"mage|ring_lv60_g4":[6,65],"mage|ring_lv60_g5":[7,65],"mage|ring_lv60_g6":[8,65],"mage|ring_lv75_g0":[9,65],"mage|ring_lv75_g1":[10,65],"mage|ring_lv75_g2":[11,65],"mage|ring_lv75_g3":[12,65],"mage|ring_lv75_g4":[13,65],"mage|ring_lv75_g5":[14,65],"mage|ring_lv75_g6":[15,65],"thief|dagger_lv01_g0":[0,66],"thief|dagger_lv01_g1":[1,66],"thief|dagger_lv01_g2":[2,66],"thief|dagger_lv15_g0":[3,66],"thief|dagger_lv15_g1":[4,66],"thief|dagger_lv15_g2":[5,66],"thief|dagger_lv15_g3":[6,66],"thief|dagger_lv30_g0":[7,66],"thief|dagger_lv30_g1":[8,66],"thief|dagger_lv30_g2":[9,66],"thief|dagger_lv30_g3":[10,66],"thief|dagger_lv30_g4":[11,66],"thief|dagger_lv45_g0":[12,66],"thief|dagger_lv45_g1":[13,66],"thief|dagger_lv45_g2":[14,66],"thief|dagger_lv45_g3":[15,66],"thief|dagger_lv45_g4":[0,67],"thief|dagger_lv45_g5":[1,67],"thief|dagger_lv60_g0":[2,67],"thief|dagger_lv60_g1":[3,67],"thief|dagger_lv60_g2":[4,67],"thief|dagger_lv60_g3":[5,67],"thief|dagger_lv60_g4":[6,67],"thief|dagger_lv60_g5":[7,67],"thief|dagger_lv60_g6":[8,67],"thief|dagger_lv75_g0":[9,67],"thief|dagger_lv75_g1":[10,67],"thief|dagger_lv75_g2":[11,67],"thief|dagger_lv75_g3":[12,67],"thief|dagger_lv75_g4":[13,67],"thief|dagger_lv75_g5":[14,67],"thief|dagger_lv75_g6":[15,67],"thief|katar_lv01_g0":[0,68],"thief|katar_lv01_g1":[1,68],"thief|katar_lv01_g2":[2,68],"thief|katar_lv15_g0":[3,68],"thief|katar_lv15_g1":[4,68],"thief|katar_lv15_g2":[5,68],"thief|katar_lv15_g3":[6,68],"thief|katar_lv30_g0":[7,68],"thief|katar_lv30_g1":[8,68],"thief|katar_lv30_g2":[9,68],"thief|katar_lv30_g3":[10,68],"thief|katar_lv30_g4":[11,68],"thief|katar_lv45_g0":[12,68],"thief|katar_lv45_g1":[13,68],"thief|katar_lv45_g2":[14,68],"thief|katar_lv45_g3":[15,68],"thief|katar_lv45_g4":[0,69],"thief|katar_lv45_g5":[1,69],"thief|katar_lv60_g0":[2,69],"thief|katar_lv60_g1":[3,69],"thief|katar_lv60_g2":[4,69],"thief|katar_lv60_g3":[5,69],"thief|katar_lv60_g4":[6,69],"thief|katar_lv60_g5":[7,69],"thief|katar_lv60_g6":[8,69],"thief|katar_lv75_g0":[9,69],"thief|katar_lv75_g1":[10,69],"thief|katar_lv75_g2":[11,69],"thief|katar_lv75_g3":[12,69],"thief|katar_lv75_g4":[13,69],"thief|katar_lv75_g5":[14,69],"thief|katar_lv75_g6":[15,69],"thief|shuriken_lv01_g0":[0,70],"thief|shuriken_lv01_g1":[1,70],"thief|shuriken_lv01_g2":[2,70],"thief|shuriken_lv15_g0":[3,70],"thief|shuriken_lv15_g1":[4,70],"thief|shuriken_lv15_g2":[5,70],"thief|shuriken_lv15_g3":[6,70],"thief|shuriken_lv30_g0":[7,70],"thief|shuriken_lv30_g1":[8,70],"thief|shuriken_lv30_g2":[9,70],"thief|shuriken_lv30_g3":[10,70],"thief|shuriken_lv30_g4":[11,70],"thief|shuriken_lv45_g0":[12,70],"thief|shuriken_lv45_g1":[13,70],"thief|shuriken_lv45_g2":[14,70],"thief|shuriken_lv45_g3":[15,70],"thief|shuriken_lv45_g4":[0,71],"thief|shuriken_lv45_g5":[1,71],"thief|shuriken_lv60_g0":[2,71],"thief|shuriken_lv60_g1":[3,71],"thief|shuriken_lv60_g2":[4,71],"thief|shuriken_lv60_g3":[5,71],"thief|shuriken_lv60_g4":[6,71],"thief|shuriken_lv60_g5":[7,71],"thief|shuriken_lv60_g6":[8,71],"thief|shuriken_lv75_g0":[9,71],"thief|shuriken_lv75_g1":[10,71],"thief|shuriken_lv75_g2":[11,71],"thief|shuriken_lv75_g3":[12,71],"thief|shuriken_lv75_g4":[13,71],"thief|shuriken_lv75_g5":[14,71],"thief|shuriken_lv75_g6":[15,71],"thief|amulet_lv01_g0":[0,72],"thief|amulet_lv01_g1":[1,72],"thief|amulet_lv01_g2":[2,72],"thief|amulet_lv15_g0":[3,72],"thief|amulet_lv15_g1":[4,72],"thief|amulet_lv15_g2":[5,72],"thief|amulet_lv15_g3":[6,72],"thief|amulet_lv30_g0":[7,72],"thief|amulet_lv30_g1":[8,72],"thief|amulet_lv30_g2":[9,72],"thief|amulet_lv30_g3":[10,72],"thief|amulet_lv30_g4":[11,72],"thief|amulet_lv45_g0":[12,72],"thief|amulet_lv45_g1":[13,72],"thief|amulet_lv45_g2":[14,72],"thief|amulet_lv45_g3":[15,72],"thief|amulet_lv45_g4":[0,73],"thief|amulet_lv45_g5":[1,73],"thief|amulet_lv60_g0":[2,73],"thief|amulet_lv60_g1":[3,73],"thief|amulet_lv60_g2":[4,73],"thief|amulet_lv60_g3":[5,73],"thief|amulet_lv60_g4":[6,73],"thief|amulet_lv60_g5":[7,73],"thief|amulet_lv60_g6":[8,73],"thief|amulet_lv75_g0":[9,73],"thief|amulet_lv75_g1":[10,73],"thief|amulet_lv75_g2":[11,73],"thief|amulet_lv75_g3":[12,73],"thief|amulet_lv75_g4":[13,73],"thief|amulet_lv75_g5":[14,73],"thief|amulet_lv75_g6":[15,73],"thief|belt_lv01_g0":[0,74],"thief|belt_lv01_g1":[1,74],"thief|belt_lv01_g2":[2,74],"thief|belt_lv15_g0":[3,74],"thief|belt_lv15_g1":[4,74],"thief|belt_lv15_g2":[5,74],"thief|belt_lv15_g3":[6,74],"thief|belt_lv30_g0":[7,74],"thief|belt_lv30_g1":[8,74],"thief|belt_lv30_g2":[9,74],"thief|belt_lv30_g3":[10,74],"thief|belt_lv30_g4":[11,74],"thief|belt_lv45_g0":[12,74],"thief|belt_lv45_g1":[13,74],"thief|belt_lv45_g2":[14,74],"thief|belt_lv45_g3":[15,74],"thief|belt_lv45_g4":[0,75],"thief|belt_lv45_g5":[1,75],"thief|belt_lv60_g0":[2,75],"thief|belt_lv60_g1":[3,75],"thief|belt_lv60_g2":[4,75],"thief|belt_lv60_g3":[5,75],"thief|belt_lv60_g4":[6,75],"thief|belt_lv60_g5":[7,75],"thief|belt_lv60_g6":[8,75],"thief|belt_lv75_g0":[9,75],"thief|belt_lv75_g1":[10,75],"thief|belt_lv75_g2":[11,75],"thief|belt_lv75_g3":[12,75],"thief|belt_lv75_g4":[13,75],"thief|belt_lv75_g5":[14,75],"thief|belt_lv75_g6":[15,75],"thief|boots_lv01_g0":[0,76],"thief|boots_lv01_g1":[1,76],"thief|boots_lv01_g2":[2,76],"thief|boots_lv15_g0":[3,76],"thief|boots_lv15_g1":[4,76],"thief|boots_lv15_g2":[5,76],"thief|boots_lv15_g3":[6,76],"thief|boots_lv30_g0":[7,76],"thief|boots_lv30_g1":[8,76],"thief|boots_lv30_g2":[9,76],"thief|boots_lv30_g3":[10,76],"thief|boots_lv30_g4":[11,76],"thief|boots_lv45_g0":[12,76],"thief|boots_lv45_g1":[13,76],"thief|boots_lv45_g2":[14,76],"thief|boots_lv45_g3":[15,76],"thief|boots_lv45_g4":[0,77],"thief|boots_lv45_g5":[1,77],"thief|boots_lv60_g0":[2,77],"thief|boots_lv60_g1":[3,77],"thief|boots_lv60_g2":[4,77],"thief|boots_lv60_g3":[5,77],"thief|boots_lv60_g4":[6,77],"thief|boots_lv60_g5":[7,77],"thief|boots_lv60_g6":[8,77],"thief|boots_lv75_g0":[9,77],"thief|boots_lv75_g1":[10,77],"thief|boots_lv75_g2":[11,77],"thief|boots_lv75_g3":[12,77],"thief|boots_lv75_g4":[13,77],"thief|boots_lv75_g5":[14,77],"thief|boots_lv75_g6":[15,77],"thief|cloak_lv01_g0":[0,78],"thief|cloak_lv01_g1":[1,78],"thief|cloak_lv01_g2":[2,78],"thief|cloak_lv15_g0":[3,78],"thief|cloak_lv15_g1":[4,78],"thief|cloak_lv15_g2":[5,78],"thief|cloak_lv15_g3":[6,78],"thief|cloak_lv30_g0":[7,78],"thief|cloak_lv30_g1":[8,78],"thief|cloak_lv30_g2":[9,78],"thief|cloak_lv30_g3":[10,78],"thief|cloak_lv30_g4":[11,78],"thief|cloak_lv45_g0":[12,78],"thief|cloak_lv45_g1":[13,78],"thief|cloak_lv45_g2":[14,78],"thief|cloak_lv45_g3":[15,78],"thief|cloak_lv45_g4":[0,79],"thief|cloak_lv45_g5":[1,79],"thief|cloak_lv60_g0":[2,79],"thief|cloak_lv60_g1":[3,79],"thief|cloak_lv60_g2":[4,79],"thief|cloak_lv60_g3":[5,79],"thief|cloak_lv60_g4":[6,79],"thief|cloak_lv60_g5":[7,79],"thief|cloak_lv60_g6":[8,79],"thief|cloak_lv75_g0":[9,79],"thief|cloak_lv75_g1":[10,79],"thief|cloak_lv75_g2":[11,79],"thief|cloak_lv75_g3":[12,79],"thief|cloak_lv75_g4":[13,79],"thief|cloak_lv75_g5":[14,79],"thief|cloak_lv75_g6":[15,79],"thief|gloves_lv01_g0":[0,80],"thief|gloves_lv01_g1":[1,80],"thief|gloves_lv01_g2":[2,80],"thief|gloves_lv15_g0":[3,80],"thief|gloves_lv15_g1":[4,80],"thief|gloves_lv15_g2":[5,80],"thief|gloves_lv15_g3":[6,80],"thief|gloves_lv30_g0":[7,80],"thief|gloves_lv30_g1":[8,80],"thief|gloves_lv30_g2":[9,80],"thief|gloves_lv30_g3":[10,80],"thief|gloves_lv30_g4":[11,80],"thief|gloves_lv45_g0":[12,80],"thief|gloves_lv45_g1":[13,80],"thief|gloves_lv45_g2":[14,80],"thief|gloves_lv45_g3":[15,80],"thief|gloves_lv45_g4":[0,81],"thief|gloves_lv45_g5":[1,81],"thief|gloves_lv60_g0":[2,81],"thief|gloves_lv60_g1":[3,81],"thief|gloves_lv60_g2":[4,81],"thief|gloves_lv60_g3":[5,81],"thief|gloves_lv60_g4":[6,81],"thief|gloves_lv60_g5":[7,81],"thief|gloves_lv60_g6":[8,81],"thief|gloves_lv75_g0":[9,81],"thief|gloves_lv75_g1":[10,81],"thief|gloves_lv75_g2":[11,81],"thief|gloves_lv75_g3":[12,81],"thief|gloves_lv75_g4":[13,81],"thief|gloves_lv75_g5":[14,81],"thief|gloves_lv75_g6":[15,81],"thief|helm_lv01_g0":[0,82],"thief|helm_lv01_g1":[1,82],"thief|helm_lv01_g2":[2,82],"thief|helm_lv15_g0":[3,82],"thief|helm_lv15_g1":[4,82],"thief|helm_lv15_g2":[5,82],"thief|helm_lv15_g3":[6,82],"thief|helm_lv30_g0":[7,82],"thief|helm_lv30_g1":[8,82],"thief|helm_lv30_g2":[9,82],"thief|helm_lv30_g3":[10,82],"thief|helm_lv30_g4":[11,82],"thief|helm_lv45_g0":[12,82],"thief|helm_lv45_g1":[13,82],"thief|helm_lv45_g2":[14,82],"thief|helm_lv45_g3":[15,82],"thief|helm_lv45_g4":[0,83],"thief|helm_lv45_g5":[1,83],"thief|helm_lv60_g0":[2,83],"thief|helm_lv60_g1":[3,83],"thief|helm_lv60_g2":[4,83],"thief|helm_lv60_g3":[5,83],"thief|helm_lv60_g4":[6,83],"thief|helm_lv60_g5":[7,83],"thief|helm_lv60_g6":[8,83],"thief|helm_lv75_g0":[9,83],"thief|helm_lv75_g1":[10,83],"thief|helm_lv75_g2":[11,83],"thief|helm_lv75_g3":[12,83],"thief|helm_lv75_g4":[13,83],"thief|helm_lv75_g5":[14,83],"thief|helm_lv75_g6":[15,83],"thief|plate_lv01_g0":[0,84],"thief|plate_lv01_g1":[1,84],"thief|plate_lv01_g2":[2,84],"thief|plate_lv15_g0":[3,84],"thief|plate_lv15_g1":[4,84],"thief|plate_lv15_g2":[5,84],"thief|plate_lv15_g3":[6,84],"thief|plate_lv30_g0":[7,84],"thief|plate_lv30_g1":[8,84],"thief|plate_lv30_g2":[9,84],"thief|plate_lv30_g3":[10,84],"thief|plate_lv30_g4":[11,84],"thief|plate_lv45_g0":[12,84],"thief|plate_lv45_g1":[13,84],"thief|plate_lv45_g2":[14,84],"thief|plate_lv45_g3":[15,84],"thief|plate_lv45_g4":[0,85],"thief|plate_lv45_g5":[1,85],"thief|plate_lv60_g0":[2,85],"thief|plate_lv60_g1":[3,85],"thief|plate_lv60_g2":[4,85],"thief|plate_lv60_g3":[5,85],"thief|plate_lv60_g4":[6,85],"thief|plate_lv60_g5":[7,85],"thief|plate_lv60_g6":[8,85],"thief|plate_lv75_g0":[9,85],"thief|plate_lv75_g1":[10,85],"thief|plate_lv75_g2":[11,85],"thief|plate_lv75_g3":[12,85],"thief|plate_lv75_g4":[13,85],"thief|plate_lv75_g5":[14,85],"thief|plate_lv75_g6":[15,85],"thief|ring_lv01_g0":[0,86],"thief|ring_lv01_g1":[1,86],"thief|ring_lv01_g2":[2,86],"thief|ring_lv15_g0":[3,86],"thief|ring_lv15_g1":[4,86],"thief|ring_lv15_g2":[5,86],"thief|ring_lv15_g3":[6,86],"thief|ring_lv30_g0":[7,86],"thief|ring_lv30_g1":[8,86],"thief|ring_lv30_g2":[9,86],"thief|ring_lv30_g3":[10,86],"thief|ring_lv30_g4":[11,86],"thief|ring_lv45_g0":[12,86],"thief|ring_lv45_g1":[13,86],"thief|ring_lv45_g2":[14,86],"thief|ring_lv45_g3":[15,86],"thief|ring_lv45_g4":[0,87],"thief|ring_lv45_g5":[1,87],"thief|ring_lv60_g0":[2,87],"thief|ring_lv60_g1":[3,87],"thief|ring_lv60_g2":[4,87],"thief|ring_lv60_g3":[5,87],"thief|ring_lv60_g4":[6,87],"thief|ring_lv60_g5":[7,87],"thief|ring_lv60_g6":[8,87],"thief|ring_lv75_g0":[9,87],"thief|ring_lv75_g1":[10,87],"thief|ring_lv75_g2":[11,87],"thief|ring_lv75_g3":[12,87],"thief|ring_lv75_g4":[13,87],"thief|ring_lv75_g5":[14,87],"thief|ring_lv75_g6":[15,87]}},"bgm":{"field":{"1":"bgm_bgm_ep1_wasteland.mp3","2":"bgm_bgm_ep2_meadow.mp3","3":"bgm_bgm_ep3_ancient_forest.mp3","4":"bgm_bgm_ep4_sea.mp3","5":"bgm_bgm_ep5_desert.mp3","6":"bgm_bgm_ep6_snow.mp3","7":"bgm_bgm_ep7_volcano.mp3","8":"bgm_bgm_ep8_heaven.mp3","9":"bgm_bgm_ep9_hell.mp3","10":"bgm_bgm_ep10_temple.mp3","11":"bgm_bgm_ep11_cosmos.mp3"},"title":"bgm_bgm_title.mp3","town":"bgm_bgm_town.mp3","boss":"bgm_bgm_boss.mp3","final":"bgm_bgm_final_boss.mp3","victory":"bgm_bgm_victory.mp3","gameover":"bgm_bgm_gameover.mp3"},"sfx":["sfx_boss_defeat","sfx_boss_warn","sfx_bow","sfx_coin","sfx_combo1","sfx_combo2","sfx_crit","sfx_dagger","sfx_dash","sfx_death","sfx_drop_rare","sfx_enhance_ok","sfx_equip","sfx_finisher","sfx_hit","sfx_impact","sfx_job_advance","sfx_legend_drop","sfx_levelup","sfx_magic","sfx_portal","sfx_potion","sfx_quest_clear","sfx_set_drop","sfx_skill_cast","sfx_slash","sfx_ui_click","sfx_ui_open"],"sets":[{"id":"duskCarnak","ep":1,"name":"황혼 사막의 패자","short":"황혼 사막의 패자","lv":10,"rar":2,"col":"#2563eb","lore":"황혼의 제단에서 카르나크의 갈기를 꺾은 자만이 두르는 재와 혈사의 예장. 아직 타오르는 잿불이 판금 틈에서 식지 않는다.","parts":{"helm":{"name":"패자의 재 투구","desc":"갈기 장식이 달린 전면 투구. 면갑에 균열이 번져 있다.","ss":{"atk":0,"def":16,"hp":32,"mp":4,"crit":0,"movePct":0}},"armor":{"name":"패자의 혈사 판금","desc":"잿불이 스민 흉갑. 어깨에 갈기 모양 판금이 솟았다.","ss":{"atk":0,"def":49,"hp":99,"mp":0,"crit":0,"movePct":0}},"gloves":{"name":"패자의 모래갈퀴 건틀릿","desc":"전갈 갈퀴를 닮은 손가락 판금.","ss":{"atk":5,"def":11,"hp":0,"mp":0,"crit":1,"movePct":0}},"boots":{"name":"패자의 황혼 각반","desc":"모래를 박차고 나가는 각반. 뒤꿈치에서 재가 흩날린다.","ss":{"atk":0,"def":11,"hp":21,"mp":0,"crit":0,"movePct":3}},"acc":{"name":"패자의 재갈기 망토","desc":"찢긴 재빛 천. 자락 끝이 잿불로 타들어 간다.","ss":{"atk":0,"def":16,"hp":43,"mp":0,"crit":1,"movePct":2}}},"weapons":{"warrior":{"kind":"axe","name":"황혼갈기 대도끼","atk":50,"crit":2},"archer":{"kind":"bow","name":"재의 사막 장궁","atk":33,"crit":2},"mage":{"kind":"staff","name":"잿불 황혼 지팡이","atk":39,"crit":2},"thief":{"kind":"thiefDagger","name":"모래송곳니 단검","atk":33,"crit":2}},"bonus":[{"n":2,"text":"공격력 +10% · 방어력 +8%","unique":null,"atkPct":10,"defPct":8},{"n":4,"text":"치명타 +8% · 공격속도 +6% · 이동속도 +4%","unique":null,"crit":8,"spdPct":6,"movePct":4},{"n":6,"text":"atkPct +12% · hpPct +10% · movePct +8% · dmgReduce +6%","unique":{"key":"ashBrand","name":"재의 낙인","text":"적중 시 3초간 화상(초당 공격력 12%) · 받는 피해 -6% · 이동속도 +8%"},"atkPct":12,"hpPct":10,"movePct":8,"dmgReduce":6}]},{"id":"verdantWarden","ep":2,"name":"녹엽의 파수꾼","short":"녹엽의 파수꾼","lv":12,"rar":2,"col":"#2563eb","lore":"잎이 다시 돋기 시작한 첫 새벽, 엘븐우드의 파수꾼들이 걸쳤던 이끼빛 판금. 숲이 스스로를 지키려 할 때 갑주에서 새순이 돋는다.","parts":{"helm":{"name":"파수꾼의 사슴뿔 투구","desc":"가지처럼 뻗은 사슴뿔과 이끼가 붙은 투구.","ss":{"atk":0,"def":18,"hp":37,"mp":5,"crit":0,"movePct":0}},"armor":{"name":"파수꾼의 이끼 판금","desc":"이끼가 자란 판금. 가슴에 잎 엠블럼이 새겨졌다.","ss":{"atk":0,"def":56,"hp":111,"mp":0,"crit":0,"movePct":0}},"gloves":{"name":"파수꾼의 덩굴 건틀릿","desc":"덩굴이 손등을 감은 건틀릿.","ss":{"atk":6,"def":12,"hp":0,"mp":0,"crit":1,"movePct":0}},"boots":{"name":"파수꾼의 뿌리 각반","desc":"뿌리를 닮은 발가락 판금과 흙이 밴 각반.","ss":{"atk":0,"def":12,"hp":24,"mp":0,"crit":0,"movePct":3}},"acc":{"name":"파수꾼의 이파리 성표","desc":"이파리를 감은 사슴뿔 문장의 목걸이.","ss":{"atk":12,"def":0,"hp":0,"mp":0,"crit":2,"movePct":2}}},"weapons":{"warrior":{"kind":"axe","name":"고목 파수꾼 도끼","atk":57,"crit":2},"archer":{"kind":"bow","name":"잎새 추적 장궁","atk":38,"crit":2},"mage":{"kind":"staff","name":"녹음의 지팡이","atk":44,"crit":2},"thief":{"kind":"twinBlade","name":"이파리 쌍검","atk":50,"crit":2}},"bonus":[{"n":2,"text":"방어력 +14% · HP +10%","unique":null,"defPct":14,"hpPct":10},{"n":4,"text":"치명타 +8% · 스킬 쿨 -8%","unique":null,"crit":8,"cdr":8},{"n":6,"text":"atkPct +14% · hpPct +12% · regenPct +2% · movePct +6%","unique":{"key":"forestBreath","name":"숲의 숨결","text":"3초마다 최대 HP 2% 회복 · 공격력 +14% · HP +12% · 이동속도 +6%"},"atkPct":14,"hpPct":12,"regenPct":2,"movePct":6}]},{"id":"worldrootOath","ep":3,"name":"천년 뿌리의 서약","short":"천년 뿌리의 서약","lv":18,"rar":3,"col":"#9333ea","lore":"세계수의 뿌리 아래에서 천 년을 잠들었던 서약의 갑주. 나무껍질이 판금이 되고 호박빛 수액이 룬으로 굳었다.","parts":{"helm":{"name":"서약의 수피 투구","desc":"나무껍질 판금과 옹이 뿔이 달린 투구.","ss":{"atk":0,"def":32,"hp":64,"mp":6,"crit":0,"movePct":0}},"armor":{"name":"서약의 뿌리 판금","desc":"뿌리 홈이 깊게 파인 판금. 심장부에 호박 씨앗핵이 빛난다.","ss":{"atk":0,"def":97,"hp":194,"mp":0,"crit":0,"movePct":0}},"gloves":{"name":"서약의 옹이 건틀릿","desc":"옹이가 박힌 나무판 건틀릿.","ss":{"atk":10,"def":21,"hp":0,"mp":0,"crit":1,"movePct":0}},"boots":{"name":"서약의 뿌리각반","desc":"뿌리가 발목을 감은 각반.","ss":{"atk":0,"def":21,"hp":42,"mp":0,"crit":0,"movePct":4}},"acc":{"name":"서약의 이끼 망토","desc":"수피 섬유로 짠 이끼색 망토.","ss":{"atk":0,"def":32,"hp":85,"mp":0,"crit":1,"movePct":2}}},"weapons":{"warrior":{"kind":"hammer","name":"세계수 뿌리 망치","atk":88,"crit":2},"archer":{"kind":"crossbow","name":"뿌리그물 석궁","atk":88,"crit":2},"mage":{"kind":"staff","name":"고대수 지팡이","atk":77,"crit":2},"thief":{"kind":"thiefDagger","name":"뿌리가시 단검","atk":66,"crit":2}},"bonus":[{"n":2,"text":"방어력 +16% · HP +12%","unique":null,"defPct":16,"hpPct":12},{"n":4,"text":"스킬 쿨 -12% · 치명타 +8%","unique":null,"cdr":12,"crit":8},{"n":6,"text":"atkPct +16% · hpPct +16% · dmgReduce +8% · movePct +6%","unique":{"key":"rootBind","name":"뿌리의 결속","text":"받는 피해 -8% · 최대 HP +16% · 넉백 저항 +50%"},"atkPct":16,"hpPct":16,"dmgReduce":8,"movePct":6}]},{"id":"coralAbyss","ep":4,"name":"산호 심연의 노래","short":"산호 심연의 노래","lv":28,"rar":3,"col":"#9333ea","lore":"바다가 돌아온 뒤 산호 아래에서 건져 올린 예장. 조가비 판금 사이로 파도 소리가 아직 남아 있다.","parts":{"helm":{"name":"노래의 산호 투구","desc":"산호 가지가 뻗은 조가비 투구.","ss":{"atk":0,"def":46,"hp":91,"mp":8,"crit":0,"movePct":0}},"armor":{"name":"노래의 조가비 판금","desc":"조가비 판을 겹친 흉갑. 나선 엠블럼이 새겨졌다.","ss":{"atk":0,"def":139,"hp":278,"mp":0,"crit":0,"movePct":0}},"gloves":{"name":"노래의 산호 건틀릿","desc":"산호 마디를 닮은 손가락 판금.","ss":{"atk":15,"def":30,"hp":0,"mp":0,"crit":1,"movePct":0}},"boots":{"name":"노래의 파도 각반","desc":"파도 문양이 흐르는 비늘 각반.","ss":{"atk":0,"def":30,"hp":60,"mp":0,"crit":0,"movePct":4}},"acc":{"name":"노래의 진주 반지","desc":"나선 문양과 진주를 물린 반지.","ss":{"atk":15,"def":0,"hp":0,"mp":0,"crit":2,"movePct":3}}},"weapons":{"warrior":{"kind":"sword","name":"해일 대검","atk":110,"crit":2},"archer":{"kind":"crossbow","name":"산호 석궁","atk":125,"crit":2},"mage":{"kind":"orb","name":"심연 오브","atk":125,"crit":2},"thief":{"kind":"shuriken","name":"조수 수리검","atk":110,"crit":2}},"bonus":[{"n":2,"text":"공격력 +12% · MP +12%","unique":null,"atkPct":12,"mpPct":12},{"n":4,"text":"치명타 +10% · 스킬 쿨 -10%","unique":null,"crit":10,"cdr":10},{"n":6,"text":"atkPct +18% · hpPct +12% · movePct +8%","unique":{"key":"tideEcho","name":"파도의 노래","text":"스킬 적중 시 20% 확률로 물결 폭발(주변 60px, 공격력 80%) · 이동속도 +8%"},"atkPct":18,"hpPct":12,"movePct":8}]},{"id":"undyingSun","ep":5,"name":"불멸 태양의 왕관","short":"불멸 태양의 왕관","lv":34,"rar":4,"col":"#eab308","lore":"해가 지지 않는 왕좌를 지키던 사막의 왕의 예장. 금빛 판금에 상아와 홍옥이 박혀 정오의 빛을 그대로 머금는다.","parts":{"helm":{"name":"태양왕의 황금관 투구","desc":"왕관이 솟은 금빛 전면 투구.","ss":{"atk":0,"def":73,"hp":147,"mp":9,"crit":0,"movePct":0}},"armor":{"name":"태양왕의 상아 판금","desc":"상아를 상감한 금빛 흉갑. 심장에 태양석.","ss":{"atk":0,"def":224,"hp":448,"mp":0,"crit":0,"movePct":0}},"gloves":{"name":"태양왕의 성화 건틀릿","desc":"광선 문양이 새겨진 금장 건틀릿.","ss":{"atk":24,"def":48,"hp":0,"mp":0,"crit":2,"movePct":0}},"boots":{"name":"태양왕의 열사 각반","desc":"황금 비늘과 상아 장식의 각반.","ss":{"atk":0,"def":48,"hp":96,"mp":0,"crit":0,"movePct":4}},"acc":{"name":"태양왕의 왕실 망토","desc":"홍색 왕실 천에 금사 자수 태양 문장.","ss":{"atk":0,"def":73,"hp":196,"mp":0,"crit":2,"movePct":3}}},"weapons":{"warrior":{"kind":"hammer","name":"태양왕의 심판 망치","atk":202,"crit":3},"archer":{"kind":"bow","name":"황금열사 장궁","atk":151,"crit":3},"mage":{"kind":"orb","name":"태양핵 오브","atk":202,"crit":3},"thief":{"kind":"twinBlade","name":"모래왕 쌍검","atk":202,"crit":3}},"bonus":[{"n":2,"text":"공격력 +18% · 치명타 +8%","unique":null,"atkPct":18,"crit":8},{"n":4,"text":"공격속도 +12% · 스킬 쿨 -12%","unique":null,"spdPct":12,"cdr":12},{"n":6,"text":"atkPct +22% · hpPct +15% · lifesteal +4% · movePct +8%","unique":{"key":"undyingSun","name":"불멸의 태양","text":"HP 30% 이하에서 8초간 공격 +25% · 방어 +20%(쿨 90초) · 흡혈 4%"},"atkPct":22,"hpPct":15,"lifesteal":4,"movePct":8}]},{"id":"eternalFrost","ep":6,"name":"영원 서리의 백야","short":"영원 서리의 백야","lv":44,"rar":4,"col":"#eab308","lore":"백야의 요새 성벽에 천 년간 얼어붙어 있던 갑주. 두드리면 아직 종소리가 난다.","parts":{"helm":{"name":"백야의 서릿관 투구","desc":"고드름 왕관이 달린 은빛 투구와 흰 털 테두리.","ss":{"atk":0,"def":92,"hp":184,"mp":10,"crit":0,"movePct":0}},"armor":{"name":"백야의 빙갑 판금","desc":"서리 문양이 새겨진 은빛 흉갑. 가슴에 설화 별.","ss":{"atk":0,"def":281,"hp":562,"mp":0,"crit":0,"movePct":0}},"gloves":{"name":"백야의 서리 건틀릿","desc":"서리 가시가 돋은 판금 건틀릿.","ss":{"atk":30,"def":61,"hp":0,"mp":0,"crit":2,"movePct":0}},"boots":{"name":"백야의 설원 각반","desc":"털 테두리와 얼음 판금의 각반.","ss":{"atk":0,"def":61,"hp":121,"mp":0,"crit":0,"movePct":5}},"acc":{"name":"백야의 빙결 성표","desc":"눈송이 별과 얼음 결정을 매단 목걸이.","ss":{"atk":62,"def":0,"hp":0,"mp":0,"crit":3,"movePct":3}}},"weapons":{"warrior":{"kind":"axe","name":"백야 빙하 도끼","atk":285,"crit":3},"archer":{"kind":"bow","name":"서리바람 장궁","atk":190,"crit":3},"mage":{"kind":"staff","name":"백야의 지팡이","atk":222,"crit":3},"thief":{"kind":"shuriken","name":"고드름 수리검","atk":222,"crit":3}},"bonus":[{"n":2,"text":"방어력 +18% · HP +12%","unique":null,"defPct":18,"hpPct":12},{"n":4,"text":"치명타 +12% · 스킬 쿨 -12%","unique":null,"crit":12,"cdr":12},{"n":6,"text":"atkPct +22% · hpPct +16% · dmgReduce +8% · movePct +6%","unique":{"key":"frostNail","name":"백야의 서릿발","text":"치명타 시 대상 1.2초 빙결(보스 0.4초, 쿨 6초) · 받는 피해 -8%"},"atkPct":22,"hpPct":16,"dmgReduce":8,"movePct":6}]},{"id":"obsidianEmber","ep":7,"name":"흑요석 잿불의 군주","short":"흑요석 잿불의 군주","lv":50,"rar":5,"col":"#e11d48","lore":"흑요석 대장간에서 식지 않는 모루 위에 두들겨 만든 갑주. 검은 유리 판금 틈마다 용암이 아직 흐른다.","parts":{"helm":{"name":"군주의 흑요관 투구","desc":"흑요석 조각 왕관과 타오르는 눈의 투구.","ss":{"atk":0,"def":141,"hp":283,"mp":11,"crit":0,"movePct":0}},"armor":{"name":"군주의 잿불 판금","desc":"균열 사이로 용암이 비치는 흑요석 흉갑.","ss":{"atk":0,"def":431,"hp":861,"mp":0,"crit":0,"movePct":0}},"gloves":{"name":"군주의 흑요 건틀릿","desc":"잿불 가시가 돋은 흑요석 건틀릿.","ss":{"atk":46,"def":93,"hp":0,"mp":0,"crit":3,"movePct":0}},"boots":{"name":"군주의 용암 각반","desc":"용암 균열이 번진 판금 각반.","ss":{"atk":0,"def":93,"hp":186,"mp":0,"crit":0,"movePct":5}},"acc":{"name":"군주의 잿불 망토","desc":"불꽃이 달린 검은 망토.","ss":{"atk":0,"def":141,"hp":377,"mp":0,"crit":3,"movePct":3}}},"weapons":{"warrior":{"kind":"sword","name":"용암군주 대검","atk":340,"crit":5},"archer":{"kind":"crossbow","name":"잿불 석궁","atk":389,"crit":5},"mage":{"kind":"staff","name":"흑요 지팡이","atk":340,"crit":5},"thief":{"kind":"shuriken","name":"용암가시 수리검","atk":340,"crit":5}},"bonus":[{"n":2,"text":"공격력 +22% · MP +15%","unique":null,"atkPct":22,"mpPct":15},{"n":4,"text":"치명타 +14% · 스킬 쿨 -15%","unique":null,"crit":14,"cdr":15},{"n":6,"text":"atkPct +26% · hpPct +18% · lifesteal +6% · movePct +6%","unique":{"key":"emberLord","name":"잿불의 군주","text":"적 처치 시 3초간 공격 +18%(최대 3중첩) · 흡혈 6%"},"atkPct":26,"hpPct":18,"lifesteal":6,"movePct":6}]},{"id":"skyZodiac","ep":8,"name":"천공 빛의 성좌","short":"천공 빛의 성좌","lv":60,"rar":5,"col":"#e11d48","lore":"빛의 누각 꼭대기에서 별빛을 엮어 내린 백금 예장. 날개 깃 하나하나가 성좌를 이룬다.","parts":{"helm":{"name":"성좌의 빛관 투구","desc":"날개와 별고리가 달린 백금관 투구.","ss":{"atk":0,"def":167,"hp":334,"mp":12,"crit":0,"movePct":0}},"armor":{"name":"성좌의 천공 판금","desc":"깃털 판금을 겹친 백금 흉갑. 가슴에 날개 성좌.","ss":{"atk":0,"def":509,"hp":1017,"mp":0,"crit":0,"movePct":0}},"gloves":{"name":"성좌의 빛깃 건틀릿","desc":"깃털 장식과 별점이 새겨진 백금 건틀릿.","ss":{"atk":55,"def":110,"hp":0,"mp":0,"crit":3,"movePct":0}},"boots":{"name":"성좌의 구름 각반","desc":"구름 문양과 날개 발목의 백금 각반.","ss":{"atk":0,"def":110,"hp":219,"mp":0,"crit":0,"movePct":5}},"acc":{"name":"성좌의 유성 반지","desc":"별꼬리 문양과 빛고리를 두른 반지.","ss":{"atk":57,"def":0,"hp":0,"mp":0,"crit":4,"movePct":4}}},"weapons":{"warrior":{"kind":"hammer","name":"성좌 수호 망치","atk":459,"crit":5},"archer":{"kind":"crossbow","name":"천공 날개 석궁","atk":459,"crit":5},"mage":{"kind":"orb","name":"빛의 성좌 오브","atk":459,"crit":5},"thief":{"kind":"twinBlade","name":"유성 쌍검","atk":459,"crit":5}},"bonus":[{"n":2,"text":"공격력 +24% · 방어력 +18%","unique":null,"atkPct":24,"defPct":18},{"n":4,"text":"치명타 +16% · 스킬 쿨 -18%","unique":null,"crit":16,"cdr":18},{"n":6,"text":"atkPct +28% · hpPct +20% · movePct +10%","unique":{"key":"skyZodiac","name":"천공의 성좌","text":"이동속도 +10% · 스킬 쿨 -18% · 치명타 +16% (6세트 종합)"},"atkPct":28,"hpPct":20,"movePct":10}]},{"id":"crimsonAbyss","ep":9,"name":"심연 핏빛의 연옥","short":"심연 핏빛의 연옥","lv":64,"rar":6,"col":"#c2410c","lore":"나락의 문 너머에서 흘러나온 핏빛 판금. 입는 자의 그림자가 먼저 움직인다.","parts":{"helm":{"name":"연옥의 뿔투구","desc":"뿔과 박쥐 날개 문장이 달린 흑철 투구.","ss":{"atk":0,"def":242,"hp":484,"mp":14,"crit":0,"movePct":0}},"armor":{"name":"연옥의 핏빛 판금","desc":"핏줄 문양이 흐르는 흑철 흉갑.","ss":{"atk":0,"def":737,"hp":1474,"mp":0,"crit":0,"movePct":0}},"gloves":{"name":"연옥의 손톱 건틀릿","desc":"손톱 가시가 길게 뻗은 건틀릿.","ss":{"atk":79,"def":159,"hp":0,"mp":0,"crit":3,"movePct":0}},"boots":{"name":"연옥의 핏길 각반","desc":"가시와 핏줄 문양의 흑철 각반.","ss":{"atk":0,"def":159,"hp":318,"mp":0,"crit":0,"movePct":6}},"acc":{"name":"연옥의 심연 성표","desc":"뿔 해골과 핏빛 보석의 목걸이.","ss":{"atk":164,"def":0,"hp":0,"mp":0,"crit":4,"movePct":4}}},"weapons":{"warrior":{"kind":"sword","name":"연옥의 핏빛 대검","atk":582,"crit":5},"archer":{"kind":"crossbow","name":"심연 송곳니 석궁","atk":665,"crit":5},"mage":{"kind":"wand","name":"핏빛 완드","atk":499,"crit":5},"thief":{"kind":"thiefDagger","name":"연옥 단검","atk":499,"crit":5}},"bonus":[{"n":2,"text":"공격력 +26% · HP +16%","unique":null,"atkPct":26,"hpPct":16},{"n":4,"text":"치명타 +18% · 스킬 쿨 -18%","unique":null,"crit":18,"cdr":18},{"n":6,"text":"atkPct +30% · hpPct +20% · lifesteal +8%","unique":{"key":"crimsonAbyss","name":"연옥의 핏빛","text":"흡혈 8% · 적 처치 시 HP 5% 회복 · 공격력 +30%"},"atkPct":30,"hpPct":20,"lifesteal":8}]},{"id":"eternalHourglass","ep":10,"name":"영겁 시간의 회랑","short":"영겁 시간의 회랑","lv":72,"rar":6,"col":"#c2410c","lore":"시간이 멈춘 회랑의 바닥에 흩어져 있던 청동 태엽 예장. 움직일 때마다 모래가 한 알씩 흐른다.","parts":{"helm":{"name":"회랑의 시계관 투구","desc":"청동 톱니 왕관과 시계 문자판이 달린 투구.","ss":{"atk":0,"def":270,"hp":540,"mp":15,"crit":0,"movePct":0}},"armor":{"name":"회랑의 청동 판금","desc":"태엽이 드러난 청동 흉갑. 가슴에 모래시계 핵.","ss":{"atk":0,"def":822,"hp":1645,"mp":0,"crit":0,"movePct":0}},"gloves":{"name":"회랑의 태엽 건틀릿","desc":"태엽 장치가 붙은 청동 건틀릿.","ss":{"atk":89,"def":177,"hp":0,"mp":0,"crit":3,"movePct":0}},"boots":{"name":"회랑의 모래 각반","desc":"모래가 흐르는 유리창이 달린 각반.","ss":{"atk":0,"def":177,"hp":354,"mp":0,"crit":0,"movePct":6}},"acc":{"name":"회랑의 시간 망토","desc":"흐르는 모래와 청동 실로 짠 남색 망토.","ss":{"atk":0,"def":270,"hp":720,"mp":0,"crit":3,"movePct":4}}},"weapons":{"warrior":{"kind":"axe","name":"시간의 종말 도끼","atk":835,"crit":5},"archer":{"kind":"crossbow","name":"영겁 석궁","atk":742,"crit":5},"mage":{"kind":"staff","name":"크로노스 지팡이","atk":649,"crit":5},"thief":{"kind":"shuriken","name":"모래시계 수리검","atk":649,"crit":5}},"bonus":[{"n":2,"text":"공격력 +28% · 방어력 +22%","unique":null,"atkPct":28,"defPct":22},{"n":4,"text":"치명타 +18% · 스킬 쿨 -20%","unique":null,"crit":18,"cdr":20},{"n":6,"text":"atkPct +32% · hpPct +22% · movePct +8%","unique":{"key":"eternalHourglass","name":"영겁의 회랑","text":"스킬 쿨 -20% · 모든 스킬 1회 추가 시전(쿨 30초) · 이동속도 +8%"},"atkPct":32,"hpPct":22,"movePct":8}]},{"id":"astralSovereign","ep":11,"name":"성좌 아스트랄의 주인","short":"성좌 아스트랄의 주인","lv":78,"rar":6,"col":"#c2410c","lore":"성좌의 경계에서 별들이 직접 엮어 내린 최종 예장. 입는 순간 몸에 성좌 하나가 새겨지고, 그 별이 꺼지지 않는 한 죽지 않는다.","parts":{"helm":{"name":"주인의 성좌관","desc":"별관과 성좌선이 새겨진 흑금 투구.","ss":{"atk":0,"def":291,"hp":582,"mp":16,"crit":0,"movePct":0}},"armor":{"name":"주인의 성단 판금","desc":"성운이 흐르는 흑금 흉갑. 가슴에 다중 별눈.","ss":{"atk":0,"def":886,"hp":1772,"mp":0,"crit":0,"movePct":0}},"gloves":{"name":"주인의 별빛 건틀릿","desc":"별가루가 박힌 판금 건틀릿.","ss":{"atk":95,"def":191,"hp":0,"mp":0,"crit":3,"movePct":0}},"boots":{"name":"주인의 유성 각반","desc":"유성 꼬리 문양과 떠 있는 별 조각의 각반.","ss":{"atk":0,"def":191,"hp":382,"mp":0,"crit":0,"movePct":6}},"acc":{"name":"주인의 성좌 성표","desc":"성좌관과 작은 은하를 매단 목걸이.","ss":{"atk":197,"def":0,"hp":0,"mp":0,"crit":4,"movePct":4}}},"weapons":{"warrior":{"kind":"axe","name":"성좌의 종말 도끼","atk":900,"crit":5},"archer":{"kind":"crossbow","name":"아스트랄 석궁","atk":800,"crit":5},"mage":{"kind":"orb","name":"성단 오브","atk":800,"crit":5},"thief":{"kind":"twinBlade","name":"별빛 쌍검","atk":800,"crit":5}},"bonus":[{"n":2,"text":"공격력 +30% · HP +22%","unique":null,"atkPct":30,"hpPct":22},{"n":4,"text":"치명타 +20% · 스킬 쿨 -20%","unique":null,"crit":20,"cdr":20},{"n":6,"text":"atkPct +30% · crit +15% · critDmgPct +35% · movePct +10%","unique":{"key":"astralSovereign","name":"성좌의 주인","text":"공격력 +30% · 치명타 +15% · 치명타 피해 +35% · 이동속도 +10%"},"atkPct":30,"crit":15,"critDmgPct":35,"movePct":10}]}],"fx":{"fx_a_triple":"fx/fx_a_triple.webp","fx_as_exec":"fx/fx_as_exec.webp","fx_b_slaughter":"fx/fx_b_slaughter.webp","fx_f_hell":"fx/fx_f_hell.webp","fx_f_meteor":"fx/fx_f_meteor.webp","fx_i_zero":"fx/fx_i_zero.webp","fx_l_rain":"fx/fx_l_rain.webp","fx_m_fire":"fx/fx_m_fire.webp","fx_sh_clone":"fx/fx_sh_clone.webp","fx_w_moon":"fx/fx_w_moon.webp","fx_x4_ber_a":"fx/fx_x4_ber_a.webp","fx_x4_lbw_a":"fx/fx_x4_lbw_a.webp"},"files":["hero_walk.webp","hero_atk.webp","boss.webp","icons.webp","eq.webp","mobs_1.webp","mobs_2.webp","mobs_3.webp","mobs_4.webp","map_ep01_town.webp","map_ep01_field.webp","ep01_props.webp","map_ep02_town.webp","map_ep02_field.webp","ep02_props.webp","map_ep03_town.webp","map_ep03_field.webp","ep03_props.webp","map_ep04_town.webp","map_ep04_field.webp","ep04_props.webp","map_ep05_town.webp","map_ep05_field.webp","ep05_props.webp","map_ep06_town.webp","map_ep06_field.webp","ep06_props.webp","map_ep07_town.webp","map_ep07_field.webp","ep07_props.webp","map_ep08_town.webp","map_ep08_field.webp","ep08_props.webp","map_ep09_town.webp","map_ep09_field.webp","ep09_props.webp","map_ep10_town.webp","map_ep10_field.webp","ep10_props.webp","map_ep11_town.webp","map_ep11_field.webp","ep11_props.webp","room_01_karnak.webp","room_02_eldros.webp","room_03_gram.webp","room_04_aquaron.webp","room_05_rasol.webp","room_06_valt.webp","room_07_ignir.webp","room_08_seraphim.webp","room_09_belzeros.webp","room_10_chronos.webp","room_11_arka.webp","cut_01_karnak_intro.webp","cut_01_karnak_defeat.webp","cut_02_eldros_intro.webp","cut_02_eldros_defeat.webp","cut_03_gram_intro.webp","cut_03_gram_defeat.webp","cut_04_aquaron_intro.webp","cut_04_aquaron_defeat.webp","cut_05_rasol_intro.webp","cut_05_rasol_defeat.webp","cut_06_valt_intro.webp","cut_06_valt_defeat.webp","cut_07_ignir_intro.webp","cut_07_ignir_defeat.webp","cut_08_seraphim_intro.webp","cut_08_seraphim_defeat.webp","cut_09_belzeros_intro.webp","cut_09_belzeros_defeat.webp","cut_10_chronos_intro.webp","cut_10_chronos_defeat.webp","cut_11_arka_intro.webp","cut_11_arka_defeat.webp","fx/fx_a_triple.webp","fx/fx_as_exec.webp","fx/fx_b_slaughter.webp","fx/fx_f_hell.webp","fx/fx_f_meteor.webp","fx/fx_i_zero.webp","fx/fx_l_rain.webp","fx/fx_m_fire.webp","fx/fx_sh_clone.webp","fx/fx_w_moon.webp","fx/fx_x4_ber_a.webp","fx/fx_x4_lbw_a.webp"]};
@@ -7020,7 +7136,7 @@ OW.ART.V17_META = {"version":"v2.0","note":"여명의 대륙 정식 앱 v2.0 에
     var x = cv.getContext('2d'); if (!x) return null;
     x.imageSmoothingEnabled = false;
     try { x.drawImage(im, col * cw, row * ch, cw, ch, 0, 0, cw, ch); } catch (e) { return null; }
-    cv.__v17 = 1;
+    cv.__v17 = 1; cv.__kid = 'k' + (V._kid = (V._kid || 0) + 1);
     fcache[key] = cv;
     return cv;
   }
@@ -7038,11 +7154,29 @@ OW.ART.V17_META = {"version":"v2.0","note":"여명의 대륙 정식 앱 v2.0 에
     x.imageSmoothingEnabled = false;
     x.translate(cw, 0); x.scale(-1, 1);
     try { x.drawImage(im, col * cw, row * ch, cw, ch, 0, 0, cw, ch); } catch (e) { return null; }
-    cv.__v17 = 1;
+    cv.__v17 = 1; cv.__kid = 'f' + (V._kid = (V._kid || 0) + 1);
     fcache[key] = cv;
     return cv;
   }
-  V.clearCache = function () { fcache = {}; };
+  /* v2.3 — 착용 장비 세트·등급 색 틴트(캐시). 세트/고등급 장비를 끼면 전신 외형이 그 색으로 물든다 */
+  var tcache = {};
+  V.tintFrame = function (c, col, a) {
+    if (!c || !col || !(a > 0) || !c.__kid) return c;
+    var key = c.__kid + '|' + col + '|' + (Math.round(a * 100) / 100);
+    if (tcache[key]) return tcache[key];
+    var cv = document.createElement('canvas'); cv.width = c.width; cv.height = c.height;
+    var x = cv.getContext('2d'); if (!x) return c;
+    x.imageSmoothingEnabled = false;
+    x.drawImage(c, 0, 0);
+    x.globalCompositeOperation = 'source-atop';
+    x.globalAlpha = a;
+    x.fillStyle = col; x.fillRect(0, 0, cv.width, cv.height);
+    x.globalAlpha = 1; x.globalCompositeOperation = 'source-over';
+    cv.__v17 = 1; cv.__tint = 1; cv.__kid = 't' + (V._kid = (V._kid || 0) + 1);
+    tcache[key] = cv;
+    return cv;
+  };
+  V.clearCache = function () { fcache = {}; tcache = {}; };
 
   /* ------------------------------------------------------- 6단계 성장 외형 */
   var TIERS = M.tiers || ['lv01', 'lv15'];
@@ -7054,12 +7188,26 @@ OW.ART.V17_META = {"version":"v2.0","note":"여명의 대륙 정식 앱 v2.0 에
     for (var i = 0; i < TIER_LV.length; i++) if (lv >= TIER_LV[i]) idx = i;
     return Math.min(idx, TIERS.length - 1);
   };
+  /* v2.3 — 전신/모션 시트 단계는 '플레이어 레벨'이 아니라 '지금 착용한 장비'로 고른다.
+     (장비를 바꿔 끼우면 대기·이동·공격 그림이 즉시 달라진다) */
   function tierKey() {
-    var i = V.tierIndexOf((OW.G && OW.G.level) || 1);
+    var G0 = OW.G || null;
+    if (OW.gearLook) {
+      try {
+        var gl = OW.gearLook(G0);
+        var gi = Math.max(0, Math.min(TIERS.length - 1, gl.tier | 0));
+        return TIERS[gi] || TIERS[0];
+      } catch (e) { }
+    }
+    var i = V.tierIndexOf((G0 && G0.level) || 1);
     if (V.heroTier) i = Math.max(i, 1);
     return TIERS[i] || TIERS[0];
   }
   V.tierKeyNow = tierKey;
+  V.heroTierIndexNow = function () {
+    if (OW.gearLook && OW.G) { try { return OW.gearLook(OW.G).tier | 0; } catch (e) { } }
+    return V.tierIndexOf((OW.G && OW.G.level) || 1);
+  };
 
   /* ---------------------------------------------------------------- 히어로 */
   V.heroFrame = function (cls, dir, anim, f) {
@@ -7348,7 +7496,12 @@ OW.ART.V17_META = {"version":"v2.0","note":"여명의 대륙 정식 앱 v2.0 에
     if (app && app.cls) {
       try {
         var c = V.heroFrame(app.cls, dir, anim, f);
-        if (c) return c;
+        if (c) {
+          /* v2.3 — 세트/고등급 장비 색 틴트를 입힌 사본을 돌려준다 */
+          var gl = (app.look && app.look.gear) || (OW.gearLook && OW.G ? OW.gearLook(OW.G) : null);
+          if (gl && gl.tintCol && gl.tintA > 0) c = V.tintFrame(c, gl.tintCol, gl.tintA);
+          return c;
+        }
       } catch (e) { }
     }
     return _heroOut ? _heroOut(app, dir, anim, f) : null;
@@ -13782,9 +13935,15 @@ V.TM = {"town":{"1":{"note":"EP.1 모래바람 전초기지 — 부감 마을, �
       var wasCleared = !!G.cleared[G.ep];
       G.boss = null; G.bossFight = false;
       /* v2.2 — 보스 사망 순간 남아 있던 예고 장판·탄막을 청소한다.
-         (컷신 뒤 방에 남아 전리품을 줍는데 유령 장판에 맞지 않게) */
-      G.warns.length = 0; G.bwaves = [];
-      G.shots = (G.shots || []).filter(function (sh) { return sh.friendly; });
+         (컷신 뒤 방에 남아 전리품을 줍는데 유령 장판에 맞지 않게)
+         v2.3 — G.shots 를 통째로 새 배열로 갈아끼우면, 그 프레임 updateShots 가
+         같은 배열을 끝에서부터 순회하던 도중 길이가 줄어 `undefined.x` TypeError 가 나고
+         requestAnimationFrame 루프가 통째로 죽어 '보스 격파 순간 화면 멈춤'이 됐다.
+         → 배열 정체성은 유지한 채 적탄만 뒤에서부터 제자리 삭제한다. */
+      G.warns.length = 0; G.bwaves.length = 0;
+      for (var qs = G.shots.length - 1; qs >= 0; qs--) {
+        var qsh = G.shots[qs]; if (qsh && !qsh.friendly) G.shots.splice(qs, 1);
+      }
       G.bossKills++;
       G.cleared[G.ep] = true;
       /* v2.1 — EP.1~11 전체 개방: 보스를 잡으면 다음 땅이 열린다. */
@@ -14442,7 +14601,11 @@ V.TM = {"town":{"1":{"note":"EP.1 모래바람 전초기지 — 부감 마을, �
     if (G2.cut) { OW.cutTick(dt); updateFx(dt * 0.2); return; }
     if (G2.dlg) { updateFx(dt * 0.25); return; }
     if (G2.paused) return;
-    if (G2.hitstop > 0) { G2.hitstop -= dt; updateFx(dt * 0.2); updateCamera(dt); return; }
+    if (G2.hitstop > 0) {
+      /* v2.3 — 어떤 이유로든 히트스톱이 비정상적으로 길게 고착되지 않게 상한을 둔다 */
+      if (G2.hitstop > 0.6 || !isFinite(G2.hitstop)) G2.hitstop = 0.6;
+      G2.hitstop -= dt; updateFx(dt * 0.2); updateCamera(dt); return;
+    }
     if (G2.respawnT > 0) {
       G2.respawnT -= dt;
       updateFx(dt);
@@ -14832,12 +14995,22 @@ V.TM = {"town":{"1":{"note":"EP.1 모래바람 전초기지 — 부감 마을, �
         vx: Math.cos(a) * OW.rand(30, 140), vy: OW.rand(-180, -40), t: 0, life: OW.rand(0.3, 0.7), col: i % 3 ? '#8a4a30' : '#ffb070', r: 2, g: 420 });
     }
     G.cam.shake = Math.max(G.cam.shake || 0, 7);
-    if (w.boss) { w.boss.vuln = 3.0; w.boss.state = 'idle'; w.boss.atkCd = 1.1 * (OW.DIFF.mobAtkCd || 1); }
+    if (w.boss) {
+      /* v2.3 — 3초 동안 얼어붙던 딜타임을 1.0~1.6초 '취약'으로 줄이고(그동안에도 추격한다).
+         또 패턴 cast 가 직접 정한 상태(돌진 charge·돌약 leap)를 idle 로 덮어쓰지 않는다.
+         (예전에는 dash2 돌진이 cast 직후 idle 로 무효화되어 보스가 제자리에 서 있었다) */
+      var bb = w.boss;
+      if (bb.state === 'cast') bb.state = 'idle';
+      var phB = OW.bossPhaseOf ? OW.bossPhaseOf(bb) : 2;
+      bb.vuln = Math.max(bb.vuln || 0, phB >= 3 ? 1.0 : phB === 2 ? 1.3 : 1.6);
+      if (bb.state !== 'charge') bb.atkCd = Math.max(bb.atkCd || 0, 0.9 * (OW.DIFF.mobAtkCd || 1));
+    }
   }
   function updateWarns(dt) {
     var list = G.warns || (G.warns = []);
     for (var i = list.length - 1; i >= 0; i--) {
       var w = list[i];
+      if (!w) continue;   /* v2.3 — 순회 중 배열이 비워져도 안전 */
       w.t += dt;
       /* v2.2 — 지연 경고(다중 장판·연속 돌진)는 아직 표시·판정하지 않는다 */
       if (w.t < 0) continue;
@@ -14854,10 +15027,12 @@ V.TM = {"town":{"1":{"note":"EP.1 모래바람 전초기지 — 부감 마을, �
   OW.updateWarns = updateWarns;
 
   function updateBoss(dt, b) {
-    var m = OW.BOSSES[b.mob], p = G.player;
+    var m = OW.BOSSES[b.mob], p = G.player, z = G.zone;
     b.t += dt;
     b.atkCd -= dt;
     b.vuln = Math.max(0, (b.vuln || 0) - dt);
+    if (b.stompCd > 0) b.stompCd -= dt;
+    if (b.leapCd > 0) b.leapCd -= dt;
     var dx = p.x - b.x, dy = (p.y - 6) - b.y, d = Math.sqrt(dx * dx + dy * dy) || 1;
     var ux = dx / d, uy = dy / d;
     b.phase2 = b.hp < b.maxHp * 0.5;
@@ -14868,18 +15043,58 @@ V.TM = {"town":{"1":{"note":"EP.1 모래바람 전초기지 — 부감 마을, �
       var phPrev = b.phase; b.phase = phNow;
       if (OW.bossPhaseChange) { try { OW.bossPhaseChange(b, phNow, phPrev); } catch (ePh) { } }
     }
-    var spd = m.spd * (b.phase2 ? 1.35 : 1);
+    var ph = b.phase || phNow;
+    var hitR = OW.bossHitR ? OW.bossHitR(b) : 44;
+    /* v2.3 — 추격·압박 AI: 패턴 쿨타임에도 성큼성큼 걸어온다.
+       속도는 페이즈별로 오르고(0.84 → 0.97 → 1.12배), 취약(vuln) 중에도 62% 속도로 계속 다가온다. */
+    var phMul = ph >= 3 ? 1.12 : ph === 2 ? 0.97 : 0.84;
+    var baseChase = 78 + Math.max(0, (m.spd || 50) - 36) * 0.55;
+    var chaseSpd = baseChase * phMul * (b.vuln > 0 ? 0.62 : 1);
+    /* 근접 위압 pressure 0..1 — 가까울수록 진해지고 렌더 오라·접촉 압박에 쓰인다 */
+    var near = Math.max(0, 1 - Math.max(0, d - hitR) / 150);
+    b.pressure = Math.max(0, Math.min(1, near * (ph >= 3 ? 1.15 : 1)));
+    b.moving = 0;
+
     if (b.state === 'idle') {
       if (b.vuln > 0) {
-        /* 딜타임 — 보스가 숨을 고르며 굳는다(이동·공격 없음, 받는 피해 +35%) */
+        /* v2.3 — 취약(받는 피해 +35%) 시간. 멈춰 서지 않고 느리게 계속 추격한다 */
         b.vulnFx = (b.vulnFx || 0) + dt;
         if (b.vulnFx > 0.5) { b.vulnFx = 0; G.fx.push({ k: 'ring', x: b.x, y: b.y - 10, t: 0, life: 0.5, col: '#ffe08a', r: 46 }); }
-      } else {
-        if (d > 90) { b.x += ux * spd * dt; b.y += uy * spd * dt; }
+      }
+      var stopAt = hitR + 14;
+      if (d > stopAt) {
+        var nx = b.x + ux * chaseSpd * dt, ny = b.y + uy * chaseSpd * dt;
+        if (z) {
+          var padX = Math.min(64, z.w * 0.06), padT = Math.min(96, z.h * 0.12), padB = Math.min(54, z.h * 0.08);
+          nx = OW.clamp(nx, padX, z.w - padX); ny = OW.clamp(ny, padT, z.h - padB);
+        }
+        var moved = Math.abs(nx - b.x) + Math.abs(ny - b.y);
+        b.x = nx; b.y = ny;
+        b.moving = moved / Math.max(0.0001, dt);
+        /* 무거운 발걸음 — 지면 울림(카메라 진동 + 링 + 먼지) */
+        b.stepAcc = (b.stepAcc || 0) + moved;
+        var stepLen = ph >= 3 ? 44 : ph === 2 ? 50 : 58;
+        if (b.stepAcc >= stepLen) {
+          b.stepAcc = 0; b.stepFx = 1;
+          G.cam.shake = Math.max(G.cam.shake || 0, 2.4 + ph * 0.8);
+          G.fx.push({ k: 'ring', x: b.x, y: b.y + 3, t: 0, life: 0.5, col: '#d8b890', r: hitR * 0.95 });
+          for (var fi = 0; fi < 5; fi++) {
+            var fa = Math.random() * TAU;
+            G.parts.push({ x: b.x + Math.cos(fa) * hitR * 0.55, y: b.y + 2 + Math.sin(fa) * 8, vx: Math.cos(fa) * OW.rand(18, 48), vy: -OW.rand(6, 22), t: 0, life: OW.rand(0.3, 0.55), col: z && z.theme ? z.theme.dust : '#d8c8a8', r: 2, g: 26 });
+          }
+          if (OW.bossChaseStep) { try { OW.bossChaseStep(b, m, ph); } catch (eSt) { } }
+        }
+      }
+      /* v2.3 — 플레이어가 멀찍이 도망가면 직접 도약해 쫓아온다(추격형 패턴) */
+      if (b.leapCd <= 0 && b.vuln <= 0 && b.atkCd > 0.12 && d > 210 && d < 470 && OW.bossLeap) {
+        if (OW.bossLeap(b, ph, d)) { b.leapCd = ph >= 3 ? 2.6 : ph === 2 ? 3.3 : 4.2; return; }
+      }
+      /* v2.3 — 바싹 붙으면 발밑 지면 강타(짧은 예고)로 밀쳐낸다 — 근접 압박 */
+      if (b.stompCd <= 0 && b.vuln <= 0 && b.atkCd > 0.12 && d < hitR + 46 && OW.bossStomp) {
+        if (OW.bossStomp(b, ph)) { b.stompCd = ph >= 3 ? 2.5 : ph === 2 ? 3.2 : 4.0; return; }
       }
       if (b.atkCd <= 0 && b.vuln <= 0) {
-        var ph = OW.bossPhaseOf ? OW.bossPhaseOf(b) : (b.phase2 ? 2 : 1);
-        b.atkCd = (b.phase2 ? 1.6 : 2.3) * (OW.bossCdMul ? OW.bossCdMul(b) : 1) * (OW.DIFF.mobAtkCd || 1);
+        b.atkCd = (ph >= 3 ? 1.5 : ph === 2 ? 1.9 : 2.4) * (OW.bossCdMul ? OW.bossCdMul(b) : 1) * (OW.DIFF.mobAtkCd || 1);
         b.pattern = (b.pattern || 0) + 1;
         var cyc = OW.BOSS_PATTERN[b.mob] || ['circle', 'cone', 'lane'];
         var kind = OW.bossPickKind ? OW.bossPickKind(b, ph) : cyc[(b.pattern - 1) % cyc.length];
@@ -14899,10 +15114,27 @@ V.TM = {"town":{"1":{"note":"EP.1 모래바람 전초기지 — 부감 마을, �
     } else {
       b.wind -= dt;
       if (b.state === 'charge' && b.wind <= 0) {
-        b.x += b.cx * 380 * dt; b.y += b.cy * 380 * dt;
-        if (OW.dist(p, b) < 50) OW.hurtPlayer(m.atk * 1.1, b.x, b.y);
+        var cspd = b.chargeSpd || 380;
+        b.x += b.cx * cspd * dt; b.y += b.cy * cspd * dt;
+        if (z) {
+          var cpadX = Math.min(56, z.w * 0.055), cpadT = Math.min(90, z.h * 0.11), cpadB = Math.min(46, z.h * 0.07);
+          b.x = OW.clamp(b.x, cpadX, z.w - cpadX); b.y = OW.clamp(b.y, cpadT, z.h - cpadB);
+        }
+        if (b.chargeHitDone !== 1 && OW.dist(p, b) < hitR + 14) {
+          b.chargeHitDone = 1;
+          OW.hurtPlayer(m.atk * 1.1, b.x, b.y);
+        }
         b.chargeT = (b.chargeT || 0) + dt;
-        if (b.chargeT > 0.5) { b.state = 'idle'; b.chargeT = 0; }
+        var cdur = b.chargeDur || 0.5;
+        if (b.chargeTo && (b.chargeT >= cdur || OW.dist(b, b.chargeTo) < 26)) {
+          if (OW.bossLeapLand) { try { OW.bossLeapLand(b, m, ph, hitR); } catch (eLd) { } }
+          b.state = 'idle'; b.chargeT = 0; b.chargeTo = null; b.chargeSpd = 0; b.chargeDur = 0;
+          b.atkCd = Math.min(b.atkCd, 0.35);
+          return;
+        }
+        if (b.chargeT > cdur + 0.04) {
+          b.state = 'idle'; b.chargeT = 0; b.chargeTo = null; b.chargeSpd = 0; b.chargeDur = 0;
+        }
         return;
       }
       if (b.wind <= 0) {
@@ -14928,7 +15160,8 @@ V.TM = {"town":{"1":{"note":"EP.1 모래바람 전초기지 — 부감 마을, �
         b.state = 'idle';
       }
     }
-    if (d < (OW.bossHitR ? OW.bossHitR(b) + 16 : 70) && b.atkCd < 0.6) OW.hurtPlayer(m.atk * 0.5, b.x, b.y);
+    /* v2.3 — 접촉 압박: 큰 몸에 닿으면 페이즈 비례 피해(0.50 → 0.58 → 0.68배) */
+    if (d < hitR + 16 && b.atkCd < 0.6) OW.hurtPlayer(m.atk * (ph >= 3 ? 0.68 : ph === 2 ? 0.58 : 0.5), b.x, b.y);
   }
 
   /* 사망 연출 진행: 시간이 지나면 몸이 사라지고, 슬라임은 웅덩이만 남긴다 */
@@ -14947,12 +15180,16 @@ V.TM = {"town":{"1":{"note":"EP.1 모래바람 전초기지 — 부감 마을, �
   OW.updateCorpses = updateCorpses;
 
   function updateShots(dt) {
+    /* v2.3 — 순회 중 다른 정리(보스 사망 청소 등)로 배열이 줄거나 요소가 사라져도
+       undefined 를 읽지 않도록 방어한다. 삭제는 인덱스가 아니라 동일성(indexOf)으로. */
+    function dropShot(sh) { var ix = G.shots.indexOf(sh); if (ix >= 0) G.shots.splice(ix, 1); }
     for (var i = G.shots.length - 1; i >= 0; i--) {
       var s = G.shots[i];
+      if (!s) continue;
       s.x += s.vx * dt; s.y += s.vy * dt; s.t += dt; s.life -= dt;
       if (s.kind === 'arrow') s.rot = Math.atan2(s.vy, s.vx);
-      if (s.life <= 0) { G.shots.splice(i, 1); continue; }
-      if (s.x < 0 || s.y < 0 || s.x > G.zone.w || s.y > G.zone.h) { G.shots.splice(i, 1); continue; }
+      if (s.life <= 0) { dropShot(s); continue; }
+      if (s.x < 0 || s.y < 0 || s.x > G.zone.w || s.y > G.zone.h) { dropShot(s); continue; }
       if (s.friendly) {
         var hitOne = false;
         for (var j = 0; j < G.enemies.length; j++) {
@@ -14968,20 +15205,20 @@ V.TM = {"town":{"1":{"note":"EP.1 모래바람 전초기지 — 부감 마을, �
                 if (OW.dist({ x: s.x, y: s.y }, e2) < (s.r || 40)) OW.dealDamage(e2, s.dmg * 0.6, s.x, s.y, true);
               }
             }
-            if (s.pierce > 0) { s.pierce--; } else { G.shots.splice(i, 1); hitOne = true; break; }
+            if (s.pierce > 0) { s.pierce--; } else { dropShot(s); hitOne = true; break; }
           }
         }
         if (hitOne) continue;
         if (G.boss && !G.boss.dead && !s.hits['boss']) {
           if (OW.dist({ x: s.x, y: s.y }, { x: G.boss.x, y: G.boss.y - 20 }) < OW.bossHitR(G.boss) + 8) {
             s.hits['boss'] = 1; OW.dealDamage(G.boss, s.dmg, s.x, s.y, true);
-            if (!s.pierce) G.shots.splice(i, 1);
+            if (!s.pierce) dropShot(s);
           }
         }
       } else {
         if (OW.dist({ x: s.x, y: s.y }, { x: G.player.x, y: G.player.y - 12 }) < 14) {
           OW.hurtPlayer(s.dmg, s.x, s.y);
-          G.shots.splice(i, 1);
+          dropShot(s);
         }
       }
     }
@@ -15558,7 +15795,9 @@ V.TM = {"town":{"1":{"note":"EP.1 모래바람 전초기지 — 부감 마을, �
     G.boss = {
       uid: 'boss', mob: bid, boss: true, lv: bm.lv || 1, x: z.bossSpawn.x, y: z.bossSpawn.y,
       hp: Math.round(bm.hp * (1 + (G.ep - 1) * 0.45)), maxHp: Math.round(bm.hp * (1 + (G.ep - 1) * 0.45)),
-      t: 0, atkCd: 1.2, state: 'idle', wind: 0, stun: 0, flash: 0, kx: 0, ky: 0, face: -1, dead: false, phase2: false, pattern: 0
+      t: 0, atkCd: 1.2, state: 'idle', wind: 0, stun: 0, flash: 0, kx: 0, ky: 0, face: -1, dead: false, phase2: false, pattern: 0,
+      /* v2.3 추격 AI 타이머 */
+      leapCd: 1.4, stompCd: 1.0, stepAcc: 0, pressure: 0, moving: 0
     };
     G.bossFight = true;
     G.hitstop = 0.12;
@@ -20147,8 +20386,10 @@ V.TM = {"town":{"1":{"note":"EP.1 모래바람 전초기지 — 부감 마을, �
         shape: 'lane', kind: 'dash2', x: b.x, y: b.y, ang: ang, len: 380, w: 64,
         dur: dur, dmg: atk * 1.15, boss: b,
         cast: function (w) {
-          b.state = 'charge'; b.wind = 0.5; b.chargeT = 0; b.vuln = 0;
+          /* v2.3 — 돌진이 applyWarn 에 idle 로 덮여 무효화되던 버그 수정 + 속도·거리 상향 */
+          b.state = 'charge'; b.wind = 0.42; b.chargeT = 0; b.vuln = 0;
           b.cx = Math.cos(w.ang); b.cy = Math.sin(w.ang);
+          b.chargeSpd = 430 + ph * 28; b.chargeDur = 0.5; b.chargeTo = null; b.chargeHitDone = 0;
           b.atkCd = Math.max(b.atkCd, 1.9);
           G.fx.push({ k: 'shock', x: b.x, y: b.y - 16, t: 0, life: 0.3, col: col, r: 70 });
           OW.sfx('boss');
@@ -20158,11 +20399,12 @@ V.TM = {"town":{"1":{"note":"EP.1 모래바람 전초기지 — 부감 마을, �
             var p2 = G.player; if (!p2) return;
             var a2 = Math.atan2((p2.y - 8) - b.y, p2.x - b.x);
             pushWarn({
-              shape: 'lane', kind: 'dash2b', x: b.x, y: b.y, ang: a2, len: 340, w: 58,
+              shape: 'lane', kind: 'dash2b', x: b.x, y: b.y, ang: a2, len: 360, w: 60,
               dur: 0.34, dmg: atk * 1.1, boss: b,
               cast: function (w2) {
-                b.state = 'charge'; b.wind = 0.42; b.chargeT = 0; b.vuln = 0;
+                b.state = 'charge'; b.wind = 0.36; b.chargeT = 0; b.vuln = 0;
                 b.cx = Math.cos(w2.ang); b.cy = Math.sin(w2.ang);
+                b.chargeSpd = 450 + ph * 28; b.chargeDur = 0.44; b.chargeTo = null; b.chargeHitDone = 0;
                 G.cam.shake = Math.max(G.cam.shake || 0, 8);
               }
             }, 0);
@@ -20248,9 +20490,11 @@ V.TM = {"town":{"1":{"note":"EP.1 모래바람 전초기지 — 부감 마을, �
     G.hitstop = Math.max(G.hitstop || 0, 0.08);
     OW.sfx('boss');
     try { OW.buzz(60); } catch (e) { }
-    /* 페이즈 전환 순간 잠깐 딜타임 */
+    /* 페이즈 전환 순간 잠깐 딜타임 — v2.3: 전환 직후 추격·도약이 바로 준비된다 */
     b.vuln = Math.max(b.vuln || 0, 0.8);
     b.atkCd = Math.max(b.atkCd || 0, 0.6);
+    b.leapCd = Math.min(b.leapCd === undefined ? 1.2 : b.leapCd, 0.5);
+    b.stompCd = Math.min(b.stompCd === undefined ? 1.0 : b.stompCd, 0.4);
   };
 
   /* --------------------------------------------------- 확산 충격파 처리 */
@@ -20282,6 +20526,147 @@ V.TM = {"town":{"1":{"note":"EP.1 모래바람 전초기지 — 부감 마을, �
       q.t -= dt;
       if (q.t <= 0) { queue.splice(i, 1); try { q.fn(); } catch (e) { } }
     }
+  };
+})();
+
+/* =========================================================================
+   v2.3 — 보스 추격·압박 AI (EP.1~11 공통)
+   · 보스가 패턴 쿨타임 중에도 플레이어를 향해 성큼성큼 걸어온다(updateBoss).
+   · 도망가면 직접 도약해 쫓아오는 「추격형 도약(leap)」 패턴,
+     바싹 붙으면 발밑 지면을 강타해 밀쳐내는 「근접 강타(stomp)」 패턴을 추가한다.
+   · 둘 다 기존 텔레그래프(붉은 예고 장판) → 시전 → 딜타임 규칙을 지킨다.
+   · 페이즈가 오를수록 예고가 짧아지고 쿨다운이 줄어든다.
+   ========================================================================= */
+(function () {
+  'use strict';
+  var OW = window.OW, G = OW.G;
+  var TAU = Math.PI * 2;
+
+  function mOf(b) { return OW.BOSSES[b.mob] || {}; }
+  function atkOf(b) { return mOf(b).atk || 40; }
+  function pushWarn(spec, delay) {
+    spec.t = -(delay || 0);
+    spec.done = false; spec.castT = 0; spec.uid = 'w' + Math.random();
+    (G.warns || (G.warns = [])).push(spec);
+    return spec;
+  }
+
+  /* ------------------------------------------------------------ 위압 걸음 */
+  /* 발걸음이 지면을 울릴 때 한 번씩 호출된다(updateBoss). 페이즈가 높을수록 무거워진다. */
+  OW.bossChaseStep = function (b, m, ph) {
+    if (!b) return;
+    if (ph >= 3 && Math.random() < 0.5) {
+      /* 격노 — 발밑에서 잿불 스파크가 튄다 */
+      var a = Math.random() * TAU, sp = Math.random() < 0.4;
+      G.parts.push({
+        x: b.x + Math.cos(a) * 18, y: b.y + 1, vx: Math.cos(a) * OW.rand(14, 40), vy: -OW.rand(20, 48),
+        t: 0, life: OW.rand(0.25, 0.5), col: sp ? '#ffb050' : '#c8a078', r: sp ? 2 : 1, g: 40
+      });
+    }
+  };
+
+  /* ------------------------------------------------------- 추격형 도약 패턴 */
+  /* 플레이어가 멀리 도망가면 현재 위치를 향해 크게 도약한다.
+     착지 지점에 원형 예고 장판 → 도약(빠른 돌진) → 착지 충격파 → 딜타임. */
+  OW.bossLeap = function (b, ph, d) {
+    var p = G.player, z = G.zone;
+    if (!b || b.dead || !p) return false;
+    var m = mOf(b), atk = atkOf(b);
+    var hitR = OW.bossHitR ? OW.bossHitR(b) : 44;
+    var W = (OW.DIFF && OW.DIFF.mobWind) || 1;
+    var dur = (ph >= 3 ? 0.5 : ph === 2 ? 0.6 : 0.72) * W;
+    var tx = p.x, ty = p.y;
+    if (z) {
+      tx = OW.clamp(tx, Math.min(64, z.w * 0.08), z.w - Math.min(64, z.w * 0.08));
+      ty = OW.clamp(ty, Math.min(96, z.h * 0.12), z.h - Math.min(54, z.h * 0.08));
+    }
+    /* 너무 가깝거나 너무 멀면 도약하지 않는다(도약은 '도망치는 상대를 쫓는' 기술) */
+    var dist0 = Math.sqrt((tx - b.x) * (tx - b.x) + (ty - b.y) * (ty - b.y));
+    if (dist0 < 150 || dist0 > 520) return false;
+    var r = Math.round(hitR * 1.28 + 14);
+    var col = m.c3 || '#ff8a3c';
+    pushWarn({
+      shape: 'circle', kind: 'leap', x: tx, y: ty, r: r, dur: dur, dmg: atk * 0.95, boss: b, col: col,
+      cast: function (w) {
+        if (!b || b.dead || G.boss !== b) return;
+        var ax = w.x - b.x, ay = w.y - b.y;
+        var dist = Math.sqrt(ax * ax + ay * ay);
+        if (dist < 20) return;
+        var fly = 0.34;
+        b.state = 'charge'; b.wind = 0.1; b.chargeT = 0; b.vuln = 0;
+        b.cx = ax / dist; b.cy = ay / dist;
+        b.chargeSpd = Math.max(260, Math.min(1200, dist / fly));
+        b.chargeDur = fly;
+        b.chargeTo = { x: w.x, y: w.y };
+        b.chargeHitDone = 0;
+        G.fx.push({ k: 'shock', x: b.x, y: b.y - 12, t: 0, life: 0.3, col: col, r: hitR + 44 });
+        G.cam.shake = Math.max(G.cam.shake || 0, 8);
+        for (var i = 0; i < 10; i++) {
+          var aa = Math.random() * TAU;
+          G.parts.push({ x: b.x + Math.cos(aa) * hitR * 0.55, y: b.y + 2 + Math.sin(aa) * 8, vx: Math.cos(aa) * OW.rand(30, 90), vy: -OW.rand(10, 46), t: 0, life: 0.45, col: '#c8a078', r: 2, g: 60 });
+        }
+        OW.sfx('boss');
+      }
+    }, 0);
+    b.state = 'cast'; b.wind = dur + 0.06;
+    OW.sfx('boss');
+    return true;
+  };
+
+  /* 도약 착지 — 지면 강타 충격파 + 먼지 + 진동 */
+  OW.bossLeapLand = function (b, m, ph, hitR) {
+    if (!b) return;
+    var atk = atkOf(b);
+    var r = hitR + (ph >= 3 ? 92 : 80);
+    G.fx.push({ k: 'ring', x: b.x, y: b.y + 2, t: 0, life: 0.5, col: '#ffb070', r: r + 26 });
+    G.fx.push({ k: 'shock', x: b.x, y: b.y - 10, t: 0, life: 0.42, col: '#fff0c0', r: r });
+    G.fx.push({ k: 'crack', x: b.x, y: b.y, t: 0, life: 0.55, col: '#7a4a30', r: r * 0.5 });
+    G.cam.shake = Math.max(G.cam.shake || 0, 10 + ph);
+    try { OW.buzz(25); } catch (e) { }
+    /* 착지 지점에 아직 남아 있으면 한 번 더 타격(예고 장판 피해와 별개로 몸통 접촉만) */
+    var p = G.player;
+    if (p && p.invuln <= 0 && OW.dist(p, b) < hitR * 0.86) OW.hurtPlayer(atk * 0.85, b.x, b.y);
+    for (var i = 0; i < 12; i++) {
+      var a = Math.random() * TAU;
+      G.parts.push({ x: b.x + Math.cos(a) * hitR * 0.55, y: b.y + 4 + Math.sin(a) * 10, vx: Math.cos(a) * OW.rand(60, 190), vy: -OW.rand(20, 90), t: 0, life: OW.rand(0.3, 0.6), col: '#c8a078', r: 2, g: 280 });
+    }
+  };
+
+  /* ------------------------------------------------------- 근접 압박 강타 */
+  /* 바싹 붙은 플레이어 발밑을 짧은 예고 후 내려찍어 밀쳐낸다. */
+  OW.bossStomp = function (b, ph) {
+    if (!b || b.dead) return false;
+    var atk = atkOf(b);
+    var hitR = OW.bossHitR ? OW.bossHitR(b) : 44;
+    var W = (OW.DIFF && OW.DIFF.mobWind) || 1;
+    var dur = (ph >= 3 ? 0.38 : ph === 2 ? 0.44 : 0.5) * W;
+    var r = hitR + (ph >= 3 ? 88 : 76);
+    var col = mOf(b).c3 || '#ffb070';
+    pushWarn({
+      shape: 'circle', kind: 'stomp', x: b.x, y: b.y, r: r, dur: dur, dmg: atk * 0.85, boss: b, col: col,
+      cast: function (w) {
+        G.fx.push({ k: 'ring', x: w.x, y: w.y + 2, t: 0, life: 0.45, col: col, r: r + 30 });
+        G.fx.push({ k: 'shock', x: w.x, y: w.y - 8, t: 0, life: 0.36, col: '#fff0c0', r: r * 0.9 });
+        G.fx.push({ k: 'crack', x: w.x, y: w.y, t: 0, life: 0.5, col: '#7a4a30', r: r * 0.45 });
+        G.cam.shake = Math.max(G.cam.shake || 0, 8 + ph);
+        for (var i = 0; i < 10; i++) {
+          var a = Math.random() * TAU;
+          G.parts.push({ x: w.x + Math.cos(a) * hitR * 0.5, y: w.y + Math.sin(a) * hitR * 0.3, vx: Math.cos(a) * OW.rand(40, 160), vy: -OW.rand(20, 80), t: 0, life: OW.rand(0.3, 0.6), col: '#c8a078', r: 2, g: 260 });
+        }
+      }
+    }, 0);
+    b.state = 'cast'; b.wind = dur + 0.06;
+    OW.sfx('boss');
+    return true;
+  };
+
+  /* 추격 속도 — 테스트/밸런스 확인용 공개 */
+  OW.bossChaseSpeedOf = function (b) {
+    var m = OW.BOSSES[b.mob] || {};
+    var ph = OW.bossPhaseOf ? OW.bossPhaseOf(b) : 1;
+    var phMul = ph >= 3 ? 1.12 : ph === 2 ? 0.97 : 0.84;
+    var base = 78 + Math.max(0, (m.spd || 50) - 36) * 0.55;
+    return base * phMul;
   };
 })();
 
@@ -21376,6 +21761,59 @@ V.TM = {"town":{"1":{"note":"EP.1 모래바람 전초기지 — 부감 마을, �
     if (face.flip) ctx.scale(-1, 1);
     ctx.drawImage(c, Math.round(-cw / 2 + ox), Math.round(-ch + 6), cw, ch);
     ctx.restore();
+    /* ================================================= v2.3 장비 착용 외형
+       착용한 무기 등급 색의 검광 + 세트 색 오라 + 세트 문장.
+       (전신 시트 단계·틴트는 OW.gearLook + ART.heroOut 이 담당한다) */
+    var glook = (app.look && app.look.gear) || (OW.gearLook ? OW.gearLook(G) : null);
+    if (glook) {
+      if (glook.glowCol && glook.glowA > 0.01) {
+        /* 무기 검광 — 등급이 높을수록 진하고, 손·무기 쪽에 맥동하는 빛무리 */
+        var gpulse = 0.75 + Math.sin(G.time * 4.2 + 1.3) * 0.25;
+        var gx = p.x + Math.cos(ang) * 12 * flipSign, gy = p.y - 24 + Math.sin(ang) * 5;
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.globalAlpha = Math.min(0.8, (0.10 + glook.glowA * 0.85) * gpulse);
+        var ggr = ctx.createRadialGradient ? ctx.createRadialGradient(gx, gy, 1, gx, gy, 26) : null;
+        if (ggr) { ggr.addColorStop(0, glook.glowCol); ggr.addColorStop(0.55, glook.glowCol); ggr.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = ggr; }
+        else ctx.fillStyle = glook.glowCol;
+        ctx.beginPath(); ctx.ellipse(gx, gy, 22, 26, 0, 0, Math.PI * 2); ctx.fill();
+        /* 검기(무기 끝) 반짝임 */
+        var tx2 = p.x + Math.cos(ang) * 26 * flipSign, ty2 = p.y - 28 + Math.sin(ang) * 9;
+        ctx.globalAlpha = Math.min(0.95, glook.glowA * 1.2 * gpulse);
+        ctx.fillStyle = glook.glowCol;
+        ctx.beginPath(); ctx.arc(tx2, ty2, 2.2 + glook.glowA * 3.2, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.globalAlpha = Math.min(0.9, glook.glowA * 0.9);
+        ctx.beginPath(); ctx.arc(tx2, ty2, 1.2 + glook.glowA * 1.3, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+      if (glook.set && glook.setCount >= 2 && glook.setCol) {
+        /* 세트 오라 — 세트 색 발광 + 회전 룬 점 + 세트 4부위면 한 겹 더 */
+        var sint = glook.setCount >= 4 ? 1 : 0.62;
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.globalAlpha = (0.10 + Math.sin(G.time * 3.4) * 0.035) * sint;
+        var sgr = ctx.createRadialGradient ? ctx.createRadialGradient(p.x, p.y - 18, 2, p.x, p.y - 18, 38) : null;
+        if (sgr) { sgr.addColorStop(0, glook.setCol); sgr.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = sgr; }
+        else ctx.fillStyle = glook.setCol;
+        ctx.beginPath(); ctx.ellipse(p.x, p.y - 16, 26, 31, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.globalAlpha = 0.45 * sint + Math.sin(G.time * 3) * 0.12;
+        ctx.strokeStyle = glook.setCol; ctx.lineWidth = glook.setCount >= 4 ? 2 : 1;
+        ctx.beginPath(); ctx.ellipse(p.x, p.y + 1, 16 + (glook.setCount >= 4 ? 3 : 0), 5.6, 0, 0, Math.PI * 2); ctx.stroke();
+        if (glook.setCount >= 4) {
+          ctx.globalAlpha = 0.55;
+          ctx.beginPath(); ctx.ellipse(p.x, p.y + 1, 22, 7.6, 0, 0, Math.PI * 2); ctx.stroke();
+        }
+        ctx.globalAlpha = 0.7 * sint;
+        ctx.fillStyle = glook.setCol;
+        for (var si2 = 0; si2 < 4; si2++) {
+          var sa2 = G.time * 1.1 + si2 * Math.PI / 2;
+          ctx.fillRect(p.x + Math.cos(sa2) * 19 - 1.2, p.y - 6 + Math.sin(sa2) * 7 - 1.2, 2.4, 2.4);
+        }
+        ctx.restore();
+      }
+    }
     /* v1.5 — 휘두름 궤적(프레임 연동 아크) */
     if (atk && !ART.isRanged(app.wt) && ART.drawSwingArc) {
       var fcol = p.anim === 'attack' ? (app.class === 'thief' ? '#ff8a9a' : '#ffe8b0') : '#ffe8b0';
@@ -21798,6 +22236,28 @@ V.TM = {"town":{"1":{"note":"EP.1 모래바람 전초기지 — 부감 마을, �
       ctx.drawImage(c, Math.round(b.x - cw / 2), Math.round(b.y - ch + 6), cw, ch);
       ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
     }
+    /* v2.3 — 근접 위압 오라: 다가올수록 붉은 기운과 지면 파동 링이 짙어지고 빨리 맥동한다 */
+    var hitRr = m.hitR || 44;
+    var prss = b.pressure || 0;
+    if (prss > 0.04) {
+      var pu = 0.5 + Math.sin(G.time * (5 + prss * 7) + b.x * 0.05) * 0.5;
+      ctx.save();
+      var prg = ctx.createRadialGradient ? ctx.createRadialGradient(b.x, b.y - 14, 6, b.x, b.y - 14, hitRr * 2.0) : null;
+      if (prg) {
+        prg.addColorStop(0, (b.phase >= 3) ? 'rgba(255,70,36,0.34)' : 'rgba(255,130,70,0.24)');
+        prg.addColorStop(1, 'rgba(255,90,40,0)');
+        ctx.fillStyle = prg;
+      } else ctx.fillStyle = 'rgba(255,110,60,0.16)';
+      ctx.globalAlpha = Math.min(0.8, 0.16 + prss * 0.5 + pu * 0.12);
+      ctx.beginPath(); ctx.ellipse(b.x, b.y - 10, hitRr * 1.85, hitRr * 1.15, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = Math.min(0.95, 0.25 + prss * 0.5);
+      ctx.strokeStyle = (b.phase >= 3) ? '#ff4a2a' : '#e08a4a'; ctx.lineWidth = 2;
+      var prx = hitRr * (1.12 + prss * 0.5 + pu * 0.12), pry = hitRr * (0.52 + prss * 0.22 + pu * 0.06);
+      ctx.beginPath(); ctx.ellipse(b.x, b.y + 2, prx, pry, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.globalAlpha *= 0.55;
+      ctx.beginPath(); ctx.ellipse(b.x, b.y + 2, prx * 0.72, pry * 0.72, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+    }
     /* 그로기(석주 충돌) 표시 */
     if (b.stagger > 0) {
       ctx.fillStyle = '#ffe08a'; ctx.font = '9px Galmuri11, sans-serif'; ctx.textAlign = 'center';
@@ -21812,9 +22272,9 @@ V.TM = {"town":{"1":{"note":"EP.1 모래바람 전초기지 — 부감 마을, �
       ctx.beginPath(); ctx.ellipse(b.x, b.y + 2, 60, 20, 0, 0, Math.PI * 2); ctx.fill();
       ctx.globalAlpha = 1;
     }
-    if (b.phase2) {
+    if (b.phase >= 2 || b.phase2) {
       ctx.globalAlpha = 0.20 + Math.sin(G.time * 5) * 0.08;
-      ctx.fillStyle = '#ff6a3c';
+      ctx.fillStyle = (b.phase >= 3) ? '#ff3a1c' : '#ff6a3c';
       ctx.beginPath(); ctx.ellipse(b.x, b.y - 40, 44, 60, 0, 0, Math.PI * 2); ctx.fill();
       ctx.globalAlpha = 1;
     }
@@ -22498,15 +22958,31 @@ V.TM = {"town":{"1":{"note":"EP.1 모래바람 전초기지 — 부감 마을, �
       if (!last) last = ts;
       var dt = Math.min(0.05, (ts - last) / 1000);
       last = ts;
-      if (G.mode === 'play') {
-        if (G.travel && OW.travelStep) OW.travelStep(dt);
-        else OW.update(dt);
-      } else if (OW.MENU && OW.MENU.step) {
-        OW.MENU.step(dt);
+      /* v2.3 — 한 프레임의 예외가 rAF 루프 자체를 죽여 화면이 영구히 멈추는 일이 없도록
+         프레임 본문을 보호한다(원인은 별도로 콘솔에 남긴다). */
+      try {
+        if (G.mode === 'play') {
+          if (G.travel && OW.travelStep) OW.travelStep(dt);
+          else OW.update(dt);
+        } else if (OW.MENU && OW.MENU.step) {
+          OW.MENU.step(dt);
+        }
+      } catch (e1) {
+        OW.lastFrameError = String(e1 && e1.stack || e1);
+        try { if (window.console && console.error) console.error(e1); } catch (e1b) { }
       }
-      OW.drawWorld();
+      try { OW.drawWorld(); } catch (e2) {
+        OW.lastFrameError = String(e2 && e2.stack || e2);
+        try { if (window.console && console.error) console.error(e2); } catch (e2b) { }
+      }
       uiAcc += dt;
-      if (uiAcc > 0.1) { uiAcc = 0; OW.refreshHud(); }
+      if (uiAcc > 0.1) {
+        uiAcc = 0;
+        try { OW.refreshHud(); } catch (e3) {
+          OW.lastFrameError = String(e3 && e3.stack || e3);
+          try { if (window.console && console.error) console.error(e3); } catch (e3b) { }
+        }
+      }
       if (window.requestAnimationFrame) window.requestAnimationFrame(frame);
     }
     OW.drawWorld();
