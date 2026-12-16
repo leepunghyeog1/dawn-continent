@@ -7922,7 +7922,7 @@ OW.ART.V17_META = {"version":"v2.0","note":"여명의 대륙 정식 앱 v2.0 에
 
   /* 타원 경로 헬퍼 — ctx.ellipse 의 (rot) 인자 차이를 피해 다각형으로 그린다 */
   function ellPath(ctx, x, y, r, flat, n) {
-    n = n || 26;
+    n = n || 40;
     ctx.beginPath();
     for (var i = 0; i <= n; i++) {
       var a = i / n * TAU;
@@ -7975,7 +7975,7 @@ OW.ART.V17_META = {"version":"v2.0","note":"여명의 대륙 정식 앱 v2.0 에
       var fade = 1 - Math.pow(p, 1.5);
       var sy = f.sy === undefined ? 0.75 : f.sy;
       var w = f.w || 8;
-      var N = 10;
+      var N = 22;
       var pts = [];
       for (var i = 0; i <= N; i++) {
         var t = i / N;
@@ -8399,30 +8399,29 @@ OW.ART.V17_META = {"version":"v2.0","note":"여명의 대륙 정식 앱 v2.0 에
       r: R * 0.72, col: col, life: 0.52, ticks: 20, spin: kind === 'nova' ? 3.6 : -2.8,
       flat: 0.46, a: 0.92, hex: 1, ring2: 0.56
     });
-    push('xring', p.x, p.y, { r0: 10, r1: R, col: col, w: 3.2, life: 0.46, layers: 3, flat: 0.44 });
+    push('xring', p.x, p.y, { r0: 10, r1: R, col: col, w: 3.0, life: 0.46, layers: 1, flat: 0.44 });
     push('xglow', hand.x, hand.y, { r: 22, col: col, life: 0.30, soft: 0.8 });
     push('xglow', hand.x, hand.y, { r: 10, col: '#ffffff', life: 0.22, soft: 1.0 });
 
     if (kind === 'nova') {
       /* ③ 광역기 — 삼중 충격 링 + 지면 균열 + 파편 + 대형 시트 */
-      push('xring', p.x, p.y, { r0: 14, r1: R * 1.06, col: '#ffffff', w: 2.2, life: 0.40, layers: 2, flat: 0.42, delay: 0.05 });
-      push('xring', p.x, p.y, { r0: 20, r1: R * 1.2, col: col, w: 2.0, life: 0.52, layers: 2, flat: 0.42, delay: 0.13 });
+      push('xring', p.x, p.y, { r0: 14, r1: R * 1.08, col: '#ffffff', w: 2.0, life: 0.42, layers: 1, flat: 0.42, delay: 0.05 });
       push('xcrack', p.x, p.y, { r: R * 0.4, grow: R * 0.34, branches: 12, col: col, edge: '#ffffff', life: 0.7, w: 2.2 });
       push('xdebris', p.x, p.y, { n: 12, r: R * 0.44, col: col, life: 0.55 });
       push('xspark', p.x + Math.cos(ang) * R * 0.3, p.y - 14, { n: 16, len: 20, a: ang, col: col, life: 0.34, spread: 2.4 });
-      if (sn) FXC.burst(sn, p.x + Math.cos(ang) * R * 0.3, p.y - 12, R * 0.95, 0.46, { f0: 0, f1: 4, alpha: 0.95 });
+      if (sn) FXC.burst(sn, p.x + Math.cos(ang) * R * 0.3, p.y - 12, R * 0.62, 0.46, { f0: 0, f1: 4, alpha: 0.85 });
       /* 두 갈래 대형 참격이 사방을 가른다 */
       push('xarc', p.x, p.y - 16, {
-        a0: ang - 1.7, a1: ang + 1.7, span: 2.6, r0: R * 0.3, r1: R * 0.92, w: 10,
-        col: col, core: '#ffffff', life: 0.34, sweep: 0.8, ghost: 3, sy: 0.7, sparks: 10
+        a0: ang - 1.7, a1: ang + 1.7, span: 2.6, r0: R * 0.3, r1: R * 0.92, w: 8,
+        col: col, core: '#ffffff', life: 0.34, sweep: 0.8, ghost: 2, sy: 0.7, sparks: 10
       });
       push('xarc', p.x, p.y - 16, {
-        a0: ang + 1.7, a1: ang - 1.7, span: 2.6, r0: R * 0.4, r1: R, w: 7,
+        a0: ang + 1.7, a1: ang - 1.7, span: 2.6, r0: R * 0.4, r1: R, w: 6,
         col: '#ffffff', core: col, life: 0.40, sweep: 0.9, ghost: 2, sy: 0.7, delay: 0.08, sparks: 6
       });
       push('xflash', p.x, p.y - 16, { r: R * 0.66, col: '#ffffff', life: 0.20, a: 0.30 });
       after(0.16, function () {
-        push('xring', p.x, p.y, { r0: R * 0.55, r1: R * 1.32, col: col, w: 1.8, life: 0.46, layers: 2, flat: 0.44 });
+        push('xring', p.x, p.y, { r0: R * 0.6, r1: R * 1.18, col: col, w: 1.6, life: 0.42, layers: 1, flat: 0.44 });
       });
       var g0 = Gd();
       if (g0) { g0.cam.shake = Math.max(g0.cam.shake || 0, 12); g0.hitstop = Math.max(g0.hitstop || 0, 0.085); }
