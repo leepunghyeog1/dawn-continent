@@ -6963,22 +6963,49 @@ OW.ART.V17_META = {"version":"v2.0","note":"여명의 대륙 정식 앱 v2.0 에
     'map_ep01_field.webp', 'map_ep01_town.webp'];
   function slot(name) {
     if (pool[name]) return pool[name];
-    var rec = pool[name] = { im: null, ok: false, err: false };
+    var rec = pool[name] = { im: null, ok: false, err: false, tries: 0 };
+    load(name, rec);
+    return rec;
+  }
+  /* v2.1 — 한 번 실패한 이미지가 영구히 빠지지 않도록 재시도한다.
+     (87개 아세트를 동시에 받을 때 느린 연결·깁허브Pages 버스트 제한으로 일부가
+      onerror 로 떨어지면 보스방·컷신이 영원히 절차 폴백으로 남는 문제 방지) */
+  function load(name, rec) {
     try {
       var im = new Image();
-      im.onload = function () { rec.ok = true; V.loaded++; };
-      im.onerror = function () { rec.err = true; V.missing[name] = 1; };
+      im.onload = function () {
+        rec.ok = true; rec.err = false;
+        if (V.missing[name]) delete V.missing[name];
+        V.loaded++;
+      };
+      im.onerror = function () {
+        rec.err = true;
+        rec.tries = (rec.tries | 0) + 1;
+        if (rec.tries <= 2) {
+          setTimeout(function () {
+            try { im.src = BASE + name + (BASE.indexOf('?') < 0 ? '?' : '&') + 'r=' + rec.tries; } catch (e) { }
+          }, 350 * rec.tries);
+        } else {
+          V.missing[name] = 1;
+        }
+      };
       im.src = BASE + name;
       rec.im = im;
       if (im.complete && im.width > 0 && !rec.err) { rec.ok = true; }
     } catch (e) { rec.err = true; V.missing[name] = 1; }
-    return rec;
   }
   var PRELOADED = {};
   V.preload = function () {
     var list = (M.files && M.files.length) ? M.files : LEGACY;
     V.total = list.length;
-    for (var i = 0; i < list.length; i++) { if (!PRELOADED[list[i]]) { PRELOADED[list[i]] = 1; } slot(list[i]); }
+    /* 동시 요청 폭주를 피해 8개씩 70ms 간격으로 받는다 */
+    var i = 0;
+    function chunk() {
+      var end = Math.min(list.length, i + 8);
+      for (; i < end; i++) { if (!PRELOADED[list[i]]) { PRELOADED[list[i]] = 1; } slot(list[i]); }
+      if (i < list.length) setTimeout(chunk, 70);
+    }
+    chunk();
     return V.total;
   };
   /* 화면에서 처음 쓰는 파일은 그때 로드한다(백그라운드) */
