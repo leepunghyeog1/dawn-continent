@@ -22631,9 +22631,9 @@ V.TM = {"town":{"1":{"note":"EP.1 모래바람 전초기지 — 부감 마을, �
       if (b) {
         b.hp = b.maxHp * 0.55; b.phase = 1; b.phase2 = true; b.atkCd = 0.3; b.state = 'idle';
         b.x = G.zone.w * 0.5; b.y = G.zone.h * 0.42;
-        G.player.x = b.x; G.player.y = b.y + 62;
+        G.player.x = b.x + 4; G.player.y = b.y + 6;
         G.player.hp = 1e9; G.player.mp = 9999;
-        G.zoom = parseFloat(Q.zoom || '0.9');
+        G.zoom = parseFloat(Q.zoom || '1.0');
         G.cam.x = G.player.x; G.cam.y = G.player.y - 40;
         at(0.5, function () {
           var list = OW.bossPatternList(b, 2);
