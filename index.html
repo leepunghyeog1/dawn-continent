@@ -211,9 +211,9 @@ body.rot #rot{ transform:translateX(100dvw) rotate(90deg); }
 #bossBar{ position:absolute; z-index:10; top:calc(var(--safeT) + 116px); left:50%; transform:translateX(-50%);
   width:min(56%,470px); display:none; pointer-events:none; }
 #bossBar.show{ display:block; animation:qIn .2s ease-out; }
-.bossName{ text-align:center; font-family:var(--disp); font-size:19px; font-weight:700; letter-spacing:.10em; color:#fbeecb; margin-bottom:4px;
+.bossName{ text-align:center; font-family:var(--disp); font-size:19px; font-weight:700; letter-spacing:.10em; color:#fbeecb; margin-bottom:4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
   text-shadow:0 2px 4px #000, 0 0 18px rgba(201,168,106,.45); }
-.bossName small{ font-family:var(--lat); font-size:10.5px; font-weight:600; color:#d09b64; letter-spacing:.16em; margin-left:7px; }
+.bossName small{ font-family:var(--lat); font-size:10.5px; font-weight:600; color:#d09b64; letter-spacing:.14em; margin-left:7px; white-space:nowrap; }
 .bossTrack{ position:relative; height:16px; background:#080a10; border:1px solid #6a4a34; border-radius:5px; overflow:hidden;
   box-shadow:inset 0 2px 5px rgba(0,0,0,.85), 0 0 22px rgba(180,80,60,.24); }
 .bossTrack i{ display:block; height:100%; width:100%; background:linear-gradient(180deg,#e9785f,#992e24 60%,#5e1915); transition:width .18s linear; }
@@ -647,6 +647,7 @@ body.rot #rot{ transform:translateX(100dvw) rotate(90deg); }
 #game.in-menu #warpOverlay,
 #game.in-menu #clearOverlay,
 #game.in-menu #detailOverlay{ display:none !important; }
+#game.boss-on #banner{ display:none !important; }
 /* v2.5 — 컷신·지역 이동 연출: 인게임 조작 UI 를 잠시 감춘다 */
 #game.in-cut #hud,
 #game.in-cut #joyBase,
@@ -674,7 +675,7 @@ body.rot #rot{ transform:translateX(100dvw) rotate(90deg); }
   /* 세로 공간 확보 — 퀘스트 카드는 좌측 생명 패널 아래로 내린다 */
   #questCard{ position:absolute; right:auto; left:calc(var(--safeL) + 8px); top:calc(var(--safeT) + 128px); width:226px; }
   #autoTargetBtn{ height:30px; font-size:12px; padding:0 10px 0 7px; }
-  #bossBar{ top:calc(var(--safeT) + 92px); left:44%; width:min(40%,380px); }
+  #bossBar{ top:calc(var(--safeT) + 130px); left:44%; width:min(40%,380px); }
   .bossName{ font-size:16px; margin-bottom:3px; }
   .bossTrack{ height:13px; }
   #hint{ left:calc(50% - 44px); max-width:min(46%,320px); bottom:calc(var(--safeB) + 8px); }
@@ -792,7 +793,14 @@ body.rot #rot{ transform:translateX(100dvw) rotate(90deg); }
   #hint{ bottom:calc(var(--safeB) + 224px); max-width:64%; font-size:13.5px; }
   #banner{ top:46%; }
   #banner .bn2{ font-size:30px; }
-  #bossBar{ width:min(86%,420px); top:calc(var(--safeT) + 96px); }
+  /* 보스 바가 떠 있는 동안에는 같은 이름이 두 번 나오지 않게 배너를 감춘다 */
+  #game.boss-on #banner{ display:none !important; }
+  #toast{ top:auto; bottom:calc(var(--safeB) + 300px); max-width:86%; }
+  #toast .toast{ font-size:14px; }
+  #bossBar{ width:92%; top:calc(var(--safeT) + 158px); }
+  /* 보스전 동안에는 우측 메뉴 레일을 감춰 보스 바가 화면 폭을 온전히 쓸 수 있게 한다 */
+  #game.boss-on .menuBtns, #game.boss-on #mmWrap, #game.boss-on .goldPill,
+  #game.boss-on #autoTargetBtn, #game.boss-on #questCard{ display:none !important; }
   .sheet{ width:min(100%,520px); }
   .mapList{ grid-template-columns:repeat(3,1fr); }
   #dlg{ width:calc(100% - 20px); }
@@ -17314,7 +17322,11 @@ V.TM = {"town":{"1":{"note":"메마른 붉은 땅 — 일러스트 픽셀 분석
     if (G.mode !== 'play') return;
     /* v2.5 — 컷신·지역 이동 연출 중에는 HUD/엄지 버튼을 숨겨 연출 가독성·클릭 방해를 없앤다 */
     var gm = el('game');
-    if (gm && gm.classList) gm.classList.toggle('in-cut', !!(G.cut || G.travel));
+    if (gm && gm.classList) {
+      gm.classList.toggle('in-cut', !!(G.cut || G.travel));
+      var bb0 = el('bossBar');
+      gm.classList.toggle('boss-on', !!(bb0 && bb0.classList && bb0.classList.contains('show')));
+    }
     var st = OW.statInfo(), C = OW.CLASSES[G.cls], p = G.player;
     setText('vName', C.name);
     setText('vLv', 'Lv.' + G.level);
