@@ -19610,11 +19610,11 @@ V.TM = {"town":{"1":{"note":"메마른 붉은 땅 — 일러스트 픽셀 분석
       region(ox + 62, sy, 30, 28, function () { M.sel.style = OW.HAIR_STYLES[(styleIdx + OW.HAIR_STYLES.length - 1) % OW.HAIR_STYLES.length].id; });
       region(ox + ow - 30, sy, 30, 28, function () { M.sel.style = OW.HAIR_STYLES[(styleIdx + 1) % OW.HAIR_STYLES.length].id; });
       var hy = sy + 34;
-      swatchRow(ox, hy, '머리색', OW.HAIR_COLORS, s.hair, function (col) { M.sel.hair = col; }, 22);
-      var ey = hy + 40;
-      swatchRow(ox, ey, '눈', OW.EYE_SETS, s.eye, function (col) { M.sel.eye = col; }, 22);
-      var ky = ey + 40;
-      swatchRow(ox, ky, '피부', OW.SKIN_TONES, s.skin, function (col) { M.sel.skin = col; }, 22);
+      swatchRow(ox, hy, '머리색', OW.HAIR_COLORS, s.hair, function (col) { M.sel.hair = col; }, 20);
+      var ey = hy + 38;
+      swatchRow(ox, ey, '눈', OW.EYE_SETS, s.eye, function (col) { M.sel.eye = col; }, 20);
+      var ky = ey + 38;
+      swatchRow(ox, ky, '피부', OW.SKIN_TONES, s.skin, function (col) { M.sel.skin = col; }, 20);
 
       /* 하단 버튼 */
       button(16, 342, 220, 48, '돌아가기', 'ghost', function () { M.openSlots(); });
