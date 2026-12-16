@@ -8387,7 +8387,8 @@ OW.ART.V17_META = {"version":"v2.0","note":"여명의 대륙 정식 앱 v2.0 에
     if (!FXC.on || !p || !s) return;
     var col = s.col || '#ffe8b0';
     var kind = s.kind || 'nova';
-    var R = Math.max(58, (s.r || 110) * 1.15);
+    /* v2.2 — 연출 반경은 실제 판정 반경(s.r)에 맞춘다(화면을 덮지 않게 0.92배 기준). */
+    var R = Math.max(46, (s.r || 110) * 0.92);
     var sn = skillSheetOf(id);
     var hand = shoulder(p, ang, 14);
 
@@ -8395,33 +8396,33 @@ OW.ART.V17_META = {"version":"v2.0","note":"여명의 대륙 정식 앱 v2.0 에
     if (OW.screenFlash) OW.screenFlash(col, kind === 'nova' || kind === 'rain' ? 0.15 : 0.09, 0.22);
     /* ② 시전자 발밑 대형 이중 마법진 + 확산 링 (기본공격에는 없는 규모) */
     push('xrune', p.x, p.y - 2, {
-      r: R * 0.78, col: col, life: 0.52, ticks: 20, spin: kind === 'nova' ? 3.6 : -2.8,
+      r: R * 0.72, col: col, life: 0.52, ticks: 20, spin: kind === 'nova' ? 3.6 : -2.8,
       flat: 0.46, a: 0.92, hex: 1, ring2: 0.56
     });
-    push('xring', p.x, p.y, { r0: 10, r1: R * 1.02, col: col, w: 3.2, life: 0.46, layers: 3, flat: 0.44 });
+    push('xring', p.x, p.y, { r0: 10, r1: R, col: col, w: 3.2, life: 0.46, layers: 3, flat: 0.44 });
     push('xglow', hand.x, hand.y, { r: 22, col: col, life: 0.30, soft: 0.8 });
     push('xglow', hand.x, hand.y, { r: 10, col: '#ffffff', life: 0.22, soft: 1.0 });
 
     if (kind === 'nova') {
       /* ③ 광역기 — 삼중 충격 링 + 지면 균열 + 파편 + 대형 시트 */
-      push('xring', p.x, p.y, { r0: 14, r1: R * 1.15, col: '#ffffff', w: 2.2, life: 0.40, layers: 2, flat: 0.42, delay: 0.05 });
-      push('xring', p.x, p.y, { r0: 20, r1: R * 1.3, col: col, w: 2.0, life: 0.52, layers: 2, flat: 0.42, delay: 0.13 });
-      push('xcrack', p.x, p.y, { r: R * 0.44, grow: R * 0.42, branches: 12, col: col, edge: '#ffffff', life: 0.7, w: 2.4 });
-      push('xdebris', p.x, p.y, { n: 12, r: R * 0.5, col: col, life: 0.55 });
-      push('xspark', p.x + Math.cos(ang) * R * 0.3, p.y - 14, { n: 16, len: 22, a: ang, col: col, life: 0.34, spread: 2.4 });
-      if (sn) FXC.burst(sn, p.x + Math.cos(ang) * R * 0.32, p.y - 12, R * 1.15, 0.46, { f0: 0, f1: 4, alpha: 0.95 });
+      push('xring', p.x, p.y, { r0: 14, r1: R * 1.06, col: '#ffffff', w: 2.2, life: 0.40, layers: 2, flat: 0.42, delay: 0.05 });
+      push('xring', p.x, p.y, { r0: 20, r1: R * 1.2, col: col, w: 2.0, life: 0.52, layers: 2, flat: 0.42, delay: 0.13 });
+      push('xcrack', p.x, p.y, { r: R * 0.4, grow: R * 0.34, branches: 12, col: col, edge: '#ffffff', life: 0.7, w: 2.2 });
+      push('xdebris', p.x, p.y, { n: 12, r: R * 0.44, col: col, life: 0.55 });
+      push('xspark', p.x + Math.cos(ang) * R * 0.3, p.y - 14, { n: 16, len: 20, a: ang, col: col, life: 0.34, spread: 2.4 });
+      if (sn) FXC.burst(sn, p.x + Math.cos(ang) * R * 0.3, p.y - 12, R * 0.95, 0.46, { f0: 0, f1: 4, alpha: 0.95 });
       /* 두 갈래 대형 참격이 사방을 가른다 */
       push('xarc', p.x, p.y - 16, {
-        a0: ang - 1.7, a1: ang + 1.7, span: 2.6, r0: R * 0.35, r1: R * 1.05, w: 12,
+        a0: ang - 1.7, a1: ang + 1.7, span: 2.6, r0: R * 0.3, r1: R * 0.92, w: 10,
         col: col, core: '#ffffff', life: 0.34, sweep: 0.8, ghost: 3, sy: 0.7, sparks: 10
       });
       push('xarc', p.x, p.y - 16, {
-        a0: ang + 1.7, a1: ang - 1.7, span: 2.6, r0: R * 0.45, r1: R * 1.15, w: 8,
+        a0: ang + 1.7, a1: ang - 1.7, span: 2.6, r0: R * 0.4, r1: R, w: 7,
         col: '#ffffff', core: col, life: 0.40, sweep: 0.9, ghost: 2, sy: 0.7, delay: 0.08, sparks: 6
       });
-      push('xflash', p.x, p.y - 16, { r: R * 0.75, col: '#ffffff', life: 0.20, a: 0.30 });
+      push('xflash', p.x, p.y - 16, { r: R * 0.66, col: '#ffffff', life: 0.20, a: 0.30 });
       after(0.16, function () {
-        push('xring', p.x, p.y, { r0: R * 0.6, r1: R * 1.5, col: col, w: 1.8, life: 0.46, layers: 2, flat: 0.44 });
+        push('xring', p.x, p.y, { r0: R * 0.55, r1: R * 1.32, col: col, w: 1.8, life: 0.46, layers: 2, flat: 0.44 });
       });
       var g0 = Gd();
       if (g0) { g0.cam.shake = Math.max(g0.cam.shake || 0, 12); g0.hitstop = Math.max(g0.hitstop || 0, 0.085); }
@@ -22614,7 +22615,7 @@ V.TM = {"town":{"1":{"note":"EP.1 모래바람 전초기지 — 부감 마을, �
         atkCd: 99, kx: 0, ky: 0, hits: {}
       });
     }
-    G.zoom = 1.7; G.cam.x = cx; G.cam.y = cy - 20;
+    G.zoom = 1.12; G.cam.x = cx; G.cam.y = cy - 20;
     G.time = 2.2;
   }
 
