@@ -22649,13 +22649,13 @@ V.TM = {"town":{"1":{"note":"EP.1 모래바람 전초기지 — 부감 마을, �
       G.cut = null; G.bossIntroPending = 0; G.bossDefeatPending = 0;
       try { OW.startBoss(); } catch (e) { }
       G.cut = null;
-      var bb = G.boss;
+      var bb = G.boss, bpos = bb ? { x: bb.x, y: bb.y } : { x: G.zone.w * 0.5, y: G.zone.h * 0.5 };
       if (bb) { bb.hp = 1; OW.dealDamage(bb, 9999, bb.x, bb.y, false); }
       G.bossDefeatPending = 0; G.bossDefeatCutDone = 1;
       var info = OW.epClearInfo({ x: G.zone.w * 0.5, y: G.zone.h * 0.5 }, OW.BOSSES[OW.ep(ep).boss], 1200, 400, G.drops.slice(0, 4), false);
       if (OW.openBossRoom) OW.openBossRoom(info);
       /* 보스가 쓰러진 자리(드랍) 중심으로 프레임 — 플레이어는 자석 반경(96) 밖 */
-      var cxr = info.x, cyr = info.y;
+      var cxr = bpos.x, cyr = bpos.y;
       G.player.x = cxr + 34; G.player.y = cyr + 124;
       G.zoom = parseFloat(Q.zoom || '0.8');
       G.cam.x = cxr + 10; G.cam.y = cyr + 30;
