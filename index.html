@@ -22532,6 +22532,157 @@ V.TM = {"town":{"1":{"note":"EP.1 모래바람 전초기지 — 부감 마을, �
   OW.draw = function () { OW.drawWorld(); };
 })();
 
+/* =========================================================================
+   v2.2 — QA (검수) 샌드박스
+   라이브 배포본을 '실제 플레이'로는 몇 시간 걸려 도달하는 장면(보스 패턴·보스방
+   출구·대형 스킬 연출·2차 전직 스킬트리)을 그 자리에서 확인하기 위한 숨김 모드.
+   · 주소에 `?qa=boss&ep=5` 처럼 명시했을 때만 동작한다(일반 플레이 영향 없음).
+   · 저장을 전혀 하지 않는다(G.noSave) — 사용자의 세이브 슬롯을 건드리지 않는다.
+   · 검수용 프리셋
+       ?qa=boss&ep=N      N번 에피소드 보스방, 2페이즈 보스 + 복합 패턴 예고
+       ?qa=clear&ep=N     보스 격파 직후 보스방(출구 포탈 + 드랍)
+       ?qa=skill&cls=warrior&id=b_slaughter   대형 스킬 연출 프레임
+       ?qa=tree&cls=warrior&branch=berserker  2차 전직 스킬트리(선택 분기만)
+       ?qa=field&ep=N     필드
+   ========================================================================= */
+(function () {
+  'use strict';
+  var OW = window.OW, G = OW.G;
+  if (!OW || !G) return;
+
+  var Q = {};
+  try {
+    var s = (window.location && window.location.search) || '';
+    if (s.charAt(0) === '?') s = s.slice(1);
+    s.split('&').forEach(function (kv) {
+      if (!kv) return;
+      var p = kv.split('=');
+      Q[decodeURIComponent(p[0])] = decodeURIComponent(p[1] || '');
+    });
+  } catch (e) { return; }
+  if (!Q.qa) return;
+
+  var kind = Q.qa;
+  var ep = OW.clamp(parseInt(Q.ep, 10) || 1, 1, 11);
+  var cls = OW.CLASSES[Q.cls] ? Q.cls : 'warrior';
+  var freezeAt = parseFloat(Q.freeze || '0.35');
+
+  /* 세이브 금지 */
+  G.noSave = 1;
+  var _save = OW.save;
+  OW.save = function () { if (G.noSave) return; return _save.apply(this, arguments); };
+
+  /* 업데이트 정지(연출 프레임 고정) */
+  var queue = [];
+  var froze = false, t = 0;
+  var _update = OW.update;
+  OW.update = function (dt) {
+    if (froze) return;
+    t += dt;
+    for (var i = queue.length - 1; i >= 0; i--) {
+      if (t >= queue[i].t) { var f = queue[i].fn; queue.splice(i, 1); try { f(); } catch (e) { } }
+    }
+    _update.apply(this, arguments);
+    if (t >= freezeAt) froze = true;
+  };
+  function at(sec, fn) { queue.push({ t: sec, fn: fn }); }
+
+  function boot() {
+    try {
+      OW.wipe();
+      OW.startNewGame(cls);
+      OW.LAUNCH_EP = 11;
+      G.level = parseInt(Q.lv, 10) || 70;
+      G.epUnlocked = 11;
+      G.statPts = 40; G.skillPts = 40;
+      OW.setPhase('play');
+      if (OW.resize) OW.resize();
+    } catch (e) { }
+  }
+
+  function dummyField(e) {
+    var z = G.zone; if (!z) return;
+    G.enemies.length = 0;
+    var cx = z.w * 0.5, cy = z.h * 0.6;
+    G.player.x = cx; G.player.y = cy + 30; G.player.mp = 9999;
+    for (var i = 0; i < 4; i++) {
+      var ang = -0.6 + i * 0.42;
+      G.enemies.push({
+        uid: 'qa' + i, mob: (z.spawns[0] || { mob: 'scorpion' }).mob, lv: 60,
+        x: cx + Math.cos(ang) * (70 + i * 16), y: cy + Math.sin(ang) * 40,
+        hp: 99999, maxHp: 99999, dead: false, stun: 0, slow: 0, flash: 0, t: 0,
+        atkCd: 99, kx: 0, ky: 0, hits: {}
+      });
+    }
+    G.zoom = 1.7; G.cam.x = cx; G.cam.y = cy - 20;
+    G.time = 2.2;
+  }
+
+  var started = 0;
+  function ready() {
+    if (started) return;
+    started = 1;
+    boot();
+    if (kind === 'boss') {
+      OW.enterZone(ep, OW.bossIdx(ep));
+      G.cut = null; G.bossIntroPending = 0; G.bossDefeatPending = 0;
+      try { OW.startBoss(); } catch (e) { }
+      G.cut = null;
+      var b = G.boss;
+      if (b) {
+        b.hp = b.maxHp * 0.55; b.phase = 1; b.phase2 = true; b.atkCd = 0.2; b.state = 'idle';
+        G.player.hp = 1e9; G.player.mp = 9999;
+        G.zoom = 0.62; G.cam.x = G.zone.w * 0.5; G.cam.y = G.zone.h * 0.42;
+        at(0.35, function () {
+          var list = OW.bossPatternList(b, 2);
+          var pick = list.filter(function (k) { return ['multi', 'cross', 'storm', 'ring2', 'spiral'].indexOf(k) >= 0; })[0] || list[0];
+          try { OW.bossCast(b, pick, 2); } catch (e) { }
+        });
+        at(0.85, function () { G.time = 2.2; });
+      }
+    } else if (kind === 'clear') {
+      OW.enterZone(ep, OW.bossIdx(ep));
+      G.cut = null; G.bossIntroPending = 0; G.bossDefeatPending = 0;
+      try { OW.startBoss(); } catch (e) { }
+      G.cut = null;
+      var bb = G.boss;
+      if (bb) { bb.hp = 1; OW.dealDamage(bb, 9999, bb.x, bb.y, false); }
+      G.bossDefeatPending = 0; G.bossDefeatCutDone = 1;
+      var info = OW.epClearInfo({ x: G.zone.w * 0.5, y: G.zone.h * 0.5 }, OW.BOSSES[OW.ep(ep).boss], 1200, 400, G.drops.slice(0, 4), false);
+      if (OW.openBossRoom) OW.openBossRoom(info);
+      G.zoom = 0.72; G.cam.x = G.zone.w * 0.5; G.cam.y = G.zone.h * 0.5;
+      at(0.5, function () { G.time = 2.2; });
+    } else if (kind === 'skill') {
+      OW.enterZone(ep, 1);
+      dummyField();
+      var sid = Q.id || 'b_slaughter';
+      G.skills[sid] = 1; G.slots = [sid, null, null, null];
+      at(0.25, function () {
+        try { OW.useSkill(0); } catch (e) { }
+      });
+      at(0.45, function () { G.cam.shake = 0; G.time = 2.2; });
+      freezeAt = Math.max(freezeAt, 0.5);
+    } else if (kind === 'tree') {
+      OW.enterZone(ep, 0);
+      G.level = 62;
+      G.branch = Q.branch || (OW.BRANCH_ORDER[cls] || [])[0] || 'berserker';
+      G.adv3 = (OW.JOBS[cls][G.branch] || {}).t3 ? OW.JOBS[cls][G.branch].t3.key : null;
+      G.adv4 = (OW.JOBS[cls][G.branch] || {}).t4 ? OW.JOBS[cls][G.branch].t4.key : null;
+      at(0.2, function () { try { OW.openSheetTab('skill'); } catch (e) { } });
+    } else {
+      OW.enterZone(ep, 1);
+      dummyField();
+      G.zoom = 1.4;
+    }
+  }
+
+  OW.QA = { kind: kind, ep: ep, start: ready, started: function () { return !!(G.zone); } };
+  try {
+    if (window.addEventListener) window.addEventListener('load', function () { setTimeout(ready, 80); });
+    setTimeout(ready, document.readyState === 'loading' ? 220 : 80);
+  } catch (e) { }
+})();
+
 
 </script>
 </body>
