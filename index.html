@@ -22656,10 +22656,11 @@ V.TM = {"town":{"1":{"note":"EP.1 모래바람 전초기지 — 부감 마을, �
       if (OW.openBossRoom) OW.openBossRoom(info);
       var ex = (G.zone.portals || []).filter(function (p) { return p.kind === 'exit'; })[0];
       var fx0 = ex ? ex.x : G.zone.w * 0.5, fy0 = ex ? ex.y : G.zone.h * 0.5;
-      G.player.x = fx0 - 6; G.player.y = fy0 + 56;
-      G.zoom = parseFloat(Q.zoom || '1.05');
-      G.cam.x = fx0; G.cam.y = fy0 - 10;
-      at(0.4, function () { G.cam.x = fx0; G.cam.y = fy0 - 10; G.time = 2.2; });
+      /* 드랍이 자동 습득되지 않도록 자석 반경(96) 밖에 선다 */
+      G.player.x = fx0 + 132; G.player.y = fy0 + 138;
+      G.zoom = parseFloat(Q.zoom || '0.95');
+      G.cam.x = fx0 + 30; G.cam.y = fy0 + 34;
+      at(0.4, function () { G.cam.x = fx0 + 30; G.cam.y = fy0 + 34; G.time = 2.2; });
     } else if (kind === 'skill') {
       OW.enterZone(ep, 1);
       dummyField();
