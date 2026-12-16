@@ -17526,9 +17526,14 @@ V.TM = {"town":{"1":{"note":"EP.1 모래바람 전초기지 — 부감 마을, �
       h += '<div class="sec"><h3>세트 <span class="lat">SET ' + cnt + '/' + setMax + '</span></h3>';
       h += '<div class="setBox"><b style="color:' + sdef.col + '">' + sdef.name + '</b><span class="cnt">' + cnt + '/' + setMax + '</span>';
       h += '<div class="piece">';
-      var keys = OW.SET_PARTS;
+      var keys = sdef.sixSlots || OW.SET_PARTS;
       for (var i2 = 0; i2 < keys.length; i2++) {
-        var part = sdef.parts[keys[i2]]; if (!part) continue;
+        var part = null;
+        if (keys[i2] === 'weapon') {
+          var wdef = sdef.weaponByClass ? (sdef.weaponByClass[G.cls] || sdef.weaponByClass.warrior) : null;
+          if (wdef) part = { name: wdef.name };
+        } else part = sdef.parts[keys[i2]];
+        if (!part) continue;
         var have = false;
         for (var e2 = 0; e2 < items.length; e2++) if (items[e2].set === sdef.id && items[e2].setSlot === keys[i2]) have = true;
         h += '<span class="' + (have ? 'have' : '') + '">' + part.name + '</span>' + (i2 < keys.length - 1 ? ' · ' : '');
