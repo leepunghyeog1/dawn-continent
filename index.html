@@ -16304,7 +16304,7 @@ V.TM = {"town":{"1":{"note":"메마른 붉은 땅 — 일러스트 픽셀 분석
       /* v2.6 — 저장 데이터 정규화(끝난 퀘스트의 잔여 아이템 정리 · uid 중복/누락 복구) */
       try {
         var nrm = OW.normalizeInv();
-        if (nrm && nrm.quest) OW.toast('퀘스트 아이템 ' + nrm.quest + '개 정리 (이미 끝난 퀘스트 전용)', 'gold');
+        if (nrm && nrm.quest) OW.toast('가방 정리 · 퀘스트 아이템 ' + nrm.quest + '개', 'gold');
       } catch (eN) { }
       G.visited = jget('visited', { '1-0': 1 }) || { '1-0': 1 };
       G.cleared = jget('cleared', {}) || {};
@@ -17709,7 +17709,7 @@ V.TM = {"town":{"1":{"note":"메마른 붉은 땅 — 일러스트 픽셀 분석
       }
       h += qhint ? '<div class="sec"><h3>납품 안내 <span class="lat">TURN IN</span></h3>' + qhint + '</div>' : '';
     }
-    if (tab === 'all' || tab === 'gear' || tab === 'quest' || tab === 'other') {
+    if (tab === 'all' || tab === 'gear' || tab === 'other') {
       var list = [];
       for (var i = 0; i < G.inv.length; i++) if (itemFits(G.inv[i], tab)) list.push(G.inv[i]);
       var label = { all: '가방', gear: '장비·무기', quest: '퀘스트 보관', other: '기타' }[tab] || '가방';
