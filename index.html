@@ -853,6 +853,10 @@ body.rot .sheet .body, body.rot .wmScroll{ touch-action:none; }
   box-shadow:0 0 0 3px rgba(255,210,120,.28), 0 0 22px rgba(255,190,90,.55);
 }
 .act.skill.aiming .lbl{ color:#ffe6a8; }
+/* 세로화면: 상단 HUD(메뉴 그리드)가 취소 배지를 가리지 않게 놀이 영역 위쪽으로 내린다 */
+@media (max-aspect-ratio: 1/1) {
+  #aimCancel{ top: 30%; }
+}
 </style>
 </head>
 
