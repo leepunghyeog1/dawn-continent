@@ -265,8 +265,7 @@ body.rot #rot{ transform:translateX(100dvw) rotate(90deg); }
 .act .cd{ position:absolute; inset:-2px; border-radius:50%; pointer-events:none;
   background:conic-gradient(rgba(4,6,10,.80) 0deg, rgba(4,6,10,.80) var(--cd,0deg), transparent var(--cd,0deg)); display:none; }
 .act.cooling .cd{ display:block; }
-.act .cnt{ position:absolute; top:-5px; right:-5px; min-width:19px; height:19px; padding:0 4px; font-family:var(--font); font-size:11px; font-weight:800;
-  line-height:18px; text-align:center; color:#fff; background:#8f2130; border:1px solid #e2717f; border-radius:10px;
+.act .cnt{ position:absolute; top:-5px; right:-5px; min-width:19px; height:19px; padding:0 4px; font-family:var(--font); font-size:11px; font-weight:800;  line-height:18px; text-align:center; color:#fff; background:#8f2130; border:1px solid #e2717f; border-radius:10px;
   box-shadow:0 0 8px rgba(217,74,94,.6); }
 
 /* ============================== 안내 / 토스트 / 배너 ============================== */
@@ -823,6 +822,37 @@ body.rot .sheet .body, body.rot .wmScroll{ touch-action:none; }
   #dlg{ width:calc(100% - 20px); }
   .dlgText{ font-size:15px; }
 }
+
+/* =========================================================================
+   v2.7 — 스킬 홀드-조준-릴리즈 UI
+   조준 중에는 상단 중앙에 '취소' 배지가 뜨고, 손가락을 배지로 끌면 발사가 취소된다.
+   ========================================================================= */
+#aimCancel{
+  position:absolute; z-index:12; pointer-events:none;
+  top:calc(var(--safeT) + 58px); left:50%;
+  transform:translateX(-50%) translateY(-6px) scale(.94);
+  display:flex; align-items:center; gap:7px;
+  padding:7px 14px 7px 10px; border-radius:999px;
+  background:rgba(10,13,20,.86); border:1px solid rgba(206,96,96,.62);
+  color:#f2b6b6; font-family:var(--font); font-weight:800; font-size:12.5px; letter-spacing:.2px;
+  opacity:0; transition:opacity .12s ease, transform .12s ease, background .1s;
+  box-shadow:0 6px 18px rgba(0,0,0,.45);
+}
+#aimCancel.show{ opacity:1; transform:translateX(-50%) translateY(0) scale(1); }
+#aimCancel.on{
+  background:rgba(126,22,26,.92); border-color:#ff9a9a; color:#fff;
+  transform:translateX(-50%) translateY(0) scale(1.08);
+}
+#aimCancel b{
+  display:inline-flex; width:18px; height:18px; align-items:center; justify-content:center;
+  border-radius:50%; background:rgba(224,90,90,.28); font-size:12.5px; line-height:1;
+}
+#aimCancel em{ font-style:normal; opacity:.72; font-size:12.5px; font-weight:700; }
+.act.skill.aiming{
+  border-color:#ffe08a !important;
+  box-shadow:0 0 0 3px rgba(255,210,120,.28), 0 0 22px rgba(255,190,90,.55);
+}
+.act.skill.aiming .lbl{ color:#ffe6a8; }
 </style>
 </head>
 
@@ -916,6 +946,7 @@ body.rot .sheet .body, body.rot .wmScroll{ touch-action:none; }
   <div id="joyBase"><div id="joyKnob"></div></div>
 
   <!-- 엄지 버튼 -->
+  <div id="aimCancel"><b>✕</b>취소<em>여기로 끌면 발사 취소</em></div>
   <div id="acts">
     <button class="act interact" data-k="interact" aria-label="상호작용"><canvas id="icoInteract" width="24" height="24"></canvas><em>E</em></button>
     <button class="act potion" data-k="potion" aria-label="포션"><canvas id="icoPotion" width="24" height="24"></canvas><em>P</em><span class="cnt" id="potCnt">0</span></button>
@@ -1024,7 +1055,7 @@ body.rot .sheet .body, body.rot .wmScroll{ touch-action:none; }
         <button class="btn green" id="btnNew">새 모험 시작</button>
         <button class="btn" id="btnHelp">조작 안내</button>
       </div>
-      <div class="verLine">v2.6 · EP.1~11 · 4단계 전직 · 3타 콤보 · 세트 장비</div>
+      <div class="verLine">v2.7 · EP.1~11 · 4단계 전직 · 스킬 기믹·조준 · 유도탄</div>
       <div class="hint2">몬스터를 직접 터치해 락온 · 공격 버튼을 누른 채 드래그해 360° 조준 · 연타로 1→2→3타 콤보</div>
     </div>
   </div>
@@ -10906,6 +10937,1850 @@ OW.ART.V17_META = {"version":"v2.0","note":"여명의 대륙 정식 앱 v2.0 에
 })();
 
 /* =========================================================================
+   v2.7 — SKILLS & AIM
+   ① 4직업 액티브 스킬 기믹 전면 개편
+      · 지정 지점 장판(zone/blizzard) · 다단 히트(nova/quake/line)
+      · 상태이상 CC (기절 stun · 속박 root · 둔화 slow)
+      · 지속 피해 DoT (화상 burn · 출혈 bleed · 맹독 poison)
+      · 소환수(pet) — 플레이어를 따라다니며 적을 자동 추적·공격
+      · 설치형/유틸 — 덫·연막·회전 수리검(부메랑)·분신
+   ② 액티브 스킬 홀드-조준-릴리즈(드래그 에임)
+      · pointerdown = 조준 진입 (발동 안 함)
+      · 캔버스에 플레이어 기준 조준 인디케이터 표시
+      · pointermove = 방향/지점 조정, pointerup = 발사 (캐릭터도 그 방향을 봄)
+      · 짧은 탭 = 가장 가까운 적 / 바라보는 방향
+      · 취소 배지로 끌어다 놓으면 발사 취소
+   · 판정·데미지·연출을 이 모듈이 담당한다. 스킬 데이터(이름/설명/수치)는
+     아래 SKILL_V27 표로 30_data.js / 31_jobs.js 의 노드를 덮어쓴다(노드 id 유지 →
+     기존 세이브의 스킬 랭크·슬롯이 그대로 살아 있다).
+   ========================================================================= */
+(function () {
+  'use strict';
+  var OW = window.OW;
+  if (!OW) return;
+  var TAU = Math.PI * 2;
+  var V = OW.V27 = { ver: '2.7' };
+
+  function Gd() { return OW.G || {}; }
+  function Vb() {
+    var g = OW.G;
+    if (!g) return { zones: [], pets: [], traps: [], pend: [], proj: [], beams: [] };
+    if (!g.v27) g.v27 = { zones: [], pets: [], traps: [], pend: [], proj: [], beams: [] };
+    var v = g.v27;
+    v.zones = v.zones || []; v.pets = v.pets || []; v.traps = v.traps || [];
+    v.pend = v.pend || []; v.proj = v.proj || []; v.beams = v.beams || [];
+    return v;
+  }
+  function pl() { return Gd().player || null; }
+  function rnd(a, b) { return a + Math.random() * (b - a); }
+  function cl(v, a, b) { return v < a ? a : (v > b ? b : v); }
+  function dst(a, b) { var dx = a.x - b.x, dy = a.y - b.y; return Math.sqrt(dx * dx + dy * dy); }
+  function angDiff(a, b) { var d = Math.atan2(Math.sin(a - b), Math.cos(a - b)); return d; }
+
+  /* =======================================================================
+     1) 스킬 데미지 배율 — 새 기믹 종류의 배율을 추가한다
+     ======================================================================= */
+  (function mult() {
+    var m = OW.SKILL_MULT;
+    if (!m) return;
+    var add = {
+      line: 1.55, quake: 1.25, zone: 1.0, blizzard: 1.0, meteor: 1.60,
+      trap: 1.0, summon: 0, boomerang: 1.50, smoke: 0, homing: 1.55
+    };
+    for (var k in add) if (m[k] === undefined) m[k] = add[k];
+  })();
+
+  /* =======================================================================
+     2) 스킬 개편표 — 노드 id 는 절대 바꾸지 않는다(세이브 호환)
+        status 수치: stun/root/slow = 초, burn = 1회 피해(고정값),
+                     bleed/poison = 공격력 대비 비율(0.12 = 12%)
+     ======================================================================= */
+  var SK = {
+
+    /* ------------------------------- 전사 : 대지·충격·압박 */
+    w_moon: {
+      ico: ['crescent', '#ffd36b'],
+      desc: '전방 일직선 검기 · 경직',
+      skill: { name: '월광참', kind: 'line', mp: 18, cd: 3.0, mult: 1.75, len: 215, width: 78, status: { stun: 0.28 }, knock: 80, col: '#ffd36b', sfx: 'slash' }
+    },
+    b_whirl: {
+      desc: '주변 3연속 회전 베기 · 넉백',
+      skill: { name: '회전 도끼', kind: 'quake', mp: 24, cd: 4.4, mult: 1.0, hits: 3, radius: 112, knock: 210, col: '#ff7a3c' }
+    },
+    b_slaughter: {
+      desc: '3.2초 난도질 장판 · 출혈',
+      skill: { name: '학살의 춤', kind: 'zone', follow: true, mp: 38, cd: 8.0, dur: 3.2, tick: 0.4, tickMult: 0.9, radius: 128, status: { bleed: 0.12 }, col: '#ff3a1c' }
+    },
+    s_aura: {
+      desc: '전방으로 관통하는 검기',
+      skill: { name: '검기', kind: 'line', mp: 20, cd: 3.0, mult: 2.4, len: 300, width: 46, col: '#9fd8ff' }
+    },
+    s_lunge: {
+      desc: '조준 방향으로 돌진하며 벤다',
+      skill: { name: '파천검', kind: 'dash', mp: 24, cd: 4.6, mult: 2.8, dist: 180, r: 54, col: '#c8e8ff' }
+    },
+    s_starfall: {
+      desc: '지정 지점에 검우 폭격 · 경직',
+      skill: { name: '성검의 유성', kind: 'rain', mp: 36, cd: 7.4, mult: 0.75, count: 7, radius: 80, range: 270, status: { stun: 0.3 }, col: '#ffe9a8' }
+    },
+    p_judge: {
+      desc: '성광 장판 · 지속 피해 + 회복',
+      skill: { name: '심판의 빛', kind: 'zone', follow: true, mp: 26, cd: 4.4, dur: 2.4, tick: 0.5, tickMult: 0.8, radius: 118, healTick: 0.012, col: '#fff2b0' }
+    },
+    p_verdict: {
+      desc: '지정 지점에 빛의 기둥 · 기절',
+      skill: { name: '천공의 심판', kind: 'meteor', mp: 40, cd: 8.4, mult: 4.4, radius: 112, range: 300, delay: 0.55, status: { stun: 1.2 }, heal: 0.2, col: '#fff0c0' }
+    },
+    x3_ber_a: {
+      desc: '주변 2연속 강타 · 넉백·출혈',
+      skill: { name: '분노의 폭풍', kind: 'quake', mp: 34, cd: 6.0, mult: 1.7, hits: 2, radius: 142, knock: 260, status: { bleed: 0.08 }, col: '#ff5a2c' }
+    },
+    x3_swd_a: {
+      desc: '전장을 가르는 검기 · 경직',
+      skill: { name: '천상검', kind: 'line', mp: 30, cd: 5.0, mult: 3.6, len: 360, width: 58, status: { stun: 0.2 }, col: '#9fd8ff' }
+    },
+    x3_pal_a: {
+      desc: '성역 장판 · 지속 심판 + 회복',
+      skill: { name: '심판의 종', kind: 'zone', follow: true, mp: 34, cd: 6.4, dur: 2.6, tick: 0.5, tickMult: 0.85, radius: 140, healTick: 0.01, status: { stun: 0.4 }, col: '#fff2b0' }
+    },
+    x4_ber_a: {
+      desc: '대지를 갈라 충격파 · 기절',
+      skill: { name: '종말의 일격', kind: 'quake', mp: 52, cd: 9.0, mult: 3.1, hits: 2, radius: 190, knock: 320, status: { stun: 1.0 }, col: '#ff2a10' }
+    },
+    x4_swd_a: {
+      desc: '지정 지점에 검우 폭격 · 출혈',
+      skill: { name: '만검난무', kind: 'rain', mp: 48, cd: 8.6, mult: 0.78, count: 8, radius: 86, range: 300, status: { bleed: 0.1 }, col: '#e0f4ff' }
+    },
+    x4_pal_a: {
+      desc: '빛의 기둥 · 1.5초 기절 + 회복',
+      skill: { name: '최후의 심판', kind: 'meteor', mp: 54, cd: 9.0, mult: 6.0, radius: 165, range: 340, delay: 0.5, status: { stun: 1.5 }, heal: 0.22, col: '#fff6c8' }
+    },
+
+    /* ------------------------------- 궁수 : 화살비·덫·사냥매 */
+    a_triple: {
+      desc: '3발 부채꼴 사격 (조준)',
+      skill: { name: '삼연사', kind: 'fan', mp: 14, cd: 2.4, mult: 0.95, count: 3, spread: 0.28, speed: 620, col: '#d8f0a0' }
+    },
+    a_hunt: {
+      name: '추적자의 시선', ico: ['crosshair', '#a8e878'],
+      desc: '10초 공속+25% · 모든 화살 유도',
+      skill: { name: '추적자의 시선', kind: 'buff', mp: 20, cd: 15, dur: 10, spdPct: 25, crit: 8, homing: { turn: 5.0, range: 340 }, col: '#a8e878' }
+    },
+    l_pierce: {
+      desc: '관통하는 강화 화살 · 출혈',
+      skill: { name: '관통 사격', kind: 'shot', mp: 20, cd: 3.2, mult: 2.6, speed: 820, pierce: 4, status: { bleed: 0.06 }, col: '#a8ff9a' }
+    },
+    l_rain: {
+      desc: '지정 지점에 화살비 · 출혈',
+      skill: { name: '화살비', kind: 'rain', mp: 26, cd: 4.6, mult: 0.72, count: 6, radius: 74, range: 300, status: { bleed: 0.07 }, col: '#ffe0a0' }
+    },
+    l_sky: {
+      desc: '지정 지점에 거대 화살 · 기절',
+      skill: { name: '천공의 화살', kind: 'meteor', mp: 38, cd: 8.0, mult: 5.0, radius: 96, range: 330, delay: 0.5, status: { stun: 0.8 }, col: '#e0ffc0' }
+    },
+    c_bolt: {
+      name: '추적 볼트', ico: ['bolt', '#ffc060'],
+      desc: '적을 쫓아 꺾이는 유도 볼트',
+      skill: { name: '추적 볼트', kind: 'homing', mp: 22, cd: 3.6, mult: 2.6, speed: 620, count: 1, turn: 6.4, range: 400, explode: true, r: 56, col: '#ffc060' }
+    },
+    c_burst: {
+      desc: '전방에 폭발하는 산탄 7발',
+      skill: { name: '산탄 폭발', kind: 'fan', mp: 26, cd: 4.8, mult: 0.85, count: 7, spread: 0.9, speed: 500, explode: true, r: 44, col: '#ffb060' }
+    },
+    c_ruin: {
+      desc: '지정 지점 폭격 · 화상',
+      skill: { name: '궤멸 사격', kind: 'meteor', mp: 40, cd: 8.0, mult: 4.6, radius: 120, range: 320, delay: 0.45, status: { burn: 14 }, col: '#ff9030' }
+    },
+    t_shadow: {
+      desc: '가장 가까운 적을 암습 · 출혈',
+      skill: { name: '그림자 사격', kind: 'assassinate', mp: 20, cd: 4.0, mult: 3.2, status: { bleed: 0.1 }, col: '#b9a3ff' }
+    },
+    t_trap: {
+      desc: '독 덫 설치 · 밟으면 맹독 안개',
+      skill: { name: '독니 함정', kind: 'trap', mp: 24, cd: 5.0, mult: 1.2, radius: 96, range: 300, dur: 14, triggerR: 64, zoneDur: 5.0, zoneTick: 0.6, status: { poison: 0.16 }, col: '#8fe07a' }
+    },
+    t_kill: {
+      name: '사냥매 소환', ico: ['crescent', '#c8e890'],
+      desc: '사냥매를 14초 소환 · 자동 추격',
+      skill: { name: '사냥매 소환', kind: 'summon', mp: 36, cd: 10.0, summon: { kind: 'hawk', count: 1, dur: 14 }, col: '#c8e890' }
+    },
+    x3_lbw_a: {
+      desc: '전장을 꿰뚫는 일직선 관통',
+      skill: { name: '꿰뚫는 일격', kind: 'line', mp: 30, cd: 5.2, mult: 3.8, len: 430, width: 44, col: '#a8ff9a' }
+    },
+    x3_cbw_a: {
+      desc: '적을 쫓는 유도 볼트 2발 · 폭발',
+      skill: { name: '철갑유도탄', kind: 'homing', mp: 32, cd: 5.6, mult: 1.9, count: 2, spread: 0.3, speed: 560, turn: 6.6, range: 420, explode: true, r: 76, status: { slow: 2.0 }, col: '#ffc060' }
+    },
+    x3_sct_a: {
+      desc: '적 뒤로 파고들어 급소를 찢는다',
+      skill: { name: '사냥의 시간', kind: 'assassinate', mp: 30, cd: 5.4, mult: 3.6, status: { bleed: 0.12 }, col: '#b9a3ff' }
+    },
+    x4_lbw_a: {
+      desc: '전장을 가로지르는 거대 관통',
+      skill: { name: '은하의 화살', kind: 'line', mp: 50, cd: 8.8, mult: 6.5, len: 560, width: 54, col: '#f0ffd0' }
+    },
+    x4_cbw_a: {
+      desc: '지정 지점 4연속 폭격 · 화상',
+      skill: { name: '요새 붕괴', kind: 'rain', mp: 52, cd: 9.2, mult: 0.9, count: 4, radius: 92, range: 330, status: { burn: 16 }, col: '#ffb060' }
+    },
+    x4_sct_a: {
+      desc: '그림자에서 나타나 단번에 처형',
+      skill: { name: '그림자 사형', kind: 'assassinate', mp: 46, cd: 8.4, mult: 6.0, status: { bleed: 0.15 }, col: '#e0d0ff' }
+    },
+
+    /* ------------------------------- 마법사 : 메테오·블리자드·정령 */
+    m_fire: {
+      desc: '폭발하는 화염구',
+      skill: { name: '화염구', kind: 'shot', mp: 16, cd: 2.6, mult: 2.2, speed: 380, explode: true, r: 50, col: '#ff8a2b' }
+    },
+    m_awaken: {
+      name: '비전 유도', ico: ['aura', '#8ad0ff'],
+      desc: '12초 공격+35% · 마법탄 유도',
+      skill: { name: '비전 유도', kind: 'buff', mp: 30, cd: 18, dur: 12, atkPct: 35, crit: 8, homing: { turn: 5.4, range: 350 }, col: '#8ad0ff' }
+    },
+    f_storm: {
+      desc: '발밑 불바다 4초 · 화상',
+      skill: { name: '화염 폭풍', kind: 'zone', follow: true, mp: 28, cd: 4.6, dur: 4.0, tick: 0.55, tickMult: 0.62, radius: 132, status: { burn: 10 }, col: '#ff7a2b' }
+    },
+    f_meteor: {
+      desc: '지정 지점에 유성 · 화상',
+      skill: { name: '유성 낙하', kind: 'meteor', mp: 32, cd: 5.4, mult: 3.0, radius: 92, range: 300, delay: 0.6, status: { burn: 16, stun: 0.3 }, col: '#ffb347' }
+    },
+    f_hell: {
+      desc: '지옥불 장판 5초 · 화염 정령 9초',
+      skill: { name: '지옥불', kind: 'zone', mp: 44, cd: 8.4, dur: 5.0, tick: 0.6, tickMult: 0.7, radius: 104, range: 290, status: { burn: 14 }, summon: { kind: 'flame', count: 1, dur: 9 }, col: '#ff4a1a' }
+    },
+    i_shard: {
+      desc: '관통하는 얼음 창 · 둔화',
+      skill: { name: '빙결창', kind: 'shot', mp: 20, cd: 3.0, mult: 2.8, speed: 640, pierce: 4, status: { slow: 2.5 }, col: '#a8e0ff' }
+    },
+    i_storm: {
+      desc: '주변을 얼려 1.6초 속박',
+      skill: { name: '빙결 폭풍', kind: 'quake', mp: 30, cd: 5.2, mult: 2.4, radius: 140, status: { root: 1.6, slow: 3.0 }, col: '#9fe0ff' }
+    },
+    i_zero: {
+      desc: '지정 지점 빙결 장판 · 둔화',
+      skill: { name: '절대 영도', kind: 'blizzard', mp: 44, cd: 8.4, dur: 4.5, tick: 0.55, tickMult: 0.6, radius: 132, range: 300, status: { slow: 3.0, root: 1.2 }, col: '#d0f4ff' }
+    },
+    z_bolt: {
+      name: '추적 번개', ico: ['bolt', '#c8a0ff'],
+      desc: '3발의 번개가 각자 적을 추적',
+      skill: { name: '추적 번개', kind: 'homing', mp: 20, cd: 3.0, mult: 1.35, count: 3, spread: 0.34, speed: 520, turn: 6.2, range: 380, col: '#c8a0ff' }
+    },
+    z_chain: {
+      desc: '5명을 연쇄 감전 · 경직',
+      skill: { name: '연쇄 번개', kind: 'chain', mp: 30, cd: 5.0, mult: 2.2, count: 5, status: { stun: 0.35 }, col: '#d8b0ff' }
+    },
+    z_judge: {
+      desc: '지정 지점에 뇌격 폭격 · 기절',
+      skill: { name: '뇌신의 심판', kind: 'rain', mp: 44, cd: 8.4, mult: 0.85, count: 6, radius: 84, range: 300, status: { stun: 0.45 }, col: '#e0c8ff' }
+    },
+    x3_flm_a: {
+      desc: '지정 지점에 화염의 강 · 화상',
+      skill: { name: '화염의 강', kind: 'zone', mp: 36, cd: 6.2, dur: 5.0, tick: 0.55, tickMult: 0.8, radius: 150, range: 300, status: { burn: 16 }, col: '#ff7a2b' }
+    },
+    x3_frs_a: {
+      desc: '지정 지점을 2.4초 얼려 세운다',
+      skill: { name: '빙하 감옥', kind: 'blizzard', mp: 34, cd: 6.4, dur: 2.4, tick: 0.6, tickMult: 0.9, radius: 112, range: 300, status: { root: 2.4, slow: 3.0 }, col: '#9fe0ff' }
+    },
+    x3_stm_a: {
+      desc: '7명 연쇄 감전 · 기절',
+      skill: { name: '연쇄 폭풍', kind: 'chain', mp: 34, cd: 5.8, mult: 2.6, count: 7, status: { stun: 0.4 }, col: '#d8b0ff' }
+    },
+    x4_flm_a: {
+      desc: '태양이 떨어진다 · 화상 25',
+      skill: { name: '태양 폭발', kind: 'meteor', mp: 56, cd: 9.4, mult: 6.0, radius: 180, range: 340, delay: 0.5, status: { burn: 25, stun: 0.5 }, col: '#ff4a1a' }
+    },
+    x4_frs_a: {
+      desc: '광역 빙결 장판 6초 · 둔화',
+      skill: { name: '절대 영도', kind: 'blizzard', mp: 54, cd: 9.2, dur: 6.0, tick: 0.55, tickMult: 0.62, radius: 190, range: 340, status: { root: 2.0, slow: 4.0 }, col: '#e8faff' }
+    },
+    x4_stm_a: {
+      desc: '10명에게 뇌격 연쇄 · 기절',
+      skill: { name: '뇌신강림', kind: 'chain', mp: 54, cd: 9.0, mult: 3.4, count: 10, status: { stun: 0.6 }, col: '#f0dcff' }
+    },
+
+    /* ------------------------------- 도적 : 연막·분신·부메랑 */
+    t_stab: {
+      desc: '그림자 단검 5연투 (부채꼴)',
+      skill: { name: '그림자 단검', kind: 'fan', mp: 14, cd: 2.4, mult: 0.85, count: 5, spread: 0.42, speed: 540, variant: 'dagger', pierce: 1, r: 34, col: '#e04a5a' }
+    },
+    as_step: {
+      desc: '적 뒤로 파고들어 급소 · 출혈',
+      skill: { name: '그림자 밟기', kind: 'assassinate', mp: 22, cd: 5.0, mult: 3.0, status: { bleed: 0.12 }, col: '#b08aff' }
+    },
+    as_exec: {
+      desc: '주변을 2번 베어 출혈을 남긴다',
+      skill: { name: '처형', kind: 'quake', mp: 34, cd: 7.2, mult: 2.3, hits: 2, radius: 110, status: { bleed: 0.1 }, col: '#ff2a4a' }
+    },
+    sh_twin: {
+      desc: '쌍검 5연격을 부채꼴로',
+      skill: { name: '쌍검난무', kind: 'fan', mp: 22, cd: 3.4, mult: 0.72, count: 5, spread: 0.2, speed: 560, variant: 'twin', r: 30, col: '#b0a0ff' }
+    },
+    sh_clone: {
+      name: '그림자 분신', ico: ['phantom', '#9a8af0'],
+      desc: '그림자 분신 2체를 10초 소환',
+      skill: { name: '그림자 분신', kind: 'summon', mp: 30, cd: 12.0, summon: { kind: 'shadow', count: 2, dur: 10 }, col: '#9a8af0' }
+    },
+    nj_shuriken: {
+      name: '회전 수리검', ico: ['star', '#4ac0a0'],
+      desc: '던졌다 돌아오는 수리검 · 2회',
+      skill: { name: '회전 수리검', kind: 'boomerang', mp: 20, cd: 3.0, mult: 1.5, count: 2, speed: 520, dist: 230, variant: 'shuriken', status: { bleed: 0.06 }, col: '#7ae0c0' }
+    },
+    nj_smoke: {
+      desc: '10초 회피 +18% · 연막으로 둔화',
+      skill: { name: '연막', kind: 'buff', mp: 18, cd: 14, dur: 10, evade: 18, movePct: 15, smoke: { r: 118, dur: 6 }, col: '#9a9ab0' }
+    },
+    nj_clone: {
+      desc: '지정 지점에 분신 수리검 폭격',
+      skill: { name: '분신술', kind: 'rain', mp: 28, cd: 6.0, mult: 0.8, count: 5, radius: 70, range: 280, status: { poison: 0.1 }, col: '#7ae0c0' }
+    },
+    x3_asn_a: {
+      desc: '가장 가까운 적의 급소 · 출혈',
+      skill: { name: '급소 절단', kind: 'assassinate', mp: 28, cd: 4.8, mult: 3.8, status: { bleed: 0.15 }, col: '#ff6a7a' }
+    },
+    x3_shd_a: {
+      desc: '쌍검 3연격 회오리 · 넉백',
+      skill: { name: '쌍검 회오리', kind: 'quake', mp: 28, cd: 4.6, mult: 0.95, hits: 3, radius: 126, knock: 120, col: '#b0a0ff' }
+    },
+    x3_nin_a: {
+      desc: '5발의 수리검이 각자 적을 추적',
+      skill: { name: '추적 수리검', kind: 'homing', mp: 30, cd: 5.2, mult: 1.1, count: 5, spread: 0.5, speed: 580, turn: 6.6, range: 400, status: { poison: 0.12 }, col: '#7ae0c0' }
+    },
+    x4_asn_a: {
+      desc: '주변을 2번 베어 생명을 거둔다',
+      skill: { name: '사신의 낫', kind: 'quake', mp: 48, cd: 8.6, mult: 2.8, hits: 2, radius: 136, status: { bleed: 0.18 }, col: '#ff2a4a' }
+    },
+    x4_shd_a: {
+      desc: '2.6초 사방을 난도질하는 장판',
+      skill: { name: '검무의 극', kind: 'zone', follow: true, mp: 48, cd: 8.8, dur: 2.6, tick: 0.35, tickMult: 0.55, radius: 152, status: { bleed: 0.08 }, col: '#c8b8ff' }
+    },
+    x4_nin_a: {
+      desc: '8명을 꿰뚫는 바람의 칼날',
+      skill: { name: '질풍신뢰', kind: 'line', mp: 50, cd: 8.8, mult: 2.8, len: 420, width: 46, status: { slow: 1.5 }, col: '#c0ffe8' }
+    }
+  };
+  V.SKILL = SK;
+
+  (function applySkills() {
+    var T = OW.TREES;
+    if (!T) return;
+    var n = 0;
+    for (var cls in T) {
+      var tree = T[cls];
+      for (var key in tree) {
+        var pool = tree[key];
+        if (!pool || !pool.length) continue;
+        for (var i = 0; i < pool.length; i++) {
+          var node = pool[i], o = SK[node.id];
+          if (!o) continue;
+          if (o.name) node.name = o.name;
+          if (o.ico) node.ico = o.ico;
+          if (o.desc) node.desc = o.desc;
+          if (o.skill) node.skill = o.skill;
+          n++;
+        }
+      }
+    }
+    V.applied = n;
+  })();
+
+  /* =======================================================================
+     3) 조준 모드 판정 — 어떤 스킬이 홀드-조준을 쓰는가
+        · self  : 플레이어 중심 (nova/quake/summon)
+        · dir   : 방향 (shot/fan/line/boomerang/chain/assassinate/dash)
+        · point : 지점 지정 (zone/blizzard/rain/meteor/trap)
+        · null  : 조준 없이 즉시 (heal/buff)
+     ======================================================================= */
+  V.aimModeOf = function (s) {
+    if (!s || !s.kind) return null;
+    var k = s.kind;
+    if (k === 'zone') return s.follow ? 'self' : 'point';
+    if (k === 'blizzard' || k === 'rain' || k === 'meteor' || k === 'trap') return 'point';
+    if (k === 'nova' || k === 'quake' || k === 'summon' || k === 'smoke') return 'self';
+    if (k === 'shot' || k === 'fan' || k === 'line' || k === 'boomerang' || k === 'chain' || k === 'assassinate' || k === 'dash' || k === 'homing') return 'dir';
+    return null;
+  };
+  /* 조준 인디케이터가 쓰는 사거리/반경/폭 */
+  V.aimInfo = function (s) {
+    var mode = V.aimModeOf(s);
+    var src = s || {};
+    var out = {
+      mode: mode, col: src.col || '#bfe0ff',
+      range: src.range || (src.kind === 'rain' || src.kind === 'zone' || src.kind === 'blizzard' || src.kind === 'meteor' || src.kind === 'trap' ? 300 : 0),
+      radius: src.radius || src.r || 0,
+      len: src.len || src.dist || 0,
+      width: src.width || 0,
+      spread: src.spread || 0, count: src.count || 1,
+      name: src.name || ''
+    };
+    if (mode === 'dir') {
+      if (src.kind === 'shot') out.len = out.len || 300;
+      else if (src.kind === 'homing') out.len = src.range || 340;
+      else if (src.kind === 'fan') out.len = 230;
+      else if (src.kind === 'chain' || src.kind === 'assassinate') out.len = 300;
+      else if (src.kind === 'boomerang') out.len = src.dist || 230;
+      else if (src.kind === 'dash') out.len = src.dist || 170;
+      else out.len = out.len || 260;
+      if (src.kind === 'fan') {
+        out.spreadHalf = (src.count > 1 ? (src.count - 1) / 2 * (src.spread || 0.25) : 0.18) + 0.12;
+      } else {
+        out.width = out.width || 46;
+      }
+    }
+    if (mode === 'point') out.radius = out.radius || 90;
+    if (mode === 'self') out.radius = out.radius || 120;
+    return out;
+  };
+
+  /* =======================================================================
+     4) 상태이상 — 적에게 CC·DoT 를 실제로 건다
+     ======================================================================= */
+  V.applyStatus = function (e, st, atk, x, y) {
+    if (!e || e.dead || !st) return;
+    var bossMul = 1;
+    if (st.stun) {
+      var t = st.stun * bossMul;
+      if (e.boss) t *= 0.55;
+      e.stun = Math.max(e.stun || 0, t);
+    }
+    if (st.root) {
+      var r = st.root * bossMul;
+      if (e.boss) r *= 0.6;
+      e.root = Math.max(e.root || 0, r);
+    }
+    if (st.slow) e.slow = Math.max(e.slow || 0, st.slow * (e.boss ? 0.6 : 1));
+    if (st.burn) {
+      var bd = st.burn;
+      if (atk && bd < 40) bd = Math.round(atk * bd / 8) || 1;   /* 작은 수치는 비율로 해석 */
+      e.burn = Math.max(e.burn || 0, bd); e.burnT = Math.max(e.burnT || 0, st.burnDur || 4);
+    }
+    if (st.poison) {
+      var pd = atk && st.poison < 1 ? atk * st.poison * 0.5 : (atk ? atk * 0.1 : 4);
+      e.poison = Math.max(e.poison || 0, Math.max(1, Math.round(pd)));
+      e.poisonT = Math.max(e.poisonT || 0, st.poisonDur || 6);
+    }
+    if (st.bleed) {
+      var ed = atk ? atk * st.bleed * 0.5 : 3;
+      e.bleed = Math.max(e.bleed || 0, Math.max(1, Math.round(ed)));
+      e.bleedT = Math.max(e.bleedT || 0, st.bleedDur || 5);
+    }
+    if (st.knock && x !== undefined) V.knock(e, st.knock, x, y);
+  };
+  /* 넉백/끌어당김 — 기존 e.kx/ky 관성 필드를 그대로 쓴다 */
+  V.knock = function (e, power, fx, fy, pull) {
+    if (!e || e.dead) return;
+    var dx = e.x - fx, dy = e.y - fy, d = Math.sqrt(dx * dx + dy * dy) || 1;
+    var sgn = pull ? -1 : 1;
+    var mul = e.boss ? 0.28 : 1;
+    var kres = 1;
+    try { var stt = OW.statInfo(); kres = (stt && stt.knockResist) ? 1 : 1; } catch (er) { }
+    e.kx = (e.kx || 0) + (dx / d) * power * sgn * mul / 60;
+    e.ky = (e.ky || 0) + (dy / d) * power * sgn * mul / 60;
+  };
+
+  /* =======================================================================
+     5) 피해/연출 공용 헬퍼
+     ======================================================================= */
+  function dmgTo(e, dmg, x, y) {
+    if (!e || e.dead) return;
+    OW.dealDamage(e, dmg, x, y, true);
+  }
+  function inCircle(cx, cy, r, e, pad) {
+    return dst({ x: cx, y: cy }, e) <= r + (pad || 0);
+  }
+  /* 원 안의 모든 적(+보스)에게 피해 */
+  function hitCircle(cx, cy, r, dmg, st, atk, srcX, srcY, opt) {
+    var g = Gd(), n = 0;
+    var list = g.enemies || [];
+    for (var i = 0; i < list.length; i++) {
+      var e = list[i];
+      if (!e || e.dead) continue;
+      if (!inCircle(cx, cy, r, e, opt && opt.pad)) continue;
+      dmgTo(e, dmg * rnd(0.94, 1.06), cx, cy);
+      if (st) V.applyStatus(e, st, atk, srcX === undefined ? cx : srcX, srcY === undefined ? cy : srcY);
+      n++;
+    }
+    var b = g.boss;
+    if (b && !b.dead && inCircle(cx, cy, r, b, (OW.bossHitR ? OW.bossHitR(b) * 0.55 : 0))) {
+      dmgTo(b, dmg, cx, cy);
+      if (st) V.applyStatus(b, st, atk, srcX === undefined ? ccx(cx) : srcX, srcY === undefined ? cy : srcY);
+      n++;
+    }
+    return n;
+  }
+  function ccx(v) { return v; }
+  /* 직선(레인) 판정 — 원점에서 ang 방향, 길이 len, 폭 width */
+  function hitLane(x, y, ang, len, width, dmg, st, atk) {
+    var g = Gd(), n = 0;
+    var ux = Math.cos(ang), uy = Math.sin(ang);
+    function test(e, pad) {
+      var dx = e.x - x, dy = e.y - y;
+      var proj = dx * ux + dy * uy;
+      if (proj < -12 || prog() > len + (pad || 0)) return false;
+      var perp = Math.abs(-dx * uy + dy * ux);
+      return perp <= width / 2 + (pad || 0);
+    }
+    function prog() { return 0; }
+    function check(e, pad) {
+      var dx = e.x - x, dy = e.y - y;
+      var proj = dx * ux + dy * uy;
+      if (proj < -12 || proj > len + (pad || 0)) return false;
+      var perp = Math.abs(-dx * uy + dy * ux);
+      return perp <= width / 2 + (pad || 0);
+    }
+    var list = g.enemies || [];
+    for (var i = 0; i < list.length; i++) {
+      var e = list[i]; if (!e || e.dead) continue;
+      if (!check(e, 8)) continue;
+      dmgTo(e, dmg * rnd(0.94, 1.06), x, y);
+      if (st) V.applyStatus(e, st, atk, x, y);
+      n++;
+    }
+    var b = g.boss;
+    if (b && !b.dead && check(b, OW.bossHitR ? OW.bossHitR(b) * 0.5 : 0)) {
+      dmgTo(b, dmg, x, y);
+      if (st) V.applyStatus(b, st, atk, x, y);
+      n++;
+    }
+    return n;
+  }
+  /* 잠시 뒤 실행 — 장판 첫 타격, 유성 착탄 등 */
+  function after(sec, fn) {
+    var v = Vb();
+    v.pend.push({ t: Math.max(0, sec), fn: fn });
+  }
+  function burstFx(k, x, y, col, r, life, extra) {
+    var g = Gd();
+    var f = { k: k, x: x, y: y, t: 0, life: life, col: col, r: r };
+    if (extra) for (var key in extra) f[key] = extra[key];
+    (g.fx || (g.fx = [])).push(f);
+    return f;
+  }
+  function shake(n) { var g = Gd(); if (g.cam) g.cam.shake = Math.max(g.cam.shake || 0, n); }
+
+  /* =======================================================================
+     6) 소환수 — 사냥매 / 화염 정령 / 그림자 분신
+     ======================================================================= */
+  V.PET = {
+    hawk: { name: '사냥매', col: '#c8e890', hp: 0.55, cd: 0.75, range: 34, speed: 250, reach: 240, dmg: 0.5, shot: true, size: 1 },
+    flame: { name: '화염 정령', col: '#ff9040', hp: 0.5, cd: 0.9, range: 30, speed: 190, reach: 200, dmg: 0.42, shot: false, size: 1, burn: 6 },
+    shadow: { name: '그림자 분신', col: '#a08aff', hp: 0.5, cd: 0.65, range: 36, speed: 300, reach: 220, dmg: 0.34, shot: false, size: 1 }
+  };
+  function spawnPet(kind, count, dur, atk) {
+    var g = Gd(), p = pl();
+    if (!p) return [];
+    var v = Vb(), made = [];
+    var def = V.PET[kind] || V.PET.hawk;
+    for (var i = 0; i < (count || 1); i++) {
+      var a = TAU * (i / Math.max(1, count)) + rnd(-0.3, 0.3);
+      var pet = {
+        kind: kind, name: def.name, col: def.col,
+        x: p.x + Math.cos(a) * 26, y: p.y + Math.sin(a) * 14 - 8,
+        t: 0, dur: dur || 10, atkCd: rnd(0.1, 0.5), atk: atk || 10,
+        def: def, face: 1, anim: 0, hit: 0, phase: rnd(0, 6.28), target: null, gone: false
+      };
+      v.pets.push(pet);
+      made.push(pet);
+    }
+    if (made.length) {
+      burstFx('circle', p.x, p.y, def.col, 40, 0.5);
+      burstFx('ring', p.x, p.y, def.col, 34, 0.4);
+      OW.sfx('buff');
+    }
+    return made;
+  }
+  V.spawnPetById = function (kind, atk) { return spawnPet(kind, 1, 12, atk); };
+
+  function stepPets(dt) {
+    var g = Gd(), p = pl(), v = Vb();
+    if (!p) { v.pets.length = 0; return; }
+    for (var i = v.pets.length - 1; i >= 0; i--) {
+      var pet = v.pets[i];
+      pet.t += dt; pet.anim += dt;
+      if (pet.atkCd > 0) pet.atkCd -= dt;
+      if (pet.hit > 0) pet.hit -= dt;
+      if (pet.t >= pet.dur || pet.gone) { v.pets.splice(i, 1); continue; }
+      var def = pet.def;
+      /* 표적: 플레이어 근처에서 가장 가까운 적 */
+      var tgt = null, bd = def.reach;
+      var list = g.enemies || [];
+      for (var j = 0; j < list.length; j++) {
+        var e = list[j]; if (!e || e.dead) continue;
+        if (dst(p, e) > def.reach) continue;
+        var d = dst(pet, e);
+        if (d < bd) { bd = d; tgt = e; }
+      }
+      if (!tgt && g.boss && !g.boss.dead && dst(p, g.boss) < def.reach + 20) tgt = g.boss;
+      /* 이동 */
+      var tx, ty;
+      if (tgt) {
+        var want = def.range;
+        var dd = dst(pet, tgt);
+        if (dd > want) {
+          var a2 = Math.atan2(tgt.y - 6 - pet.y, tgt.x - pet.x);
+          pet.x += Math.cos(a2) * def.speed * dt;
+          pet.y += Math.sin(a2) * def.speed * dt;
+        }
+        pet.face = (tgt.x >= pet.x) ? 1 : -1;
+        if (dd <= want + 6 && pet.atkCd <= 0) {
+          pet.atkCd = def.cd * rnd(0.9, 1.1);
+          pet.hit = 0.14;
+          var pdmg = pet.atk * def.dmg * rnd(0.9, 1.1);
+          if (def.shot) {
+            /* 사냥매: 부리 공격(짧은 돌진) */
+            var sx = pet.x, sy = pet.y - 10;
+            var sh = { x: sx, y: sy, vx: Math.cos(Math.atan2(tgt.y - 8 - sy, tgt.x - sx)) * 700, vy: Math.sin(Math.atan2(tgt.y - 8 - sy, tgt.x - sx)) * 700, dmg: pdmg, friendly: true, kind: 'pet', col: pet.col, life: 0.5, r: 6, t: 0, hits: {}, pierce: 0 };
+            (g.shots || (g.shots = [])).push(sh);
+          } else {
+            dmgTo(tgt, pdmg, pet.x, pet.y);
+            if (def.burn) V.applyStatus(tgt, { burn: def.burn }, pet.atk, pet.x, pet.y);
+            burstFx('hit', tgt.x, tgt.y - 12, pet.col, 14, 0.14);
+            OW.sfx('hit');
+          }
+        }
+      } else {
+        /* 표적이 없으면 플레이어 주위를 맴돈다 */
+        var orbit = def.size ? 34 : 30;
+        tx = p.x + Math.cos(pet.phase + pet.t * 1.6) * orbit;
+        ty = p.y - 20 + Math.sin(pet.phase + pet.t * 1.6) * orbit * 0.5;
+        var ax = tx - pet.x, ay = ty - pet.y;
+        var ad = Math.sqrt(ax * ax + ay * ay) || 1;
+        if (ad > 6) {
+          pet.x += (ax / ad) * Math.min(ad, def.speed * 1.5 * dt);
+          pet.y += (ay / ad) * Math.min(ad, def.speed * 1.5 * dt);
+          pet.face = ax >= 0 ? 1 : -1;
+        }
+      }
+      /* 너무 멀어지면 순간 복귀 */
+      if (dst(p, pet) > 460) { pet.x = p.x; pet.y = p.y - 16; }
+    }
+  }
+
+  /* =======================================================================
+     7) 지속 장판(zone) · 설치형(trap) · 탄(proj) · 광선(beam)
+     ======================================================================= */
+  function addZone(o) {
+    var v = Vb();
+    var z = {
+      x: o.x, y: o.y, r: o.radius || 100, dur: o.dur || 3, t: 0,
+      tick: o.tick || 0.5, acc: o.tick * 0.55, dmg: o.dmg || 0, status: o.status || null,
+      atk: o.atk || 0, col: o.col || '#ff8040', follow: !!o.follow, healTick: o.healTick || 0,
+      kind: o.kind || 'zone', first: true, pull: o.pull || 0, srcX: o.srcX, srcY: o.srcY,
+      name: o.name || ''
+    };
+    v.zones.push(z);
+    if (o.kind !== 'smoke') {
+      burstFx('ring', z.x, z.y, z.col, z.r * 0.7, 0.45);
+      burstFx('circle', z.x, z.y, z.col, z.r * 0.5, 0.5);
+    }
+    return z;
+  }
+  function tickZone(z) {
+    var g = Gd(), p = pl();
+    if (z.kind === 'smoke') return;   /* 연막은 피해 없음 */
+    hitCircle(z.x, z.y, z.r, z.dmg, z.status, z.atk, z.x, z.y);
+    if (z.healTick && p) {
+      var st = OW.statInfo();
+      p.hp = Math.min(st.maxHp, p.hp + st.maxHp * z.healTick);
+    }
+    if (z.pull) {
+      var list = g.enemies || [];
+      for (var i = 0; i < list.length; i++) {
+        var e = list[i]; if (!e || e.dead) continue;
+        if (inCircle(z.x, z.y, z.r * 1.5, e)) V.knock(e, z.pull, z.x, z.y, true);
+      }
+    }
+    if (z.kind === 'blizzard') {
+      burstFx('spark', z.x + rnd(-z.r, z.r) * 0.5, z.y + rnd(-z.r, z.r) * 0.25, z.col, 10, 0.3, { a: rnd(0, 6.28), n: 3 });
+    }
+  }
+  function stepZones(dt) {
+    var p = pl(), v = Vb();
+    for (var i = v.zones.length - 1; i >= 0; i--) {
+      var z = v.zones[i];
+      z.t += dt;
+      if (z.follow && p) { z.x = p.x; z.y = p.y; }
+      z.acc += dt;
+      var guard = 0;
+      while (z.acc >= z.tick && z.t <= z.dur && guard++ < 6) {
+        z.acc -= z.tick;
+        tickZone(z);
+        z.first = false;
+      }
+      /* 연막: 적 둔화 */
+      if (z.kind === 'smoke') {
+        var list = Gd().enemies || [];
+        for (var j = 0; j < list.length; j++) {
+          var e = list[j]; if (!e || e.dead) continue;
+          if (inCircle(z.x, z.y, z.r, e)) e.slow = Math.max(e.slow || 0, 0.4);
+        }
+      }
+      if (z.t >= z.dur) {
+        if (z.kind !== 'smoke') burstFx('ring', z.x, z.y, z.col, z.r, 0.35);
+        v.zones.splice(i, 1);
+      }
+    }
+  }
+
+  function addTrap(o) {
+    var v = Vb();
+    var tr = {
+      x: o.x, y: o.y, r: o.triggerR || 60, dur: o.dur || 12, t: 0,
+      dmg: o.dmg || 0, status: o.status || null, atk: o.atk || 0, col: o.col || '#8fe07a',
+      zoneDur: o.zoneDur || 4, zoneTick: o.zoneTick || 0.6, zoneR: o.zoneR || (o.radius || 90),
+      armed: true, spin: 0
+    };
+    v.traps.push(tr);
+    burstFx('tele', tr.x, tr.y, tr.col, tr.zoneR * 0.55, 0.5);
+    return tr;
+  }
+  function stepTraps(dt) {
+    var g = Gd(), v = Vb();
+    for (var i = v.traps.length - 1; i >= 0; i--) {
+      var tr = v.traps[i];
+      tr.t += dt; tr.spin += dt * 3;
+      var hit = false;
+      if (tr.armed) {
+        var list = g.enemies || [];
+        for (var j = 0; j < list.length; j++) {
+          var e = list[j]; if (!e || e.dead) continue;
+          if (inCircle(tr.x, tr.y, tr.r, e)) { hit = true; break; }
+        }
+        if (!hit && g.boss && !g.boss.dead && inCircle(tr.x, tr.y, tr.r, g.boss, OW.bossHitR ? OW.bossHitR(g.boss) * 0.4 : 0)) hit = true;
+      }
+      if (hit) {
+        tr.armed = false;
+        hitCircle(tr.x, tr.y, tr.r + 8, tr.dmg, tr.status, tr.atk, tr.x, tr.y);
+        addZone({
+          x: tr.x, y: tr.y, radius: tr.zoneR, dur: tr.zoneDur, tick: tr.zoneTick,
+          dmg: tr.dmg * 0.45, status: tr.status, atk: tr.atk, col: tr.col, kind: 'zone', name: '독안개'
+        });
+        burstFx('mist', tr.x, tr.y, tr.col, tr.zoneR, 0.9, { seed: rnd(0, 6.28) });
+        shake(3);
+        OW.sfx('impact');
+        v.traps.splice(i, 1);
+        continue;
+      }
+      if (tr.t >= tr.dur) v.traps.splice(i, 1);
+    }
+  }
+
+  /* =======================================================================
+     7-1) 유도(호밍) — 기본 공격·투사체가 적을 따라 꺾인다
+        · 버프(a_hunt '추적자의 시선' / m_awaken '비전 유도')가 켜져 있으면
+          플레이어가 쏜 모든 화살·마법탄에 homing 이 붙는다.
+        · 유도 액티브(c_bolt / x3_cbw_a / z_bolt / x3_nin_a)는 스스로 붙인다.
+        · shot.homingBend 에 누적 회전량(라디안)을 기록한다(검증용).
+     ======================================================================= */
+  var HOMING_KINDS = { arrow: 1, bolt: 1, skill: 1, dagger: 1, shuriken: 1, pet: 0, wave: 0, ebolt: 0 };
+  V.shotHomingOf = function () {
+    var st = null;
+    try { st = OW.statInfo ? OW.statInfo() : null; } catch (e) { return null; }
+    var bf = st && st.buff;
+    if (bf && bf.homing) return bf.homing;
+    return null;
+  };
+  /* spawnShot 직후 훅 — 버프 유도를 붙인다 */
+  V.onShotSpawn = function (sh) {
+    if (!sh || !sh.friendly || sh.homing) return sh;
+    if (!HOMING_KINDS[sh.kind]) return sh;
+    var h = V.shotHomingOf();
+    if (!h) return sh;
+    sh.homing = { turn: h.turn || 3.6, range: h.range || 320, ttl: 2.6, buff: true };
+    sh.homingBend = 0;
+    return sh;
+  };
+  /* 프레임마다 호출 — 속도 벡터를 목표 쪽으로 turn(rad/s) 만큼 돌린다 */
+  V.stepShot = function (sh, dt) {
+    if (!sh || !sh.homing || !sh.friendly) return;
+    var g = Gd();
+    var H = sh.homing;
+    if (sh.t > H.ttl) { sh.homing = null; return; }
+    var tgt = sh.homingTgt;
+    if (!tgt || tgt.dead || (tgt.hp !== undefined && tgt.hp <= 0) || dst(sh, tgt) > H.range) {
+      tgt = null;
+      var bd = H.range, list = g.enemies || [];
+      for (var i = 0; i < list.length; i++) {
+        var e = list[i]; if (!e || e.dead) continue;
+        var d = dst(sh, e);
+        if (d > bd) continue;
+        bd = d; tgt = e;
+      }
+      if (g.boss && !g.boss.dead) {
+        var db = dst(sh, g.boss) - (OW.bossHitR ? OW.bossHitR(g.boss) * 0.5 : 0);
+        if (db < bd) { bd = db; tgt = g.boss; }
+      }
+      sh.homingTgt = tgt;
+    }
+    if (!tgt) return;
+    var speed = Math.sqrt(sh.vx * sh.vx + sh.vy * sh.vy) || 1;
+    var cur = Math.atan2(sh.vy, sh.vx);
+    var tdx = tgt.x - sh.x, tdy = (tgt.y - (tgt.boss ? 18 : 10)) - sh.y;
+    var tdist = Math.sqrt(tdx * tdx + tdy * tdy) || 1;
+    var want = Math.atan2(tdy, tdx);
+    var diff = Math.atan2(Math.sin(want - cur), Math.cos(want - cur));
+    /* 가까우면 회전 반경을 좁혀 선회 실패(빙글빙글)를 막는다 */
+    var boost = tdist < 160 ? 2.4 : (tdist < 260 ? 1.4 : 1.0);
+    var maxTurn = (H.turn || 4) * boost * dt;
+    var turn = diff > maxTurn ? maxTurn : (diff < -maxTurn ? -maxTurn : diff);
+    var na = cur + turn;
+    sh.vx = Math.cos(na) * speed;
+    sh.vy = Math.sin(na) * speed;
+    sh.rot = na;
+    sh.homingBend = (sh.homingBend || 0) + Math.abs(turn);
+    /* 유도 궤적 잔상 — 곡선 경로를 남긴다 */
+    if (!sh.trail) sh.trail = [];
+    sh.trail.push({ x: sh.x, y: sh.y });
+    if (sh.trail.length > 16) sh.trail.shift();
+  };
+
+  /* 부메랑 — 나갔다 돌아오며 양방향 각 1회씩 타격 */
+  function addBoomerang(o) {
+    var v = Vb();
+    for (var i = 0; i < (o.count || 1); i++) {
+      var off = (o.count > 1) ? (i - (o.count - 1) / 2) * 0.18 : 0;
+      v.proj.push({
+        kind: 'boomerang', x: o.x, y: o.y - 12, ang: o.ang + off, speed: o.speed || 520,
+        dist: o.dist || 230, trav: 0, phase: 0, dmg: o.dmg || 0, status: o.status || null,
+        atk: o.atk || 0, col: o.col || '#7ae0c0', variant: o.variant || 'shuriken',
+        hits: {}, life: 0, spin: 0, owner: 'player'
+      });
+    }
+  }
+  function stepProj(dt) {
+    var g = Gd(), v = Vb();
+    for (var i = v.proj.length - 1; i >= 0; i--) {
+      var q = v.proj[i];
+      q.life += dt; q.spin += dt * 16;
+      var sp = q.speed * dt;
+      if (q.phase === 0) {
+        q.trav += sp;
+        q.x += Math.cos(q.ang) * sp; q.y += Math.sin(q.ang) * sp;
+        if (q.trav >= q.dist) { q.phase = 1; q.hits = {}; }
+      } else {
+        q.trav -= sp;
+        q.x -= Math.cos(q.ang) * sp; q.y -= Math.sin(q.ang) * sp;
+        if (q.trav <= 0) { v.proj.splice(i, 1); continue; }
+      }
+      /* 타격 */
+      var list = g.enemies || [];
+      for (var j = 0; j < list.length; j++) {
+        var e = list[j]; if (!e || e.dead) continue;
+        if (q.hits[e.uid || j]) continue;
+        var d = dst(q, e);
+        var rr = 20 + (e.sc ? 6 : 0);
+        if (d > rr) continue;
+        q.hits[e.uid || j] = 1;
+        dmgTo(e, q.dmg, q.x, q.y);
+        if (q.status) V.applyStatus(e, q.status, q.atk, q.x, q.y);
+        burstFx('hit', e.x, e.y - 12, q.col, 13, 0.12);
+      }
+      if (g.boss && !g.boss.dead && !q.hits['boss'] && dst(q, g.boss) < 26 + (OW.bossHitR ? OW.bossHitR(g.boss) * 0.5 : 0)) {
+        q.hits['boss'] = 1;
+        dmgTo(g.boss, q.dmg, q.x, q.y);
+        if (q.status) V.applyStatus(g.boss, q.status, q.atk, q.x, q.y);
+      }
+      if (q.life > ((q.dist * 2) / q.speed) + 0.4) v.proj.splice(i, 1);
+    }
+  }
+
+  function addBeam(o) {
+    var v = Vb();
+    v.beams.push({ x: o.x, y: o.y, ang: o.ang, len: o.len, width: o.width, t: 0, life: o.life || 0.34, col: o.col || '#bfe0ff', kind: o.kind || 'line' });
+  }
+  function stepBeams(dt) {
+    var v = Vb();
+    for (var i = v.beams.length - 1; i >= 0; i--) {
+      var b = v.beams[i];
+      b.t += dt;
+      if (b.t >= b.life) v.beams.splice(i, 1);
+    }
+  }
+
+  function stepPending(dt) {
+    var v = Vb();
+    for (var i = v.pend.length - 1; i >= 0; i--) {
+      var it = v.pend[i];
+      it.t -= dt;
+      if (it.t <= 0) {
+        v.pend.splice(i, 1);
+        try { it.fn(); } catch (e) { }
+      }
+    }
+  }
+
+  V.step = function (dt) {
+    var g = Gd();
+    if (!g || !g.player || g.mode !== 'play') return;
+    stepPending(dt);
+    stepZones(dt);
+    stepPets(dt);
+    stepTraps(dt);
+    stepProj(dt);
+    stepBeams(dt);
+  };
+  V.clear = function () {
+    var v = Vb();
+    v.zones.length = 0; v.pets.length = 0; v.traps.length = 0;
+    v.pend.length = 0; v.proj.length = 0; v.beams.length = 0;
+  };
+
+  /* =======================================================================
+     8) 시전 — useSkill 이 넘겨주는 컨텍스트로 실제 판정을 낸다
+        ctx = { node, s, lvl, atk, dmg, ang, point:{x,y,hasPoint}, free }
+     ======================================================================= */
+  V.cast = function (ctx) {
+    var g = Gd(), p = pl(), s = ctx && ctx.s;
+    if (!g || !p || !s) return false;
+    var info = V.aimInfo(s);
+    var dmg = ctx.dmg || 0;
+    var st = s.status || null;
+    var atk = ctx.atk || 0;
+    var ang = (typeof ctx.ang === 'number') ? ctx.ang : 0;
+    var pt = ctx.point || null;
+    var px = p.x + Math.cos(ang) * (info.len || 0);
+    var py = p.y + Math.sin(ang) * (info.len || 0);
+    if (pt && typeof pt.x === 'number') { px = pt.x; py = pt.y; }
+    var kind = s.kind;
+
+    /* --- 직선 관통 */
+    if (kind === 'line') {
+      var len = s.len || 260, wid = s.width || 46;
+      hitLane(p.x, p.y - 10, ang, len, wid, dmg, st, atk);
+      addBeam({ x: p.x, y: p.y - 10, ang: ang, len: len, width: wid, col: s.col || '#cfe8ff', life: 0.3 });
+      /* 검기 파편 */
+      for (var i = 0; i < 10; i++) {
+        var t = i / 10;
+        burstFx('slash', p.x + Math.cos(ang) * len * t, p.y - 10 + Math.sin(ang) * len * t * 0.4, s.col, 26, 0.22, { a: ang, wide: 0.6, w: 9, r: 26 });
+      }
+      if (s.knock) {
+        var list0 = g.enemies || [];
+        for (var k0 = 0; k0 < list0.length; k0++) {
+          var e0 = list0[k0];
+          if (e0 && !e0.dead && dst({ x: p.x, y: p.y }, e0) < len && Math.abs(angDiff(Math.atan2(e0.y - p.y, e0.x - p.x), ang)) < 0.9) V.knock(e0, s.knock, p.x, p.y);
+        }
+      }
+      shake(4);
+      OW.sfx('slash');
+      if (OW.FXC) { try { OW.FXC.skillCast(p, ang, ctx.node && ctx.node.id, s.col); } catch (e1) { } }
+      return true;
+    }
+
+    /* --- 플레이어 중심 다단 충격(quake) */
+    if (kind === 'quake') {
+      var R = s.radius || 120, hits = s.hits || 1;
+      hitCircle(p.x, p.y, R, dmg, st, atk, p.x, p.y);
+      if (s.knock) {
+        var le = g.enemies || [];
+        for (var q0 = 0; q0 < le.length; q0++) {
+          var eq = le[q0];
+          if (eq && !eq.dead && dst(p, eq) <= R + 10) V.knock(eq, s.knock, p.x, p.y);
+        }
+      }
+      burstFx('nova', p.x, p.y - 8, s.col, R, 0.45);
+      burstFx('shock', p.x, p.y - 8, s.col, R, 0.42);
+      burstFx('ring', p.x, p.y, s.col, R, 0.5);
+      addBeam({ x: p.x, y: p.y, ang: 0, len: 0, width: 0, col: s.col, life: 0, kind: 'none' });
+      shake(9);
+      OW.sfx('impact');
+      for (var h = 1; h < hits; h++) {
+        after(0.16 * h, (function (hh) {
+          return function () {
+            var pp = pl(); if (!pp) return;
+            hitCircle(pp.x, pp.y, R, dmg, st, atk, pp.x, pp.y);
+            burstFx('shock', pp.x, pp.y - 8, s.col, R * 0.92, 0.4);
+            shake(6);
+          };
+        })(h));
+      }
+      return true;
+    }
+
+    /* --- 지속 장판 (zone / blizzard / smoke) */
+    if (kind === 'zone' || kind === 'blizzard' || kind === 'smoke') {
+      var zx = s.follow ? p.x : px, zy = s.follow ? p.y : py;
+      var zr = s.radius || 110;
+      var tickDmg = atk * (s.tickMult || 0.6) * (1 + ((ctx.lvl || 1) - 1) * 0.10);
+      var z = addZone({
+        x: zx, y: zy, radius: zr, dur: s.dur || 3, tick: s.tick || 0.5,
+        dmg: s.kind === 'smoke' ? 0 : dmg, status: st, atk: atk, col: s.col || '#ff8040',
+        follow: !!s.follow, healTick: s.healTick || 0, kind: kind,
+        pull: s.pull || 0, name: s.name
+      });
+      z.dmg = dmg;
+      /* 장판 첫 타격은 즉시 (기절 등 CC 가 바로 들어가게) */
+      if (kind !== 'smoke') {
+        hitCircle(zx, zy, zr, dmg * 0.6, st, atk, zx, zy);
+        burstFx('mist', zx, zy, s.col, zr, 0.8, { seed: rnd(0, 6.28) });
+      } else {
+        burstFx('mist', zx, zy, s.col, zr, 1.0, { seed: rnd(0, 6.28) });
+      }
+      shake(5);
+      OW.sfx('impact');
+      if (s.summon) spawnPet(s.summon.kind, s.summon.count, s.summon.dur, atk);
+      return true;
+    }
+
+    /* --- 유성/기둥 : 예고 후 착탄 */
+    if (kind === 'meteor') {
+      var mx = px, my = py, mr = s.radius || 100, delay = s.delay || 0.55;
+      var warn = burstFx('tele', mx, my, s.col || '#ff9030', mr, delay + 0.05);
+      addBeam({ x: mx, y: my, ang: 0, len: 0, width: 0, col: s.col, life: 0, kind: 'none' });
+      var fallTo = { x: mx, y: my };
+      if (OW.FXC) { try { OW.FXC.burst('f_meteor', mx, my, Math.max(60, mr * 1.6), 0.6, { delay: delay * 0.6 }); } catch (e2) { } }
+      after(delay, function () {
+        hitCircle(fallTo.x, fallTo.y, mr, dmg, st, atk, fallTo.x, fallTo.y);
+        burstFx('nova', fallTo.x, fallTo.y, s.col, mr * 1.1, 0.5);
+        burstFx('shock', fallTo.x, fallTo.y, s.col, mr, 0.5);
+        burstFx('crack', fallTo.x, fallTo.y, s.col, mr * 0.9, 0.6, { a: rnd(0, 6.28) });
+        shake(12);
+        OW.sfx('impact');
+        var pp = pl();
+        if (s.heal && pp) { var sst = OW.statInfo(); pp.hp = Math.min(sst.maxHp, pp.hp + sst.maxHp * s.heal); burstFx('heal', pp.x, pp.y, '#a8ffc8', 20, 0.7); }
+        if (s.status && s.status.stun) V.applyStatus; /* noop guard */
+      });
+      if (s.heal) { /* 회복은 착탄 시 */ }
+      return true;
+    }
+
+    /* --- 화살비/뇌격 폭격 (지점 다발) */
+    if (kind === 'rain') {
+      var rgb = s.radius || 76, cnt = s.count || 5;
+      var cx0 = px, cy0 = py;
+      burstFx('tele', cx0, cy0, s.col || '#ffe0a0', rgb, 0.6);
+      for (var n2 = 0; n2 < cnt; n2++) {
+        (function (idx) {
+          /* 첫 발은 목표 지점 정중앙에 꽂아 최소 1타를 보장한다 */
+          var a = rnd(0, TAU), rr = idx === 0 ? 0 : Math.sqrt(Math.random()) * rgb;
+          var hx = cx0 + Math.cos(a) * rr, hy = cy0 + Math.sin(a) * rr * 0.62;
+          var hr = Math.max(34, rgb * 0.55);
+          var d0 = 0.12 + idx * 0.09 + rnd(0, 0.05);
+          after(d0, function () {
+            hitCircle(hx, hy, hr, dmg, st, atk, hx, hy);
+            burstFx('rain', hx, hy, s.col, hr * 1.1, 0.5);
+            if (OW.FXC) { try { OW.FXC.skillRain(ctx.node && ctx.node.id, hx, hy, hr, s.col, 0); } catch (e3) { } }
+            OW.sfx('hit');
+          });
+        })(n2);
+      }
+      shake(5);
+      return true;
+    }
+
+    /* --- 설치형 덫 */
+    if (kind === 'trap') {
+      addTrap({
+        x: px, y: py, triggerR: s.triggerR || 60, dur: s.dur || 12, dmg: dmg,
+        status: st, atk: atk, col: s.col, zoneDur: s.zoneDur || 4, zoneTick: s.zoneTick || 0.6,
+        zoneR: s.radius || 90
+      });
+      OW.sfx('ui');
+      return true;
+    }
+
+    /* --- 소환수 */
+    if (kind === 'summon') {
+      var sum = s.summon || { kind: 'hawk', count: 1, dur: 12 };
+      spawnPet(sum.kind, sum.count, sum.dur, atk);
+      shake(4);
+      return true;
+    }
+
+    /* --- 유도탄 : 조준 방향으로 나간 뒤 가까운 적을 향해 꺾인다 */
+    if (kind === 'homing') {
+      var hc = s.count || 1, hsp = s.speed || 600;
+      var hmz = OW.muzzle ? OW.muzzle(p, ang, null) : { x: p.x, y: p.y - 15 };
+      for (var hi = 0; hi < hc; hi++) {
+        var hoff = hc > 1 ? (hi - (hc - 1) / 2) * (s.spread || 0.25) : 0;
+        var ha = ang + hoff;
+        var shk = (s.variant === 'shuriken') ? 'shuriken' : 'skill';
+        if (OW.spawnShot) OW.spawnShot(hmz.x, hmz.y, Math.cos(ha) * hsp, Math.sin(ha) * hsp, dmg, true, shk, s.col, 0, s.r || 16);
+        var hs = (g.shots || [])[g.shots.length - 1];
+        if (hs) {
+          hs.homing = { turn: s.turn || 5.0, range: s.range || 360, ttl: 3.0 };
+          hs.homingBend = 0;
+          hs.explode = !!s.explode; hs.r = s.r || 44;
+          hs.slow = s.slow || 0;
+          hs.v2 = 'homing';
+          if (st) hs.status = st;
+          hs.atk = atk;
+        }
+      }
+      burstFx('muzzle', hmz.x, hmz.y, s.col, 8, 0.14);
+      OW.sfx('shot');
+      return true;
+    }
+
+    /* --- 부메랑 */
+    if (kind === 'boomerang') {
+      addBoomerang({
+        x: p.x, y: p.y, ang: ang, speed: s.speed || 520, dist: s.dist || 230,
+        dmg: dmg, status: st, atk: atk, col: s.col, count: s.count || 1, variant: s.variant
+      });
+      OW.sfx('shot');
+      return true;
+    }
+
+    /* --- 연쇄 번개 */
+    if (kind === 'chain') {
+      var targets = [], maxR = 300;
+      var lc = g.enemies || [];
+      for (var ci = 0; ci < lc.length; ci++) {
+        var ec = lc[ci]; if (!ec || ec.dead) continue;
+        var dd = dst(p, ec);
+        if (dd > maxR) continue;
+        var ad2 = Math.abs(angDiff(Math.atan2(ec.y - p.y, ec.x - p.x), ang));
+        if (ad2 > 1.5) continue;
+        targets.push({ e: ec, d: dd, s: ad2 });
+      }
+      if (g.boss && !g.boss.dead && dst(p, g.boss) < maxR + 30) {
+        var bd2 = dst(p, g.boss);
+        var ba = Math.abs(angDiff(Math.atan2(g.boss.y - p.y, g.boss.x - p.x), ang));
+        if (ba < 1.6) targets.push({ e: g.boss, d: bd2, s: ba });
+      }
+      targets.sort(function (a, b) { return (a.d + a.s * 60) - (b.d + b.s * 60); });
+      var from = { x: p.x, y: p.y - 12 };
+      var count = Math.min(s.count || 3, targets.length);
+      for (var ti = 0; ti < count; ti++) {
+        var tg = targets[ti].e;
+        burstFx('bolt', tg.x, tg.y - 14, s.col, 10, 0.2, { x1: from.x, y1: from.y, x2: tg.x, y2: tg.y - 14 });
+        dmgTo(tg, dmg, p.x, p.y);
+        if (st) V.applyStatus(tg, st, atk, p.x, p.y);
+        from = { x: tg.x, y: tg.y - 14 };
+      }
+      if (!count) OW.toast('사거리 안에 적이 없습니다', 'bad');
+      OW.sfx('bolt');
+      return true;
+    }
+
+    /* --- 암습 : 조준 지점 근처의 적에게 순간이동 */
+    if (kind === 'assassinate') {
+      var best = null, bestScore = 1e9;
+      var la = g.enemies || [];
+      for (var ai = 0; ai < la.length; ai++) {
+        var ea = la[ai]; if (!ea || ea.dead) continue;
+        var da = dst(p, ea);
+        if (da > 330) continue;
+        var aa = Math.abs(angDiff(Math.atan2(ea.y - p.y, ea.x - p.x), ang));
+        var sc = da + aa * 80;
+        if (pt && pt.hasPoint) sc = dst({ x: px, y: py }, ea) + da * 0.15;
+        if (sc < bestScore) { bestScore = sc; best = ea; }
+      }
+      if (g.boss && !g.boss.dead) {
+        var db = dst(p, g.boss);
+        var ab = Math.abs(angDiff(Math.atan2(g.boss.y - p.y, g.boss.x - p.x), ang));
+        var sb = db + ab * 80;
+        if (sb < bestScore) { bestScore = sb; best = g.boss; }
+      }
+      if (!best) { OW.toast('사거리 내 적이 없습니다', 'bad'); return true; }
+      for (var gi = 0; gi < 4; gi++) burstFx('ghost', OW.lerp(p.x, best.x, gi / 4), OW.lerp(p.y, best.y, gi / 4), s.col, 8, 0.26);
+      var ang2 = Math.atan2(best.y - p.y, best.x - p.x);
+      p.x = best.x - Math.cos(ang2) * 22; p.y = best.y - Math.sin(ang2) * 12;
+      p.invuln = 0.35;
+      OW.setAim(ang2);
+      dmgTo(best, dmg, best.x, best.y);
+      if (st) V.applyStatus(best, st, atk, best.x, best.y);
+      OW.slashFx(best.x, best.y - 12, rnd(0, TAU), 46, s.col);
+      burstFx('hit', best.x, best.y - 12, s.col, 22, 0.2);
+      shake(6);
+      OW.sfx('crit');
+      return true;
+    }
+
+    return false;
+  };
+
+  /* =======================================================================
+     9) 자동 조준 — 짧은 탭/키보드/외부 호출용
+        · 가장 가까운 적(사거리 안) → 없으면 바라보는 방향
+     ======================================================================= */
+  V.autoAim = function (s, p) {
+    var g = Gd();
+    p = p || pl();
+    if (!p || !s) return { ang: 0, x: p ? p.x : 0, y: p ? p.y : 0, hasPoint: false };
+    var info = V.aimInfo(s);
+    var maxR = Math.max(240, info.range || 0, info.len || 0);
+    var best = null, bd = maxR;
+    var list = g.enemies || [];
+    for (var i = 0; i < list.length; i++) {
+      var e = list[i]; if (!e || e.dead) continue;
+      var d = dst(p, e);
+      if (d < bd) { bd = d; best = e; }
+    }
+    if (g.boss && !g.boss.dead && dst(p, g.boss) < bd + 20) { best = g.boss; bd = dst(p, g.boss); }
+    if (best) {
+      var ang = Math.atan2(best.y - 6 - (p.y - 10), best.x - p.x);
+      return { ang: ang, x: best.x, y: best.y, hasPoint: true, target: best };
+    }
+    var fa = (typeof p.aim === 'number') ? p.aim : 0;
+    var dist = info.mode === 'point' ? Math.min(info.range || 200, 170) : (info.len || 200);
+    return { ang: fa, x: p.x + Math.cos(fa) * dist, y: p.y + Math.sin(fa) * dist, hasPoint: false };
+  };
+
+  /* =======================================================================
+     10) 그리기 — 지면 장판 / 공중 연출 / 소환수 / 조준 인디케이터
+     ======================================================================= */
+  function ell(ctx, x, y, r, flat) {
+    ctx.beginPath();
+    if (ctx.ellipse) ctx.ellipse(x, y, r, r * (flat || 0.55), 0, 0, TAU);
+    else ctx.arc(x, y, r, 0, TAU);
+  }
+
+  V.drawGround = function (ctx) {
+    var g = Gd(), v = Vb();
+    var time = g.time || 0;
+    /* 지속 장판 */
+    for (var i = 0; i < v.zones.length; i++) {
+      var z = v.zones[i];
+      var fade = 1;
+      if (z.t > z.dur - 0.5) fade = Math.max(0, (z.dur - z.t) / 0.5);
+      if (z.first) fade *= 0.6;
+      if (z.kind === 'smoke') {
+        ctx.save();
+        ctx.globalAlpha = 0.30 * fade;
+        var gr = ctx.createRadialGradient ? ctx.createRadialGradient(z.x, z.y, 6, z.x, z.y, z.r) : null;
+        if (gr) { gr.addColorStop(0, z.col); gr.addColorStop(1, 'rgba(20,20,26,0)'); ctx.fillStyle = gr; }
+        else ctx.fillStyle = z.col;
+        ell(ctx, z.x, z.y, z.r); ctx.fill();
+        ctx.globalAlpha = 0.5 * fade;
+        ctx.strokeStyle = z.col; ctx.lineWidth = 1.5;
+        ell(ctx, z.x, z.y, z.r * 0.96); ctx.stroke();
+        ctx.restore();
+        continue;
+      }
+      ctx.save();
+      /* 바닥 면 */
+      var grd = ctx.createRadialGradient ? ctx.createRadialGradient(z.x, z.y, 4, z.x, z.y, z.r) : null;
+      ctx.globalAlpha = 0.46 * fade;
+      if (grd) {
+        grd.addColorStop(0, z.col); grd.addColorStop(0.55, z.col); grd.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = grd;
+      } else ctx.fillStyle = z.col;
+      ell(ctx, z.x, z.y, z.r); ctx.fill();
+      /* 어두운 테두리 → 밝은 테두리 (모래 밝은 바닥에서도 경계가 살아나게) */
+      ctx.globalAlpha = 0.5 * fade;
+      ctx.strokeStyle = 'rgba(8,10,14,0.55)'; ctx.lineWidth = 4;
+      ell(ctx, z.x, z.y, z.r); ctx.stroke();
+      ctx.globalAlpha = 0.95 * fade;
+      ctx.strokeStyle = z.col; ctx.lineWidth = 2.2;
+      ell(ctx, z.x, z.y, z.r); ctx.stroke();
+      ctx.globalAlpha = 0.6 * fade;
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1;
+      ell(ctx, z.x, z.y, z.r * 0.97); ctx.stroke();
+      ctx.globalAlpha = 0.55 * fade;
+      ctx.strokeStyle = z.col; ctx.lineWidth = 1.2;
+      ell(ctx, z.x, z.y, z.r * 0.66); ctx.stroke();
+      /* 종류별 바닥 문양 — 얼음 조각 / 불꽃 / 거품 */
+      if (z.kind === 'blizzard') {
+        ctx.globalAlpha = 0.55 * fade;
+        ctx.strokeStyle = '#eafaff'; ctx.lineWidth = 1.3;
+        for (var ic = 0; ic < 9; ic++) {
+          var ia = ic / 9 * TAU + time * 0.25;
+          var ir = z.r * (0.22 + (ic % 4) * 0.17);
+          var ix = z.x + Math.cos(ia) * ir, iy = z.y + Math.sin(ia) * ir * 0.55;
+          var isz = 5 + (ic % 3) * 2;
+          ctx.beginPath();
+          ctx.moveTo(ix, iy - isz); ctx.lineTo(ix + isz * 0.55, iy + isz * 0.5); ctx.lineTo(ix - isz * 0.55, iy + isz * 0.5);
+          ctx.closePath();
+          ctx.globalAlpha = 0.30 * fade; ctx.fillStyle = '#dff4ff'; ctx.fill();
+          ctx.globalAlpha = 0.75 * fade; ctx.stroke();
+        }
+      } else if (z.status && z.status.burn) {
+        ctx.globalAlpha = 0.55 * fade;
+        for (var fb = 0; fb < 10; fb++) {
+          var fa = fb / 10 * TAU + time * 1.1;
+          var fr = z.r * (0.2 + (fb % 5) * 0.16);
+          var fx2 = z.x + Math.cos(fa) * fr, fy2 = z.y + Math.sin(fa) * fr * 0.55;
+          var fh = 6 + Math.sin(time * 7 + fb) * 3;
+          ctx.fillStyle = fb % 2 ? '#ff8a3c' : '#ffd06a';
+          ctx.beginPath();
+          ctx.moveTo(fx2, fy2 - fh); ctx.quadraticCurveTo(fx2 + 4, fy2, fx2, fy2 + 3);
+          ctx.quadraticCurveTo(fx2 - 4, fy2, fx2, fy2 - fh); ctx.fill();
+        }
+      }
+      var tickN = 12;
+      for (var t2 = 0; t2 < tickN; t2++) {
+        var a2 = t2 / tickN * TAU + time * (z.kind === 'blizzard' ? -0.6 : 0.9);
+        ctx.globalAlpha = (0.35 + 0.35 * Math.sin(time * 4 + t2)) * fade;
+        ctx.fillStyle = z.col;
+        var rr = z.r * 0.88;
+        ctx.fillRect(z.x + Math.cos(a2) * rr - 1, z.y + Math.sin(a2) * rr * 0.55 - 1, 2.5, 2.5);
+      }
+      /* 화상/독은 위로 피어오르는 입자 */
+      if (z.status && (z.status.burn || z.status.poison || z.status.bleed)) {
+        var pc = z.status.burn ? '#ffb060' : (z.status.poison ? '#8fe07a' : '#ff6a7a');
+        ctx.globalAlpha = 0.5 * fade;
+        ctx.fillStyle = pc;
+        for (var pn = 0; pn < 5; pn++) {
+          var pa = (pn / 5) * TAU + time * 1.6;
+          var pr = z.r * (0.25 + (pn % 3) * 0.2);
+          var lift = ((time * 26 + pn * 9) % 22);
+          ctx.fillRect(z.x + Math.cos(pa) * pr - 1.5, z.y + Math.sin(pa) * pr * 0.5 - lift - 1.5, 3, 3);
+        }
+      }
+      ctx.restore();
+    }
+    /* 설치형 덫 */
+    for (var ti = 0; ti < v.traps.length; ti++) {
+      var tr = v.traps[ti];
+      ctx.save();
+      ctx.globalAlpha = 0.9;
+      ctx.strokeStyle = tr.col; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.ellipse(tr.x, tr.y, 15, 7, 0, 0, TAU); ctx.stroke();
+      ctx.globalAlpha = 0.6;
+      ctx.beginPath(); ctx.ellipse(tr.x, tr.y, tr.r, tr.r * 0.5, 0, 0, TAU); ctx.stroke();
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = tr.armed ? tr.col : '#666';
+      for (var sp = 0; sp < 6; sp++) {
+        var sa = sp / 6 * TAU + tr.spin;
+        ctx.fillRect(tr.x + Math.cos(sa) * 13 - 1.5, tr.y + Math.sin(sa) * 6 - 1.5, 3, 3);
+      }
+      ctx.fillStyle = tr.armed ? '#eaffd0' : '#999';
+      ctx.fillRect(tr.x - 2, tr.y - 16 - Math.sin(tr.spin * 2) * 1.5, 4, 4);
+      ctx.restore();
+    }
+  };
+
+  V.drawAir = function (ctx) {
+    var v = Vb();
+    for (var i = 0; i < v.beams.length; i++) {
+      var b = v.beams[i];
+      if (b.kind === 'none' || !b.len) continue;
+      var k = 1 - b.t / b.life;
+      var ux = Math.cos(b.ang), uy = Math.sin(b.ang);
+      var nx = -uy, ny = ux;
+      ctx.save();
+      /* 3중 스트로크 : 외곽 → 채도 → 백색 코어 */
+      for (var pass = 0; pass < 3; pass++) {
+        var w = pass === 0 ? b.width : (pass === 1 ? b.width * 0.52 : b.width * 0.2);
+        ctx.globalAlpha = (pass === 0 ? 0.28 : (pass === 1 ? 0.55 : 0.9)) * k;
+        ctx.fillStyle = pass === 2 ? '#ffffff' : b.col;
+        ctx.beginPath();
+        ctx.moveTo(b.x + nx * w * 0.5, b.y + ny * w * 0.5);
+        ctx.lineTo(b.x + ux * b.len + nx * w * 0.16, b.y + uy * b.len + ny * w * 0.16);
+        ctx.lineTo(b.x + ux * b.len - nx * w * 0.16, b.y + uy * b.len - ny * w * 0.16);
+        ctx.lineTo(b.x - nx * w * 0.5, b.y - ny * w * 0.5);
+        ctx.closePath(); ctx.fill();
+      }
+      ctx.restore();
+    }
+    /* 부메랑 */
+    for (var j = 0; j < v.proj.length; j++) {
+      var q = v.proj[j];
+      ctx.save();
+      ctx.translate(q.x, q.y);
+      ctx.rotate(q.spin);
+      ctx.globalAlpha = 0.95;
+      ctx.fillStyle = q.col;
+      ctx.fillRect(-7, -1.5, 14, 3);
+      ctx.fillRect(-1.5, -7, 3, 14);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(-2, -2, 4, 4);
+      ctx.restore();
+      ctx.save();
+      ctx.globalAlpha = 0.35; ctx.strokeStyle = q.col; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(q.x, q.y); ctx.lineTo(q.x - Math.cos(q.ang) * 16, q.y - Math.sin(q.ang) * 16); ctx.stroke();
+      ctx.restore();
+    }
+    /* 유도탄 궤적 잔상 + 표적 연결선 */
+    var g2 = Gd(), sh2 = g2.shots || [];
+    for (var si = 0; si < sh2.length; si++) {
+      var ss = sh2[si];
+      if (!ss || !ss.homing || !ss.friendly) continue;
+      ctx.save();
+      /* 곡선 궤적 */
+      var tr = ss.trail || [];
+      if (tr.length > 2) {
+        for (var tp = 1; tp < tr.length; tp++) {
+          ctx.globalAlpha = 0.10 + 0.42 * (tp / tr.length);
+          ctx.strokeStyle = ss.col || '#bfe0ff';
+          ctx.lineWidth = 1 + 1.6 * (tp / tr.length);
+          ctx.beginPath(); ctx.moveTo(tr[tp - 1].x, tr[tp - 1].y); ctx.lineTo(tr[tp].x, tr[tp].y); ctx.stroke();
+        }
+      }
+      ctx.globalAlpha = 0.45;
+      ctx.strokeStyle = ss.col || '#bfe0ff';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(ss.x, ss.y);
+      ctx.lineTo(ss.x - ss.vx * 0.05, ss.y - ss.vy * 0.05);
+      ctx.stroke();
+      if (ss.homingTgt && !ss.homingTgt.dead) {
+        ctx.globalAlpha = 0.16;
+        ctx.setLineDash && ctx.setLineDash([4, 6]);
+        ctx.beginPath(); ctx.moveTo(ss.x, ss.y); ctx.lineTo(ss.homingTgt.x, ss.homingTgt.y - 12); ctx.stroke();
+        ctx.setLineDash && ctx.setLineDash([]);
+      }
+      ctx.restore();
+    }
+  };
+
+  /* 소환수 그리기 — 사냥매/화염 정령/그림자 분신 */
+  V.petsForDraw = function () {
+    var v = Vb(), out = [];
+    for (var i = 0; i < v.pets.length; i++) out.push({ y: v.pets[i].y, kind: 'pet', o: v.pets[i] });
+    return out;
+  };
+  V.drawPet = function (ctx, pet) {
+    var t = pet.anim || 0;
+    var fade = 1;
+    if (pet.dur - pet.t < 0.8) fade = Math.max(0.15, (pet.dur - pet.t) / 0.8);
+    ctx.save();
+    ctx.globalAlpha = fade;
+    if (pet.kind === 'hawk') {
+      var flap = Math.sin(t * 11) * 0.55;
+      var bob = Math.sin(t * 4) * 2;
+      var y = pet.y - 16 + bob;
+      ctx.translate(pet.x, y);
+      if (pet.face < 0) ctx.scale(-1, 1);
+      /* 그림자 */
+      ctx.globalAlpha = 0.28 * fade;
+      ctx.fillStyle = '#12140e';
+      ctx.beginPath(); ctx.ellipse(0, 16, 10, 3.5, 0, 0, TAU); ctx.fill();
+      ctx.globalAlpha = fade;
+      /* 날개 (뒤쪽 → 앞쪽 순서) */
+      function wing(sx, sy, tipY, col2, edge) {
+        ctx.beginPath();
+        ctx.moveTo(sx, sy);
+        ctx.quadraticCurveTo(sx - 6, tipY + 3, sx - 14, tipY);
+        ctx.quadraticCurveTo(sx - 7, tipY + 8, sx + 1, sy + 4);
+        ctx.closePath();
+        ctx.fillStyle = col2; ctx.fill();
+        ctx.strokeStyle = edge; ctx.lineWidth = 1.1; ctx.stroke();
+      }
+      wing(-1, -2, -9 - flap * 9, '#cfeb9a', '#2a3520');
+      wing(2, -3, -4 - flap * 5, '#e8f8c0', '#2a3520');
+      /* 꼬리 깃 */
+      ctx.fillStyle = '#9fbe6c'; ctx.strokeStyle = '#2a3520'; ctx.lineWidth = 1.1;
+      ctx.beginPath(); ctx.moveTo(-5, 1); ctx.lineTo(-14, 5); ctx.lineTo(-13, 7.5); ctx.lineTo(-4, 5); ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      /* 몸통 */
+      ctx.beginPath(); ctx.ellipse(0, 0, 8, 5.2, -0.12, 0, TAU);
+      ctx.fillStyle = pet.col; ctx.fill(); ctx.strokeStyle = '#2a3520'; ctx.lineWidth = 1.2; ctx.stroke();
+      ctx.globalAlpha = 0.9 * fade;
+      ctx.fillStyle = '#f6ffe0';
+      ctx.beginPath(); ctx.ellipse(1.5, -0.6, 3.6, 2.6, -0.2, 0, TAU); ctx.fill();
+      ctx.globalAlpha = fade;
+      /* 머리 */
+      ctx.beginPath(); ctx.arc(6.5, -4, 3.8, 0, TAU);
+      ctx.fillStyle = pet.col; ctx.fill(); ctx.strokeStyle = '#2a3520'; ctx.lineWidth = 1.1; ctx.stroke();
+      /* 부리 */
+      ctx.fillStyle = '#ffcf5a'; ctx.strokeStyle = '#5a3a10'; ctx.lineWidth = 0.9;
+      ctx.beginPath(); ctx.moveTo(9, -4.6); ctx.lineTo(14.5, -2.6); ctx.lineTo(9, -1.6); ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      /* 눈 */
+      ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(7.2, -5, 1.5, 0, TAU); ctx.fill();
+      ctx.fillStyle = '#1a1208'; ctx.beginPath(); ctx.arc(7.5, -5, 0.9, 0, TAU); ctx.fill();
+      /* 생기 있는 깃털 점 */
+      ctx.globalAlpha = 0.7 * fade; ctx.fillStyle = '#ffffff';
+      ctx.fillRect(-3, -1, 2, 1); ctx.fillRect(1, 1.5, 2, 1);
+      ctx.globalAlpha = fade;
+      if (pet.hit > 0) {
+        ctx.globalAlpha = 0.6 * fade; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.arc(11, -4, 8, -0.9, 0.9); ctx.stroke();
+      }
+    } else if (pet.kind === 'flame') {
+      var fl = Math.sin(t * 9) * 2.4;
+      ctx.translate(pet.x, pet.y - 18);
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = 0.55 * fade;
+      var fg = ctx.createRadialGradient ? ctx.createRadialGradient(0, 2, 2, 0, 2, 20) : null;
+      if (fg) { fg.addColorStop(0, 'rgba(255,220,160,0.9)'); fg.addColorStop(1, 'rgba(255,80,20,0)'); ctx.fillStyle = fg; }
+      else ctx.fillStyle = '#ff9040';
+      ctx.beginPath(); ctx.arc(0, 2, 20, 0, TAU); ctx.fill();
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.globalAlpha = fade;
+      /* 불꽃 몸체 */
+      ctx.fillStyle = '#ff5a1a';
+      ctx.beginPath();
+      ctx.moveTo(0, -15 + fl * 0.4);
+      ctx.quadraticCurveTo(11, -2, 6, 7);
+      ctx.quadraticCurveTo(0, 12, -6, 7);
+      ctx.quadraticCurveTo(-11, -2, 0, -15 + fl * 0.4);
+      ctx.fill();
+      ctx.fillStyle = '#ffb050';
+      ctx.beginPath();
+      ctx.moveTo(0, -8 + fl * 0.3);
+      ctx.quadraticCurveTo(6, 0, 3, 6);
+      ctx.quadraticCurveTo(0, 9, -3, 6);
+      ctx.quadraticCurveTo(-6, 0, 0, -8 + fl * 0.3);
+      ctx.fill();
+      ctx.fillStyle = '#fff6e0';
+      ctx.beginPath(); ctx.arc(0, 1, 2.6, 0, TAU); ctx.fill();
+      ctx.fillStyle = '#3a1a08';
+      ctx.fillRect(-2.4, -1.5, 1.6, 1.6); ctx.fillRect(0.8, -1.5, 1.6, 1.6);
+      if (pet.hit > 0) { ctx.globalAlpha = 0.7 * fade; ctx.fillStyle = '#fff0c0'; ctx.beginPath(); ctx.arc(0, 0, 14, 0, TAU); ctx.fill(); }
+    } else {
+      /* 그림자 분신 — 후드 달린 그림자 인간형 */
+      var bob2 = Math.sin(t * 6) * 1.4;
+      var hgt = 30;
+      ctx.translate(pet.x, pet.y - hgt * 0.5 + bob2);
+      /* 후광 */
+      ctx.globalAlpha = 0.75 * fade;
+      ctx.globalCompositeOperation = 'lighter';
+      var sg = ctx.createRadialGradient ? ctx.createRadialGradient(0, 0, 2, 0, 0, 19) : null;
+      if (sg) { sg.addColorStop(0, 'rgba(170,140,255,0.45)'); sg.addColorStop(1, 'rgba(90,60,160,0)'); ctx.fillStyle = sg; }
+      else ctx.fillStyle = 'rgba(150,120,240,0.3)';
+      ctx.beginPath(); ctx.arc(0, 0, 19, 0, TAU); ctx.fill();
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.globalAlpha = 0.94 * fade;
+      /* 다리 */
+      ctx.fillStyle = '#1b1630';
+      ctx.fillRect(-5, 6, 3.4, 9);
+      ctx.fillRect(1.6, 6, 3.4, 9);
+      /* 망토 (아래로 퍼지는 그림자) */
+      ctx.beginPath();
+      ctx.moveTo(-4.5, -5);
+      ctx.quadraticCurveTo(-9, 4, -7.5, 9);
+      ctx.lineTo(-2, 6.5);
+      ctx.lineTo(2, 9);
+      ctx.quadraticCurveTo(8, 4, 4.5, -5);
+      ctx.closePath();
+      ctx.fillStyle = '#2b2248'; ctx.fill();
+      ctx.strokeStyle = '#120e22'; ctx.lineWidth = 1.1; ctx.stroke();
+      /* 몸통 */
+      ctx.beginPath();
+      ctx.moveTo(-4, -6); ctx.lineTo(4, -6); ctx.lineTo(5, 4); ctx.lineTo(-5, 4); ctx.closePath();
+      ctx.fillStyle = '#372c5c'; ctx.fill();
+      /* 후드 */
+      ctx.beginPath();
+      ctx.moveTo(-4.6, -6.5);
+      ctx.quadraticCurveTo(-5.4, -13, 0, -14.5);
+      ctx.quadraticCurveTo(5.4, -13, 4.6, -6.5);
+      ctx.closePath();
+      ctx.fillStyle = '#2b2248'; ctx.fill();
+      ctx.strokeStyle = '#120e22'; ctx.lineWidth = 1.1; ctx.stroke();
+      /* 얼굴 안쪽 어둠 + 눈 */
+      ctx.fillStyle = '#0d0a18';
+      ctx.beginPath(); ctx.ellipse(0, -9.4, 3.2, 3.6, 0, 0, TAU); ctx.fill();
+      ctx.fillStyle = '#d8c8ff';
+      ctx.fillRect(-2.3, -10.2, 1.7, 1.6);
+      ctx.fillRect(0.6, -10.2, 1.7, 1.6);
+      /* 팔 + 무기 */
+      ctx.strokeStyle = '#2b2248'; ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.moveTo(3, -4); ctx.lineTo(7.5, 0.5); ctx.stroke();
+      ctx.strokeStyle = '#c8b4ff'; ctx.lineWidth = 1.6;
+      var sw = pet.hit > 0 ? 7 : 0;
+      ctx.beginPath(); ctx.moveTo(7, 0); ctx.lineTo(13 + sw, -7); ctx.stroke();
+      ctx.strokeStyle = '#efe6ff'; ctx.lineWidth = 0.8;
+      ctx.beginPath(); ctx.moveTo(7.4, -0.4); ctx.lineTo(12.4 + sw, -6.4); ctx.stroke();
+      /* 왼팔 */
+      ctx.strokeStyle = '#2b2248'; ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.moveTo(-3, -4); ctx.lineTo(-6.5, 1); ctx.stroke();
+      /* 보라 테두리광 */
+      ctx.globalAlpha = 0.5 * fade;
+      ctx.strokeStyle = '#a98cff'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(-4.4, -7); ctx.quadraticCurveTo(-6, -13, 0, -14.2); ctx.stroke();
+      if (pet.hit > 0) {
+        ctx.globalAlpha = 0.75 * fade; ctx.strokeStyle = '#e8dcff'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.arc(10, -4, 10, -1.2, 1.2); ctx.stroke();
+      }
+    }
+    ctx.restore();
+  };
+
+  /* ---------------------------------------------------- 조준 인디케이터 */
+  V.drawAim = function (ctx) {
+    var A = OW.AIM;
+    if (!A || !A.on || !A.s) return;
+    var p = pl(); if (!p) return;
+    var s = A.s, info = V.aimInfo(s);
+    var col = s.col || '#bfe0ff';
+    var ang = A.ang || 0;
+    var time = Gd().time || 0;
+    var px = p.x, py = p.y - 8;
+    ctx.save();
+    ctx.lineCap = 'butt';
+
+    if (info.mode === 'dir') {
+      var len = info.len || 240;
+      var halfW = (info.width || 46) / 2;
+      /* 부채꼴 */
+      if (info.spreadHalf) {
+        var sp = info.spreadHalf;
+        ctx.globalAlpha = 0.16;
+        ctx.fillStyle = col;
+        ctx.beginPath();
+        ctx.moveTo(px, py);
+        ctx.arc(px, py, len, ang - sp, ang + sp);
+        ctx.closePath(); ctx.fill();
+        ctx.globalAlpha = 0.7;
+        ctx.strokeStyle = col; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px + Math.cos(ang - sp) * len, py + Math.sin(ang - sp) * len); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px + Math.cos(ang + sp) * len, py + Math.sin(ang + sp) * len); ctx.stroke();
+        ctx.globalAlpha = 0.35;
+        ctx.beginPath(); ctx.arc(px, py, len, ang - sp, ang + sp); ctx.stroke();
+      } else {
+        var ux = Math.cos(ang), uy = Math.sin(ang), nx = -uy, ny = ux;
+        /* 레인 */
+        ctx.globalAlpha = 0.15;
+        ctx.fillStyle = col;
+        ctx.beginPath();
+        ctx.moveTo(px + nx * halfW, py + ny * halfW);
+        ctx.lineTo(px + ux * len + nx * halfW * 0.35, py + uy * len + ny * halfW * 0.35);
+        ctx.lineTo(px + ux * len - nx * halfW * 0.35, py + uy * len - ny * halfW * 0.35);
+        ctx.lineTo(px - nx * halfW, py - ny * halfW);
+        ctx.closePath(); ctx.fill();
+        ctx.globalAlpha = 0.75;
+        ctx.strokeStyle = col; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.moveTo(px + nx * halfW, py + ny * halfW); ctx.lineTo(px + ux * len + nx * halfW * 0.35, py + uy * len + ny * halfW * 0.35); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(px - nx * halfW, py - ny * halfW); ctx.lineTo(px + ux * len - nx * halfW * 0.35, py + uy * len - ny * halfW * 0.35); ctx.stroke();
+        /* 중앙 점선 */
+        ctx.globalAlpha = 0.55;
+        ctx.setLineDash && ctx.setLineDash([6, 6]);
+        ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px + ux * len, py + uy * len); ctx.stroke();
+        ctx.setLineDash && ctx.setLineDash([]);
+        /* 화살촉 */
+        var tipX = px + ux * len, tipY = py + uy * len;
+        ctx.globalAlpha = 0.95;
+        ctx.fillStyle = col;
+        ctx.beginPath();
+        ctx.moveTo(tipX + ux * 10, tipY + uy * 10);
+        ctx.lineTo(tipX - ux * 2 + nx * 7, tipY - uy * 2 + ny * 7);
+        ctx.lineTo(tipX - ux * 2 - nx * 7, tipY - uy * 2 - ny * 7);
+        ctx.closePath(); ctx.fill();
+      }
+      /* 사거리 끝 호 */
+      ctx.globalAlpha = 0.28;
+      ctx.strokeStyle = col; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.arc(px, py, len, ang - 0.5, ang + 0.5); ctx.stroke();
+    } else if (info.mode === 'point') {
+      var range = info.range || 300, rad = info.radius || 90;
+      /* 사거리 원 */
+      ctx.globalAlpha = 0.30;
+      ctx.strokeStyle = col; ctx.lineWidth = 1.4;
+      ctx.setLineDash && ctx.setLineDash([8, 8]);
+      ctx.beginPath(); ctx.ellipse(px, py, range, range * 0.62, 0, 0, TAU); ctx.stroke();
+      ctx.setLineDash && ctx.setLineDash([]);
+      /* 사거리 끝 눈금 */
+      ctx.globalAlpha = 0.45;
+      for (var rk = 0; rk < 16; rk++) {
+        var rka = rk / 16 * TAU;
+        ctx.fillStyle = col;
+        ctx.fillRect(px + Math.cos(rka) * range - 1.2, py + Math.sin(rka) * range * 0.62 - 1.2, 2.4, 2.4);
+      }
+      var tx = A.wx, ty = A.wy;
+      /* 플레이어 → 목표선 (어두운 밑선 + 밝은 선) */
+      ctx.globalAlpha = 0.35;
+      ctx.strokeStyle = 'rgba(6,8,12,0.85)'; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(tx, ty); ctx.stroke();
+      ctx.globalAlpha = 0.75;
+      ctx.strokeStyle = col; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(tx, ty); ctx.stroke();
+      /* 목표 AOE — 어두운 테두리 + 채움 + 이중 링 */
+      ctx.globalAlpha = 0.30;
+      var ag = ctx.createRadialGradient ? ctx.createRadialGradient(tx, ty, 2, tx, ty, rad) : null;
+      if (ag) { ag.addColorStop(0, col); ag.addColorStop(0.75, col); ag.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = ag; }
+      else ctx.fillStyle = col;
+      ell(ctx, tx, ty, rad, 0.62); ctx.fill();
+      ctx.globalAlpha = 0.55;
+      ctx.strokeStyle = 'rgba(6,8,12,0.8)'; ctx.lineWidth = 4.4;
+      ell(ctx, tx, ty, rad, 0.62); ctx.stroke();
+      ctx.globalAlpha = 0.98;
+      ctx.strokeStyle = col; ctx.lineWidth = 2.2;
+      ell(ctx, tx, ty, rad, 0.62); ctx.stroke();
+      ctx.globalAlpha = 0.85;
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 0.9;
+      ell(ctx, tx, ty, rad * 0.985, 0.62); ctx.stroke();
+      ctx.globalAlpha = 0.45;
+      ctx.strokeStyle = col; ctx.lineWidth = 1;
+      ctx.setLineDash && ctx.setLineDash([5, 5]);
+      ell(ctx, tx, ty, rad * 0.6, 0.62); ctx.stroke();
+      ctx.setLineDash && ctx.setLineDash([]);
+      /* 십자선 */
+      ctx.globalAlpha = 0.95; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.1;
+      ctx.beginPath(); ctx.moveTo(tx - 11, ty); ctx.lineTo(tx + 11, ty); ctx.moveTo(tx, ty - 11 * 0.62); ctx.lineTo(tx, ty + 11 * 0.62); ctx.stroke();
+      /* 회전 마커 */
+      for (var i2 = 0; i2 < 4; i2++) {
+        var a3 = i2 / 4 * TAU + time * 1.8;
+        ctx.globalAlpha = 0.9; ctx.fillStyle = '#ffffff';
+        ctx.fillRect(tx + Math.cos(a3) * rad - 1.6, ty + Math.sin(a3) * rad * 0.62 - 1.6, 3.2, 3.2);
+      }
+    } else if (info.mode === 'self') {
+      var rr2 = info.radius || 120;
+      ctx.globalAlpha = 0.18;
+      ctx.fillStyle = col;
+      ell(ctx, px, py + 4, rr2, 0.58); ctx.fill();
+      ctx.globalAlpha = 0.85;
+      ctx.strokeStyle = col; ctx.lineWidth = 1.6;
+      ell(ctx, px, py + 4, rr2, 0.58); ctx.stroke();
+      ctx.globalAlpha = 0.45; ctx.lineWidth = 1;
+      ell(ctx, px, py + 4, rr2 * 0.6, 0.58); ctx.stroke();
+      for (var i3 = 0; i3 < 8; i3++) {
+        var a4 = i3 / 8 * TAU + time * 1.4;
+        ctx.globalAlpha = 0.7; ctx.fillStyle = col;
+        ctx.fillRect(px + Math.cos(a4) * rr2 - 1.5, py + 4 + Math.sin(a4) * rr2 * 0.58 - 1.5, 3, 3);
+      }
+    }
+
+    /* 스킬 이름 (월드 좌표 고정 크기) */
+    if (OW.wp && s.name) {
+      var fs = OW.wp(11.5);
+      ctx.globalAlpha = 0.95;
+      ctx.font = '600 ' + fs + 'px "Pretendard Variable",Pretendard,system-ui,sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+      var labelY = py - 62;
+      ctx.fillStyle = 'rgba(6,9,14,0.82)';
+      var tw = 0;
+      try { tw = ctx.measureText(s.name).width; } catch (eM) { tw = fs * s.name.length; }
+      ctx.fillRect(px - tw / 2 - 7, labelY - fs - 2, tw + 14, fs + 8);
+      ctx.strokeStyle = col; ctx.lineWidth = 1;
+      ctx.strokeRect(px - tw / 2 - 7, labelY - fs - 2, tw + 14, fs + 8);
+      ctx.fillStyle = col;
+      ctx.fillText(s.name, px, labelY);
+      ctx.textAlign = 'left';
+    }
+    ctx.restore();
+  };
+
+  /* =======================================================================
+     11) 홀드-조준-릴리즈 상태 기계 (UI 가 호출)
+     ======================================================================= */
+  var AIM = OW.AIM = {
+    on: false, slot: -1, id: null, node: null, s: null, info: null,
+    ang: 0, wx: 0, wy: 0, dist01: 0,
+    downX: 0, downY: 0, curX: 0, curY: 0, pid: null, via: 'touch',
+    cancel: false, dragLen: 0, t: 0
+  };
+  var DRAG_FULL = 118;   /* 이만큼 끌면 최대 사거리 */
+  var DRAG_MIN = 13;     /* 이보다 짧으면 '짧은 탭' */
+
+  function rotOn() { try { return !!(OW.rotScreen && OW.rotScreen()); } catch (e) { return false; } }
+
+  AIM.show = function (on) {
+    var b = document.getElementById ? document.getElementById('aimCancel') : null;
+    if (!b || !b.classList) return;
+    b.classList[on ? 'add' : 'remove']('show');
+    if (!on) b.classList.remove('on');
+  };
+  AIM.begin = function (slot, ev, via) {
+    var g = Gd(), p = pl();
+    if (!g || !p || g.dlg || g.cut || g.paused) return false;
+    var id = g.slots ? g.slots[slot] : null;
+    if (!id) { OW.toast('장착된 스킬이 없습니다', 'bad'); return false; }
+    var node = OW.findNode ? OW.findNode(id) : null;
+    if (!node || !node.skill) return false;
+    var s = node.skill;
+    var mode = V.aimModeOf(s);
+    if (!mode) return false;
+    if (p.skCd && p.skCd[slot] > 0) return false;      /* 쿨다운 중엔 조준 진입 안 함 */
+    if (p.mp < (s.mp || 0)) { OW.toast('MP가 부족합니다', 'bad'); return false; }
+    AIM.on = true; AIM.slot = slot; AIM.id = id; AIM.node = node; AIM.s = s;
+    AIM.info = V.aimInfo(s); AIM.via = via || 'touch';
+    AIM.cancel = false; AIM.dragLen = 0; AIM.t = 0;
+    AIM.pid = ev && ev.pointerId !== undefined ? ev.pointerId : null;
+    if (ev) { AIM.downX = ev.clientX; AIM.downY = ev.clientY; AIM.curX = ev.clientX; AIM.curY = ev.clientY; }
+    /* 초기 조준값 — 현 방향/적 */
+    var auto = V.autoAim(s, p);
+    AIM.ang = auto.ang; AIM.wx = auto.x; AIM.wy = auto.y;
+    if (AIM.via === 'key') { AIM.ang = OW.aimAngle(); }
+    AIM.show(true);
+    var btn = document.getElementById && document.getElementById('btnSkill' + (slot === 0 ? '' : (slot + 1)));
+    if (btn && btn.classList) btn.classList.add('aiming');
+    OW.sfx('ui');
+    return true;
+  };
+  AIM.move = function (ev) {
+    if (!AIM.on) return;
+    var p = pl(); if (!p) return;
+    AIM.curX = ev.clientX; AIM.curY = ev.clientY;
+    var dx = ev.clientX - AIM.downX, dy = ev.clientY - AIM.downY;
+    if (rotOn()) { var t = dx; dx = dy; dy = -t; }
+    var len = Math.sqrt(dx * dx + dy * dy);
+    AIM.dragLen = len;
+    var info = AIM.info || V.aimInfo(AIM.s);
+    var hasDir = len >= DRAG_MIN;
+    if (hasDir) AIM.ang = Math.atan2(dy, dx);
+    /* 짧은 탭이면 자동 조준(가장 가까운 적/바라보는 방향) */
+    var auto = V.autoAim(AIM.s, p);
+    if (!hasDir) { AIM.ang = auto.ang; }
+    AIM.dist01 = cl((len - DRAG_MIN) / (DRAG_FULL - DRAG_MIN), 0, 1);
+    if (info.mode === 'point') {
+      var rng = info.range || 300;
+      var d = hasDir ? Math.max(0.18, AIM.dist01) * rng : Math.min(rng, 170);
+      AIM.wx = p.x + Math.cos(AIM.ang) * d;
+      AIM.wy = p.y + Math.sin(AIM.ang) * d;
+    } else {
+      var ln = info.len || 240;
+      AIM.wx = p.x + Math.cos(AIM.ang) * ln;
+      AIM.wy = p.y + Math.sin(AIM.ang) * ln;
+    }
+    /* 캐릭터도 조준 방향을 본다 */
+    if (OW.setAim) OW.setAim(AIM.ang);
+    /* 취소 배지 위인가 */
+    var b = document.getElementById ? document.getElementById('aimCancel') : null;
+    var over = false;
+    if (b && b.getBoundingClientRect) {
+      var r = b.getBoundingClientRect();
+      over = ev.clientX >= r.left - 18 && ev.clientX <= r.right + 18 && ev.clientY >= r.top - 18 && ev.clientY <= r.bottom + 18;
+    }
+    AIM.cancel = over;
+    if (b && b.classList) b.classList[over ? 'add' : 'remove']('on');
+  };
+  AIM.end = function () {
+    if (!AIM.on) return false;
+    var slot = AIM.slot, s = AIM.s, p = pl(), g = Gd();
+    var cancelled = !!AIM.cancel;
+    AIM.finish();
+    if (cancelled) { OW.toast('시전 취소', ''); return false; }
+    if (!p) return false;
+    /* 짧은 탭 → 가장 가까운 적(또는 바라보는 방향) */
+    var info = V.aimInfo(s);
+    var payload = { ang: AIM.ang, x: AIM.wx, y: AIM.wy, hasPoint: true };
+    if (AIM.dragLen < DRAG_MIN) {
+      var auto = V.autoAim(s, p);
+      payload.ang = auto.ang;
+      if (info.mode === 'point') {
+        var rng = info.range || 300;
+        var dist = auto.hasPoint ? Math.min(rng, Math.max(60, dst(p, { x: auto.x, y: auto.y }))) : Math.min(rng, 190);
+        payload.x = p.x + Math.cos(auto.ang) * dist;
+        payload.y = p.y + Math.sin(auto.ang) * dist;
+      }
+    }
+    if (OW.setAim) OW.setAim(payload.ang);
+    OW.useSkill(slot, false, payload);
+    return true;
+  };
+  AIM.cancelAim = function () {
+    if (!AIM.on) return false;
+    AIM.finish();
+    return true;
+  };
+  AIM.finish = function () {
+    var slot = AIM.slot;
+    var btn = document.getElementById && document.getElementById('btnSkill' + (slot === 0 ? '' : (slot + 1)));
+    if (btn && btn.classList) btn.classList.remove('aiming');
+    AIM.on = false; AIM.cancel = false; AIM.pid = null;
+    AIM.s = null; AIM.node = null; AIM.info = null;
+    AIM.show(false);
+  };
+  /* 키보드 조준 : 매 프레임 마우스 조준각을 따라간다 */
+  AIM.update = function (dt) {
+    if (!AIM.on) return;
+    AIM.t += dt;
+    if (AIM.via === 'key') {
+      var p = pl(); if (!p) return;
+      AIM.ang = OW.aimAngle();
+      var info = V.aimInfo(AIM.s);
+      var auto = V.autoAim(AIM.s, p);
+      if (info.mode === 'point') {
+        AIM.wx = p.x + Math.cos(AIM.ang) * (info.range || 300) * 0.7;
+        AIM.wy = p.y + Math.sin(AIM.ang) * (info.range || 300) * 0.7;
+      } else {
+        AIM.wx = p.x + Math.cos(AIM.ang) * (info.len || 240);
+        AIM.wy = p.y + Math.sin(AIM.ang) * (info.len || 240);
+      }
+    }
+  };
+  V.aimState = function () {
+    return { on: AIM.on, slot: AIM.slot, id: AIM.id, kind: AIM.s && AIM.s.kind, mode: AIM.info && AIM.info.mode,
+      ang: AIM.ang, wx: AIM.wx, wy: AIM.wy, cancel: AIM.cancel, drag: AIM.dragLen, via: AIM.via };
+  };
+})();
+
+/* =========================================================================
    v0.9 — ELITE : 에피소드별 고유 엘리트 몬스터 11종
    · 일반 몬스터와 함께 스폰, 리스폰 22~30초(일반 5~8초)
    · HP 약 3.4배 · ATK 약 1.5배 (에피소드 일반 몬스터 평균 대비)
@@ -13318,7 +15193,7 @@ V.TM = {"town":{"1":{"note":"메마른 붉은 땅 — 일러스트 픽셀 분석
       def: Math.round((2 + (lv - 1) * 0.45 + eq.def) * (1 + defPct / 100) * 10) / 10,
       crit: Math.min(75, C.crit + s.luk * 0.4 + eq.crit + critAdd),
       critDmg: 1.7 + (p.critDmg + setPct.critDmgPct) / 100,
-      evade: Math.min(35, s.dex * 0.25 + p.evade),
+      evade: Math.min(55, s.dex * 0.25 + p.evade + ((bf && bf.evade) || 0)),
       move: C.speed * (1 + s.dex * 0.002 + movePct / 100),
       atkSpeed: 1 + s.dex * 0.006 + spdPct / 100,
       lifesteal: life, dr: Math.min(60, p.dr + setPct.dmgReduce), burn: p.burn,
@@ -13621,6 +15496,7 @@ V.TM = {"town":{"1":{"note":"메마른 붉은 땅 — 일러스트 픽셀 분석
     G.bwaves = []; G.flashFx = null;   /* v2.2 — 보스 확산 충격파 · 스킬 화면 플래시 */
     G.bossRoomCleared = 0;
     G.boss = null; G.bossFight = false; G.altarArmed = false;
+    if (OW.V27 && OW.V27.clear) { try { OW.V27.clear(); } catch (eVc) { } }   /* v2.7 — 장판·소환수 정리 */
     G.target = null; G.targetT = 0; G.lockTarget = null; G.lockT = 0;
     for (var i = 0; i < z.spawns.length; i++) spawnFrom(z.spawns[i]);
     /* v2.2 — 보관해 둔 미수령 보스 전리품 복원 */
@@ -13936,7 +15812,11 @@ V.TM = {"town":{"1":{"note":"메마른 붉은 땅 — 일러스트 픽셀 분석
     return { x: p.x + Math.cos(ang) * r * 0.92, y: p.y - 16 + Math.sin(ang) * r * 0.45 };
   };
   function spawnShot(x, y, vx, vy, dmg, friendly, kind, col, pierce, r) {
-    G.shots.push({ x: x, y: y, vx: vx, vy: vy, dmg: dmg, friendly: friendly, kind: kind, col: col, life: 1.6, pierce: pierce || 0, hits: {}, r: r || 4, t: 0, explode: false, rot: Math.atan2(vy, vx) });
+    var sh = { x: x, y: y, vx: vx, vy: vy, dmg: dmg, friendly: friendly, kind: kind, col: col, life: 1.6, pierce: pierce || 0, hits: {}, r: r || 4, t: 0, explode: false, rot: Math.atan2(vy, vx) };
+    G.shots.push(sh);
+    /* v2.7 — 유도 버프(추적자의 시선 / 비전 유도)가 켜져 있으면 이 탄에 호밍을 붙인다 */
+    if (friendly && OW.V27 && OW.V27.onShotSpawn) { try { OW.V27.onShotSpawn(sh); } catch (eH) { } }
+    return sh;
   }
 
   OW.spawnShot = function (x, y, vx, vy, dmg, friendly, kind, col, pierce, r) { return spawnShot(x, y, vx, vy, dmg, friendly, kind, col, pierce, r); };
@@ -14408,7 +16288,9 @@ V.TM = {"town":{"1":{"note":"메마른 붉은 땅 — 일러스트 픽셀 분석
     OW.save('exp');
   };
 
-  OW.useSkill = function (slot, free) {
+  /* v2.7 — slot: 스킬 슬롯 · free: MP/쿨 무시(테스트·세트효과) · aim: {ang,x,y,hasPoint}
+     aim 이 없으면(키보드 단발·QA·자동 시전) 가장 가까운 적/바라보는 방향으로 나간다. */
+  OW.useSkill = function (slot, free, aim) {
     var p = G.player; if (!p || G.dlg || G.paused || G.cut) return;
     slot = slot || 0;
     var id = G.slots[slot]; if (!id) { if (!free) OW.toast('장착된 스킬이 없습니다', 'bad'); return; }
@@ -14423,6 +16305,9 @@ V.TM = {"town":{"1":{"note":"메마른 붉은 땅 — 일러스트 픽셀 분석
     var cdrMul = 1 - (st.cdr || 0) / 100;
     if (!free) { p.mp -= s.mp; p.skCd[slot] = s.cd * (OW.SKILL_CD_MUL || 1) * cdrMul; }
     p.anim = 'cast'; p.f = 0; p.castT = 0.3; p.animT = 0;
+    /* v2.7 — 조준 지점이 오면 그 방향을 바라본다 */
+    var aimAng = (aim && typeof aim.ang === 'number') ? aim.ang : OW.aimAngle();
+    if (aim && typeof aim.ang === 'number') { p.aim = aimAng; G.aim = aimAng; }
     /* v2.1 — 세트 「영겁의 회랑」: 30초에 1회 모든 스킬 1회 추가 시전 */
     if (!free && OW.hasUnique && OW.hasUnique(st.setUniques, 'eternalHourglass') && !(p.hourCd > 0)) {
       p.hourCd = 30;
@@ -14440,14 +16325,28 @@ V.TM = {"town":{"1":{"note":"메마른 붉은 땅 — 일러스트 픽셀 분석
       G.fx.push({ k: 'crack', x: p.x + Math.cos(p.aim) * 34, y: p.y + 2, t: 0, life: 0.5, col: fcol, r: 40, a: p.aim });
     }
     OW.sfx('skill');
-    if (OW.FXC) OW.FXC.skillCast(p, OW.aimAngle(), id, fcol);
-    var ang = OW.aimAngle();
+    if (OW.FXC) OW.FXC.skillCast(p, aimAng, id, fcol);
+    var ang = aimAng;
     var dmg = st.atk * (s.mult || 1) * (1 + (lvl - 1) * 0.12) * comboBonus() * (OW.skillPower ? OW.skillPower(s) : 1);
+    /* v2.7 검증·디버깅용 — 마지막 시전의 계산값 */
+    OW.lastSkillCast = { id: id, name: node.name, kind: s.kind, atk: st.atk, mult: s.mult, lvl: lvl, dmg: dmg, ang: ang };
+    if (!isFinite(dmg)) OW.lastSkillDmgBad = OW.lastSkillCast;
     /* v2.2 — 스킬 전용 대형 연출(마법진·난무·유성우·화면 진동 등) */
     if (OW.FXC && OW.FXC.skillStrike) {
       try { OW.FXC.skillStrike(id, s, p, ang, dmg, G.cls); } catch (eS) { }
     }
-    if (s.kind === 'nova') {
+    /* v2.7 — 신규 기믹(장판·다단·CC·DoT·소환·덫·유도·부메랑)은 OW.V27 이 처리한다 */
+    var v27aim = aim || null;
+    if (!v27aim && OW.V27 && OW.V27.aimModeOf && OW.V27.aimModeOf(s)) {
+      v27aim = OW.V27.autoAim(s, p);
+    }
+    if (v27aim && typeof v27aim.ang === 'number') { ang = v27aim.ang; p.aim = ang; G.aim = ang; }
+    var v27ctx = { node: node, s: s, lvl: lvl, atk: st.atk, dmg: dmg, ang: ang, point: v27aim, free: !!free };
+    var v27done = false;
+    if (OW.V27 && OW.V27.cast) { try { v27done = !!OW.V27.cast(v27ctx); } catch (eV) { OW.lastSkillError = String(eV && eV.stack || eV); } }
+    if (v27done) {
+      /* 처리됨 */
+    } else if (s.kind === 'nova') {
       G.fx.push({ k: 'nova', x: p.x, y: p.y - 10, t: 0, life: 0.45, col: s.col, r: s.r });
       G.fx.push({ k: 'shock', x: p.x, y: p.y - 10, t: 0, life: 0.4, col: s.col, r: s.r * 0.95 });
       G.cam.shake = Math.max(G.cam.shake, 6.5);
@@ -14542,7 +16441,7 @@ V.TM = {"town":{"1":{"note":"메마른 붉은 땅 — 일러스트 픽셀 분석
       G.fx.push({ k: 'heal', x: p.x, y: p.y, t: 0, life: 0.8 });
       OW.toast('HP 회복', 'gold');
     } else if (s.kind === 'buff') {
-      p.buff = { name: node.name, atkPct: s.atkPct || 0, defPct: s.defPct || 0, spdPct: s.spdPct || 0, crit: s.crit || 0, movePct: s.movePct || 0, t: s.dur || 10, dur: s.dur || 10, col: s.col };
+      p.buff = { name: node.name, atkPct: s.atkPct || 0, defPct: s.defPct || 0, spdPct: s.spdPct || 0, crit: s.crit || 0, movePct: s.movePct || 0, evade: s.evade || 0, homing: s.homing || null, t: s.dur || 10, dur: s.dur || 10, col: s.col };
       G.fx.push({ k: 'buff', x: p.x, y: p.y, t: 0, life: 0.8, col: s.col });
       G.fx.push({ k: 'shock', x: p.x, y: p.y - 10, t: 0, life: 0.5, col: s.col, r: 40 });
       OW.sfx('buff');
@@ -15134,6 +17033,9 @@ V.TM = {"town":{"1":{"note":"메마른 붉은 땅 — 일러스트 픽셀 분석
     OW.respawnMonsters(dt);
     updateEnemies(dt, st);
     updateShots(dt);
+    /* v2.7 — 스킬 장판·소환수·덫·유도탄·조준 상태 */
+    if (OW.V27 && OW.V27.step) { try { OW.V27.step(dt); } catch (eV27) { OW.lastV27Error = String(eV27 && eV27.stack || eV27); } }
+    if (OW.AIM && OW.AIM.update) { try { OW.AIM.update(dt); } catch (eAim) { } }
     updateDrops(dt);
     updateFx(dt);
     G.comboT -= dt; if (G.comboT <= 0) G.combo = 0;
@@ -15180,6 +17082,19 @@ V.TM = {"town":{"1":{"note":"메마른 붉은 땅 — 일러스트 픽셀 분석
         e.burnAcc = (e.burnAcc || 0) + dt;
         if (e.burnAcc > 0.7) { e.burnAcc = 0; OW.dealDamage(e, e.burn, e.x, e.y, true); }
       }
+      /* v2.7 — 맹독(poison) · 출혈(bleed) 지속 피해, 속박(root) 이동 정지 */
+      if (e.poisonT > 0) {
+        e.poisonT -= dt;
+        e.poisonAcc = (e.poisonAcc || 0) + dt;
+        if (e.poisonAcc > 0.8) { e.poisonAcc = 0; OW.dealDamage(e, e.poison || 1, e.x, e.y, true); }
+        if (Math.random() < dt * 3) G.fx.push({ k: 'spark', x: e.x + OW.rand(-8, 8), y: e.y - 12 - OW.rand(0, 8), t: 0, life: 0.3, col: '#8fe07a', n: 2, a: OW.rand(0, 6.28) });
+      }
+      if (e.bleedT > 0) {
+        e.bleedT -= dt;
+        e.bleedAcc = (e.bleedAcc || 0) + dt;
+        if (e.bleedAcc > 0.6) { e.bleedAcc = 0; OW.dealDamage(e, e.bleed || 1, e.x, e.y, true); }
+      }
+      if (e.root > 0) e.root -= dt;
       if (e.slow > 0) e.slow -= dt;
       e.flash = Math.max(0, e.flash - dt);
       e.stun = Math.max(0, e.stun - dt);
@@ -15189,6 +17104,7 @@ V.TM = {"town":{"1":{"note":"메마른 붉은 땅 — 일러스트 픽셀 분석
       var ux = dx / d, uy = dy / d;
       var aggro = (m.ai === 'wraith' || m.ai === 'caster' ? 250 : 190) * (OW.DIFF.mobAggro || 1);
       var speed = m.spd * (e.slow > 0 ? 0.45 : 1);
+      if (e.root > 0) speed = 0;                 /* v2.7 — 빙결/속박 : 이동 불가 */
       e.x += e.kx * dt; e.y += e.ky * dt;
       e.kx *= 0.82; e.ky *= 0.82;
       if (e.x < 12) e.x = 12; if (e.y < 12) e.y = 12;
@@ -15229,6 +17145,7 @@ V.TM = {"town":{"1":{"note":"메마른 붉은 땅 — 일러스트 픽셀 분석
           if (e.attackKind === 'shoot') G.fx.push({ k: 'tele', x: p.x, y: p.y, t: 0, life: e.wind, r: 26, col: '#a05aff' });
         }
       } else {
+        if (e.root > 0) continue;                /* v2.7 — 속박 중엔 배회도 멈춘다 */
         if (!e.wt || e.wt <= 0) { e.wt = 1 + Math.random() * 2; e.wvx = OW.rand(-1, 1); e.wvy = OW.rand(-1, 1); }
         e.wt -= dt;
         e.x += e.wvx * 12 * dt; e.y += e.wvy * 12 * dt;
@@ -15492,6 +17409,8 @@ V.TM = {"town":{"1":{"note":"메마른 붉은 땅 — 일러스트 픽셀 분석
     for (var i = G.shots.length - 1; i >= 0; i--) {
       var s = G.shots[i];
       if (!s) continue;
+      /* v2.7 — 유도탄은 매 프레임 목표를 향해 속도 벡터를 꺾는다 */
+      if (s.homing && OW.V27 && OW.V27.stepShot) { try { OW.V27.stepShot(s, dt); } catch (eSt) { } }
       s.x += s.vx * dt; s.y += s.vy * dt; s.t += dt; s.life -= dt;
       if (s.kind === 'arrow') s.rot = Math.atan2(s.vy, s.vx);
       if (s.life <= 0) { dropShot(s); continue; }
@@ -15613,7 +17532,7 @@ V.TM = {"town":{"1":{"note":"메마른 붉은 땅 — 일러스트 픽셀 분석
     }
     for (i = G.fx.length - 1; i >= 0; i--) {
       var r = G.fx[i];
-      if (r.k === 'rain' && !r.done && r.t > 0.2) {
+      if (r.k === 'rain' && !r.done && r.t > 0.2 && isFinite(r.dmg) && r.dmg > 0) {
         r.done = true;
         for (var j = 0; j < G.enemies.length; j++) {
           var e = G.enemies[j]; if (e.dead) continue;
@@ -17036,12 +18955,73 @@ V.TM = {"town":{"1":{"note":"메마른 붉은 땅 — 일러스트 픽셀 분석
   }
 
   /* ---------------------------------------------------------------- actions */
+  /* v2.7 — 스킬 버튼: 홀드-조준-릴리즈
+     · 버프/회복은 예전처럼 누르는 순간 발동
+     · 공격·지정형 액티브는 누르면 조준 상태로 들어가고, 손을 떼면 발사된다. */
+  var SKILL_KEYS = ['skill', 'skill2', 'skill3', 'skill4'];
+  function skillOfSlot(slot) {
+    var g = OW.G;
+    var id = g.slots ? g.slots[slot] : null;
+    if (!id) return null;
+    var node = OW.findNode ? OW.findNode(id) : null;
+    if (!node || !node.skill) return null;
+    return { id: id, node: node, s: node.skill };
+  }
+  OW.skillOfSlot = skillOfSlot;
+  function bindSkillButton(b, slot) {
+    var key = SKILL_KEYS[slot];
+    var pid = null;
+    function ownsAim() { return !!(OW.AIM && OW.AIM.on && OW.AIM.slot === slot); }
+    b.addEventListener('pointerdown', function (e) {
+      e.preventDefault(); e.stopPropagation();
+      OW.initAudio();
+      if (G.cut) { OW.cutNext(); return; }
+      if (G.dlg) return;
+      var sk = skillOfSlot(slot);
+      var mode = (sk && OW.V27 && OW.V27.aimModeOf) ? OW.V27.aimModeOf(sk.s) : null;
+      if (!sk || !mode) {
+        /* 즉시 발동(버프·회복) 또는 빈 슬롯 안내 */
+        doAction(key);
+        b.classList.add('down');
+        setTimeout(function () { b.classList.remove('down'); }, 120);
+        return;
+      }
+      OW.AIM.begin(slot, e, 'touch');
+      if (OW.AIM.on) {
+        pid = e.pointerId !== undefined ? e.pointerId : null;
+        if (pid !== null) { try { b.setPointerCapture(pid); } catch (er) { } }
+        UI.suppressClick = Date.now() + 200;
+      }
+    });
+    b.addEventListener('pointermove', function (e) {
+      if (!ownsAim()) return;
+      e.preventDefault();
+      OW.AIM.move(e);
+    });
+    b.addEventListener('pointerup', function (e) {
+      b.classList.remove('down');
+      if (!ownsAim()) return;
+      OW.AIM.end();
+      pid = null;
+    });
+    b.addEventListener('pointercancel', function () {
+      b.classList.remove('down');
+      if (ownsAim()) OW.AIM.cancelAim();
+      pid = null;
+    });
+    b.addEventListener('lostpointercapture', function () {
+      if (ownsAim()) OW.AIM.cancelAim();
+      pid = null;
+    });
+  }
   function bindActions() {
     var acts = document.querySelectorAll('.act');
     for (var i = 0; i < acts.length; i++) {
       (function (b) {
         var k = b.getAttribute('data-k');
         if (k === 'attack') return; // 공격 버튼은 bindAimInput이 처리
+        var slot = SKILL_KEYS.indexOf(k);
+        if (slot >= 0) { bindSkillButton(b, slot); return; }
         b.addEventListener('pointerdown', function (e) {
           e.preventDefault(); e.stopPropagation();
           OW.initAudio();
@@ -17069,7 +19049,10 @@ V.TM = {"town":{"1":{"note":"메마른 붉은 땅 — 일러스트 픽셀 분석
 
   function bindKeys() {
     window.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape') { if (G.cut) { OW.cutSkip(); return; } if (G.dlg) closeDlg(); else closeAll(); return; }
+      if (e.key === 'Escape') {
+        if (OW.AIM && OW.AIM.on) { OW.AIM.cancelAim(); return; }
+        if (G.cut) { OW.cutSkip(); return; } if (G.dlg) closeDlg(); else closeAll(); return;
+      }
       if (G.cut && (e.key === 'Enter' || e.key === ' ')) { OW.cutNext(); return; }
       if (el('title') && el('title').classList.contains('show')) return;
       var k = e.key.toLowerCase();
@@ -17079,10 +19062,16 @@ V.TM = {"town":{"1":{"note":"메마른 붉은 땅 — 일러스트 픽셀 분석
       else if (k === 'd' || e.key === 'ArrowRight') G.joy.x = 1;
       else if (k === 'j' || e.key === ' ') { e.preventDefault(); if (!e.repeat) OW.setAtkHold(true); }
       else if (k === 'k' || e.key === 'Shift') doAction('dash');
-      else if (k === 'l') doAction('skill');
-      else if (k === 'u') doAction('skill2');
-      else if (k === 'i') doAction('skill3');
-      else if (k === 'o') doAction('skill4');
+      /* v2.7 — L/U/I/O : 누르고 있는 동안 조준, 떼면 발사 */
+      else if (k === 'l' || k === 'u' || k === 'i' || k === 'o') {
+        e.preventDefault();
+        if (e.repeat) return;
+        var slotK = k === 'l' ? 0 : (k === 'u' ? 1 : (k === 'i' ? 2 : 3));
+        var sk2 = skillOfSlot(slotK);
+        var mode2 = (sk2 && OW.V27 && OW.V27.aimModeOf) ? OW.V27.aimModeOf(sk2.s) : null;
+        if (!sk2 || !mode2) { doAction(SKILL_KEYS[slotK]); return; }
+        OW.AIM.begin(slotK, null, 'key');
+      }
       else if (k === 'e') doAction('interact');
       else if (k === 'p') doAction('potion');
       else if (k === 'm') { G.muted = !G.muted; updateSoundIcon(); OW.save('mute'); }
@@ -17095,6 +19084,8 @@ V.TM = {"town":{"1":{"note":"메마른 붉은 땅 — 일러스트 픽셀 분석
     window.addEventListener('keyup', function (e) {
       var k = e.key.toLowerCase();
       if (k === 'j' || e.key === ' ') OW.setAtkHold(false);
+      /* v2.7 — 조준 중 키를 떼면 그 방향으로 발사 */
+      if ((k === 'l' || k === 'u' || k === 'i' || k === 'o') && OW.AIM && OW.AIM.on && OW.AIM.via === 'key') OW.AIM.end();
       if (k === 'w' || e.key === 'ArrowUp') G.joy.y = 0;
       if (k === 's' || e.key === 'ArrowDown') G.joy.y = 0;
       if (k === 'a' || e.key === 'ArrowLeft') G.joy.x = 0;
@@ -19309,7 +21300,7 @@ V.TM = {"town":{"1":{"note":"메마른 붉은 땅 — 일러스트 픽셀 분석
     c.globalAlpha = 1;
     text('화면을 탭하세요', cx, ty + bh + 24, 13.5, 'rgba(206,196,176,0.78)', 'center', { w: 500 });
 
-    text('v2.6 · 황무지에서 별의 끝까지', cx, f.VH - (land ? 18 : 26), 12, 'rgba(170,164,150,0.72)', 'center', { w: 500 });
+    text('v2.7 · 스킬 기믹·조준 · 유도탄', cx, f.VH - (land ? 18 : 26), 12, 'rgba(170,164,150,0.72)', 'center', { w: 500 });
 
     end();
     region(0, 0, f.VW, f.VH, function () {
@@ -19347,7 +21338,7 @@ V.TM = {"town":{"1":{"note":"메마른 붉은 땅 — 일러스트 픽셀 분석
       }, false, '5개 슬롯 · 새 모험 · 이어하기');
       button(bx, 202, bw, 64, '설정', 'ghost', function () { M.openSettings(); }, false, '사운드 · 진동 · 자동타겟 · 화면회전');
       button(bx, 274, bw, 56, '조작 안내', 'ghost', function () { M.openHelp(); }, false, '터치 · 조이스틱 · 스킬');
-      text('v2.6 · THEMED ILLUSTRATED MAPS · 4 CLASS · 11 SETS', 450, f.VH - 16, 11.5, 'rgba(150,146,134,0.66)', 'center', { w: 500 });
+      text('v2.7 · SKILL GIMMICKS · AIM & HOMING · 4 CLASS', 450, f.VH - 16, 11.5, 'rgba(150,146,134,0.66)', 'center', { w: 500 });
     } else {
       var cx = f.VW / 2;
       text('여명의 대륙', cx, 116, 42, 'rgba(0,0,0,0.55)', 'center', { f: 'disp', w: 700 });
@@ -19367,7 +21358,7 @@ V.TM = {"town":{"1":{"note":"메마른 붉은 땅 — 일러스트 픽셀 분석
       }, false, '5개 슬롯 · 새 모험 · 이어하기');
       button(bx2, 410, bw2, 66, '설정', 'ghost', function () { M.openSettings(); }, false, '사운드 · 진동 · 자동타겟 · 화면회전');
       button(bx2, 488, bw2, 58, '조작 안내', 'ghost', function () { M.openHelp(); }, false, '터치 · 조이스틱 · 스킬');
-      text('v2.6 · THEMED MAPS · 4 CLASS · 11 SETS', cx, f.VH - 22, 11.5, 'rgba(150,146,134,0.66)', 'center', { w: 500 });
+      text('v2.7 · SKILLS · AIM & HOMING · 4 CLASS', cx, f.VH - 22, 11.5, 'rgba(150,146,134,0.66)', 'center', { w: 500 });
     }
 
     /* 움직이는 불티 */
@@ -19611,7 +21602,7 @@ V.TM = {"town":{"1":{"note":"메마른 붉은 땅 — 일러스트 픽셀 분석
       }
       var by = y0 + 5 * (ch + gap) + 6;
       button(18, by, 240, 38, '조작 안내 보기', 'ghost', function () { M.openHelp(); });
-      text('v2.6 · THEMED ILLUSTRATED MAPS · 4 CLASS · 11 SETS', f.VW - 20, by + 20, 11.5, 'rgba(150,146,134,0.66)', 'right', { w: 500 });
+      text('v2.7 · SKILL GIMMICKS · AIM & HOMING · 4 CLASS', f.VW - 20, by + 20, 11.5, 'rgba(150,146,134,0.66)', 'right', { w: 500 });
     } else {
       var cx = f.VW / 2;
       sectionTitle('캐릭터 선택', '5 SAVE SLOTS', cx, 88, 'center');
@@ -21814,10 +23805,14 @@ V.TM = {"town":{"1":{"note":"메마른 붉은 땅 — 일러스트 픽셀 분석
     layoutDropLabels();
     for (var di = 0; di < G.drops.length; di++) list.push({ y: G.drops[di].y, kind: 'drop', o: G.drops[di] });
     list.push({ y: G.player.y, kind: 'player', o: G.player });
+    /* v2.7 — 소환수(사냥매·화염 정령·그림자 분신)도 같은 깊이 정렬에 넣는다 */
+    if (OW.V27 && OW.V27.petsForDraw) { try { list = list.concat(OW.V27.petsForDraw()); } catch (eVp) { } }
     list.sort(function (a, b) { return a.y - b.y; });
 
     /* v2.1 — OW.FXC 지면 레이어(균열·마법진·링·파편)는 캐릭터보다 먼저 깔아 발밑을 가리지 않게 한다 */
     if (OW.FXC && OW.FXC.drawGround) { ctx.save(); try { OW.FXC.drawGround(ctx); } catch (e) { } ctx.restore(); }
+    /* v2.7 — 스킬 지속 장판·설치형 덫 (캐릭터 아래) */
+    if (OW.V27 && OW.V27.drawGround) { ctx.save(); try { OW.V27.drawGround(ctx); } catch (eVg) { } ctx.restore(); }
 
     ctx.fillStyle = 'rgba(0,0,0,0.22)';
     for (var si = 0; si < list.length; si++) {
@@ -21836,12 +23831,15 @@ V.TM = {"town":{"1":{"note":"메마른 붉은 땅 — 일러스트 픽셀 분석
       else if (it.kind === 'boss') drawBossObj(it.o);
       else if (it.kind === 'drop') drawDrop(it.o);
       else if (it.kind === 'player') drawPlayer(it.o);
+      else if (it.kind === 'pet' && OW.V27 && OW.V27.drawPet) { try { OW.V27.drawPet(ctx, it.o); } catch (eVd) { } }
     }
 
     drawFx(false);
     drawFx(true);
     drawParts();
     drawNums();
+    /* v2.7 — 광선·유도탄·부메랑 궤적 */
+    if (OW.V27 && OW.V27.drawAir) { ctx.save(); try { OW.V27.drawAir(ctx); } catch (eVa) { } ctx.restore(); }
     // 조명
     for (var lp = 0; lp < z.props.length; lp++) {
       var pp = z.props[lp];
@@ -21865,6 +23863,8 @@ V.TM = {"town":{"1":{"note":"메마른 붉은 땅 — 일러스트 픽셀 분석
     drawAmbient(vw, vh, time);
     drawWeather(vw, vh, time);
     drawAimGuide();
+    /* v2.7 — 스킬 조준 인디케이터 (캐릭터·이펙트 위) */
+    if (OW.V27 && OW.V27.drawAim) { ctx.save(); try { OW.V27.drawAim(ctx); } catch (eVaim) { } ctx.restore(); }
     if (G.nearest) {
       var tgt = G.nearest.obj;
       ctx.strokeStyle = 'rgba(255,232,160,0.75)';
