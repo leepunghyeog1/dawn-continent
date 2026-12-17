@@ -51,7 +51,10 @@
 html,body{
   margin:0; padding:0; width:100%; height:100%; background:#04060a; color:var(--text);
   font-family:var(--font); font-size:14px; line-height:1.45; overflow:hidden;
-  overscroll-behavior:none; touch-action:none; font-weight:500;
+  /* v2.6 — 모달 스크롤은 브라우저 네이티브로 처리한다. 예전 touch-action:none 이
+     모든 터치 스크롤을 막아 커스텀 드래그가 대신했고, 그 드래그가 회전 모드에서
+     반대로 굴렀다. 지금은 팬이 필요한 컨테이너에만 touch-action 을 지정한다. */
+  overscroll-behavior:none; touch-action:manipulation; font-weight:500;
   letter-spacing:-0.01em;
   -webkit-user-select:none; user-select:none; -webkit-touch-callout:none;
   -webkit-tap-highlight-color:transparent;
@@ -63,7 +66,7 @@ canvas{ display:block; }
 body.rot #rot{ width:100vh; height:100vw; width:100dvh; height:100dvw; transform:translateX(100vw) rotate(90deg); }
 body.rot #rot{ transform:translateX(100dvw) rotate(90deg); }
 #game{ position:absolute; inset:0; overflow:hidden; background:#070a10; }
-#cv{ position:absolute; inset:0; width:100%; height:100%; image-rendering:pixelated; z-index:0; }
+#cv{ position:absolute; inset:0; width:100%; height:100%; image-rendering:pixelated; z-index:0; touch-action:none; }
 .safeProbe{ position:absolute; width:0; height:0; visibility:hidden; pointer-events:none;
   padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px); }
 
@@ -353,7 +356,15 @@ body.rot #rot{ transform:translateX(100dvw) rotate(90deg); }
   border:1px solid #8d4356; color:#ffd9df; border-radius:7px; font-family:var(--font); font-size:17px; font-weight:700; cursor:pointer;
   display:flex; align-items:center; justify-content:center; box-shadow:0 2px 0 rgba(4,6,10,.9), inset 0 1px 0 rgba(255,255,255,.12); }
 .sheet header .x:active{ transform:translateY(2px); }
-.sheet .body{ padding:10px 13px 16px; overflow-y:auto; -webkit-overflow-scrolling:touch; touch-action:none; }
+.sheet .body{ padding:10px 13px 16px; overflow-y:auto; overflow-x:hidden; -webkit-overflow-scrolling:touch;
+  touch-action:pan-y; overscroll-behavior:contain; scrollbar-width:thin;
+  scrollbar-color:#4d5a72 #10141c; }
+.sheet .body::-webkit-scrollbar{ width:9px; }
+.sheet .body::-webkit-scrollbar-track{ background:#10141c; border-radius:5px; }
+.sheet .body::-webkit-scrollbar-thumb{ background:linear-gradient(180deg,#5a6a84,#3d4860); border-radius:5px; }
+/* v2.6 — 90° 회전 화면(body.rot)에서는 브라우저의 터치 스크롤이 동작하지 않는다.
+   이 때만 JS 포인터 드래그가 스크롤을 맡으므로 네이티브 팬을 끕다. */
+body.rot .sheet .body, body.rot .wmScroll{ touch-action:none; }
 .tabs{ display:flex; gap:5px; padding:9px 11px 0; flex-wrap:wrap; }
 .tab{ font-family:var(--font); font-size:14px; font-weight:700; color:#c4ccda; background:linear-gradient(180deg,#28313f,#141922);
   border:1px solid #3c485c; border-bottom:0; border-radius:7px 7px 0 0; padding:8px 12px 7px; cursor:pointer; letter-spacing:-.01em;
@@ -384,7 +395,7 @@ body.rot #rot{ transform:translateX(100dvw) rotate(90deg); }
   font-family:var(--font); font-size:10px; font-weight:800; line-height:14px; text-align:center; color:#0b1208;
   background:linear-gradient(180deg,#b8f08a,#4fae32); border:1px solid #1e3a10; border-radius:4px;
   text-shadow:0 1px 0 rgba(255,255,255,.4); box-shadow:0 0 6px rgba(120,240,120,.5); }
-.slots{ display:grid; grid-template-columns:repeat(10,1fr); gap:5px; }
+.slots{ display:grid; grid-template-columns:repeat(auto-fill,minmax(48px,1fr)); gap:5px; }
 .slots10{ grid-template-columns:repeat(5,1fr); gap:6px; }
 .slot{ position:relative; aspect-ratio:1/1; border-radius:6px; background:linear-gradient(180deg,#1b2230,#111621);
   border:1px solid #344054; box-shadow:inset 0 1px 0 rgba(255,255,255,.06); display:flex; align-items:center; justify-content:center;
@@ -474,9 +485,18 @@ body.rot #rot{ transform:translateX(100dvw) rotate(90deg); }
 .keys b{ font-family:var(--font); font-size:12.5px; font-weight:800; color:#ffdf9e; background:#1a150c; border:1px solid #4a3d22; padding:2px 7px; text-align:center; border-radius:4px; }
 
 /* 스크롤 영역 */
-.gridScroll{ max-height:min(54vh,340px); overflow-y:auto; overflow-x:hidden; touch-action:none; -webkit-overflow-scrolling:touch; padding-right:3px; }
-.gridScroll::-webkit-scrollbar{ width:8px; }
-.gridScroll::-webkit-scrollbar-thumb{ background:#4d5a72; border-radius:4px; }
+.gridScroll{ max-height:none; overflow:visible; padding-right:0; }
+
+/* 퀘스트 아이템(가방 전용 목록) */
+.qitemRow{ display:flex; align-items:center; gap:9px; padding:8px 10px; margin-bottom:6px; cursor:pointer;
+  border:1px solid #3f4a3a; border-left:3px solid #8ad04a; border-radius:6px;
+  background:linear-gradient(180deg,rgba(32,44,30,.72),rgba(14,20,14,.82)); }
+.qitemRow canvas{ width:30px; height:30px; image-rendering:pixelated; flex:0 0 auto; }
+.qitemRow .nm{ flex:1 1 auto; min-width:0; }
+.qitemRow .nm b{ display:block; font-size:14.5px; font-weight:700; }
+.qitemRow .nm span{ display:block; font-size:12.5px; color:#a2abba; line-height:1.35; }
+.qitemRow .qcnt{ font-family:var(--font); font-size:13px; font-weight:800; color:#f2ecdb; font-variant-numeric:tabular-nums; }
+.qitemRow .qiGo{ flex:0 0 auto; font-size:12.5px; font-weight:700; color:#9fc8e8; }
 
 /* 상점 */
 .shopRow{ display:flex; align-items:center; gap:10px; padding:8px 10px; margin-bottom:6px; border:1px solid #333e50; border-radius:6px;
@@ -499,21 +519,15 @@ body.rot #rot{ transform:translateX(100dvw) rotate(90deg); }
 
 /* 스킬트리 */
 .skillTreeBox{ position:relative; padding:4px 0 2px; }
-.stScroll{ overflow-x:auto; overflow-y:hidden; -webkit-overflow-scrolling:touch; touch-action:pan-x pan-y;
-  scrollbar-width:thin; scrollbar-color:#6a5a3a #10141c; position:relative; z-index:2; padding-bottom:2px; }
-.stScroll::-webkit-scrollbar{ height:9px; }
-.stScroll::-webkit-scrollbar-track{ background:#10141c; border-radius:5px; }
-.stScroll::-webkit-scrollbar-thumb{ background:linear-gradient(180deg,#a08a56,#6a5a3a); border-radius:5px; }
-.stInner{ position:relative; min-width:100%; width:max-content; padding-bottom:4px; }
-.stHint{ display:flex; align-items:center; gap:8px; margin:2px 0 7px; padding:6px 9px; border:1px dashed #3a4658; border-radius:5px;
-  font-size:12px; font-weight:600; color:#9fb0c8; background:rgba(16,22,32,.62); }
-.stHint .arrow{ color:var(--gold); letter-spacing:.12em; }
-.stBar{ position:relative; flex:1 1 auto; height:5px; border-radius:3px; background:#1b2230; overflow:hidden; min-width:44px; }
-.stBar i{ position:absolute; top:0; left:0; height:100%; width:30%; border-radius:3px;
-  background:linear-gradient(90deg,#8d7442,#c9a86a); transition:left .05s linear; }
-.skillLineCanvas{ position:absolute; left:0; top:0; pointer-events:none; z-index:1; opacity:.9; }
-.treeRow{ display:flex; gap:8px; justify-content:center; margin-bottom:10px; position:relative; z-index:2; }
-.node{ width:112px; padding:6px 5px 5px; border:1px solid #3a4658; border-radius:6px; text-align:center;
+/* v2.6 — 스킬트리: 가로 스크롤을 없애고 상하로만 흐른다. 노드는 시트 폭에 맞춰 자동 줄바꿈. */
+.stScroll{ overflow:visible; padding-bottom:0; position:relative; z-index:2; }
+.stInner{ position:relative; min-width:0; width:auto; padding-bottom:4px; }
+.stHint{ display:none; }
+.stBar{ display:none; }
+.skillLineCanvas{ display:none; }
+.treeRow{ display:grid; grid-template-columns:repeat(auto-fill,minmax(102px,1fr)); gap:6px; align-items:start;
+  margin-bottom:8px; position:relative; z-index:2; }
+.node{ width:auto; min-width:0; padding:6px 4px 5px; border:1px solid #3a4658; border-radius:6px; text-align:center;
   background:linear-gradient(180deg,#232c3a,#121722); cursor:pointer; }
 .node.on{ border-color:var(--gold2); box-shadow:0 0 12px rgba(201,168,106,.38); }
 .node.max{ border-color:var(--good); }
@@ -568,8 +582,8 @@ body.rot #rot{ transform:translateX(100dvw) rotate(90deg); }
 .warpRow span{ font-family:var(--font); font-size:12px; font-weight:700; color:#b09a6e; }
 .warpRow.cur{ border-color:var(--gold2); background:rgba(201,168,106,.12); }
 .hintBar{ font-size:12.5px; line-height:1.55; color:#a2abba; margin-top:5px; }
-/* v2.5 — 스킬트리 좌우 스크롤 안쪽 문단이 트리 폭에 끌려가 잘리지 않도록 시트 폭에 고정한다 */
-.stInner .hintBar{ width:calc(min(100vw,620px) - 44px); }
+/* v2.6 — 스킬트리 안내문은 이제 시트 폭 그대로 흐른다 */
+.stInner .hintBar{ width:auto; }
 
 /* ============================== 타이틀(DOM 폴백) ============================== */
 #title{ position:absolute; inset:0; z-index:25; display:none; pointer-events:none; background:transparent; }
@@ -730,7 +744,7 @@ body.rot #rot{ transform:translateX(100dvw) rotate(90deg); }
   .skillTreeBox{ display:grid; grid-template-columns:222px 1fr; column-gap:12px; align-items:start; }
   .kindTab{ padding:5px 9px; min-height:32px; font-size:12px; }
   .stScroll{ padding-bottom:0; }
-  .node{ width:104px; }
+  .node{ width:auto; }
   .sec{ margin-bottom:7px; }
   .sec h3{ margin-bottom:4px; padding-bottom:3px; font-size:13px; }
   .treeRow{ margin-bottom:6px; }
@@ -1009,7 +1023,7 @@ body.rot #rot{ transform:translateX(100dvw) rotate(90deg); }
         <button class="btn green" id="btnNew">새 모험 시작</button>
         <button class="btn" id="btnHelp">조작 안내</button>
       </div>
-      <div class="verLine">v2.5 · EP.1~11 · 4단계 전직 · 3타 콤보 · 세트 장비</div>
+      <div class="verLine">v2.6 · EP.1~11 · 4단계 전직 · 3타 콤보 · 세트 장비</div>
       <div class="hint2">몬스터를 직접 터치해 락온 · 공격 버튼을 누른 채 드래그해 360° 조준 · 연타로 1→2→3타 콤보</div>
     </div>
   </div>
@@ -10731,6 +10745,50 @@ OW.ART.V17_META = {"version":"v2.0","note":"여명의 대륙 정식 앱 v2.0 에
     for (var i = 0; i < OW.G.inv.length; i++) if (OW.G.inv[i].kind === kind) n++;
     return n;
   };
+  /* v2.6 — 퀘스트 아이템 아이콘 키(i게임 에셋 'con:q_venomsac' 등)와 소비 퀘스트 색인.
+     예전에는 아이콘 연결이 없어 가방에서 목걸이(pendant) 모양으로만 보였다. */
+  OW.QITEM_ICON = { qVenomSac: 'q_venomsac', qRuneShard: 'q_runeshard' };
+  OW.qitemIcon = function (kind) {
+    if (OW.QITEM_ICON[kind]) return OW.QITEM_ICON[kind];
+    var k = String(kind || '').replace(/^q/, '').toLowerCase();
+    return 'q_' + k;
+  };
+  /* 이 아이템을 목표로 쓰는 퀘스트들 */
+  OW.qitemQuests = function (kind) {
+    var out = [];
+    for (var i = 0; i < OW.QUESTS.length; i++) {
+      var q = OW.QUESTS[i];
+      for (var g = 0; g < q.goals.length; g++) if (q.goals[g].t === 'qitem' && q.goals[g].key === kind) { out.push(q); break; }
+    }
+    return out;
+  };
+  /* 지금 진행 중인 퀘스트가 이 아이템을 몇 개나 더 요구하는지(모르면 0) */
+  OW.qitemNeeded = function (kind) {
+    var need = 0;
+    for (var i = 0; i < OW.G.quests.act.length; i++) {
+      var st = OW.G.quests.act[i], q = OW.questById(st.id); if (!q) continue;
+      for (var g = 0; g < q.goals.length; g++) {
+        if (q.goals[g].t !== 'qitem' || q.goals[g].key !== kind) continue;
+        need += Math.max(0, q.goals[g].n - (st.prog[g] | 0));
+      }
+    }
+    return need;
+  };
+  /* 가방에 이만큼까지만 쌓이게 한다(최대 목표 3개 + 여유) */
+  OW.QITEM_CAP = 6;
+  /* 아직 드랍이 필요한가 — 끝난 퀘스트 전용이거나 이미 충분히 모았으면 떨어뜨리지 않는다 */
+  OW.qitemWanted = function (kind) {
+    if (OW.qitemObsolete(kind)) return false;
+    if (OW.invCount(kind) >= (OW.QITEM_CAP || 6)) return false;
+    return true;
+  };
+  /* 이 아이템을 쓰는 퀘스트를 모두 끝냈는가 — 그 뒤로는 드랍도 하지 않는다 */
+  OW.qitemObsolete = function (kind) {
+    var qs = OW.qitemQuests(kind);
+    if (!qs.length) return true;
+    for (var i = 0; i < qs.length; i++) if (!OW.G.quests.done[qs[i].id]) return false;
+    return true;
+  };
 
   /* --------------------------------------------------------------- quests */
   OW.QUESTS = [
@@ -14214,6 +14272,9 @@ V.TM = {"town":{"1":{"note":"메마른 붉은 땅 — 일러스트 픽셀 분석
     for (var qk in OW.QITEMS) {
       var qi = OW.QITEMS[qk];
       if (qi.from.indexOf(e.mob) < 0) continue;
+      /* v2.6 — 그 퀘스트를 이미 끝냈거나 상한만큼 모았으면 더 떨어뜨리지 않는다.
+         (예전에는 EP.1 부제 퀘스트를 끝낸 뒤에도 계속 떨어져 가방을 40칸까지 채웠다) */
+      if (OW.qitemWanted && !OW.qitemWanted(qk)) continue;
       if (Math.random() < qi.rate * (0.6 + st.drop * 0.4)) {
         var qit = OW.makeItem(qk, 1, 0, {}, 0);
         G.drops.push({ x: e.x + OW.rand(-8, 8), y: e.y, item: qit, t: 0, vy: -32, kind: 'item' });
@@ -15648,12 +15709,20 @@ V.TM = {"town":{"1":{"note":"메마른 붉은 땅 — 일러스트 픽셀 분석
     if (!OW.canTurnIn(q)) return { ok: false, why: '퀘스트 보고는 ' + OW.NPCS[q.giver].name + '에게 말을 걸어야 합니다' };
     G.quests.act = G.quests.act.filter(function (a) { return a.id !== id; });
     G.quests.done[id] = 1;
-    /* 퀘스트 아이템 납품 — 가방에서 실제로 사라진다 */
+    /* 퀘스트 아이템 납품 — 가방에서 실제로 사라진다.
+       v2.6 — 필요한 개수만 지우면 여분이 평생 남아 가방을 막았으므로 같은 종류는 모두 정리한다. */
     for (var gi = 0; gi < q.goals.length; gi++) {
       if (q.goals[gi].t !== 'qitem') continue;
-      var need = q.goals[gi].n;
+      var need = q.goals[gi].n, left = 0;
       for (var ii = G.inv.length - 1; ii >= 0 && need > 0; ii--) {
         if (G.inv[ii].kind === q.goals[gi].key) { G.inv.splice(ii, 1); need--; }
+      }
+      if (need <= 0) {
+        G.inv = G.inv.filter(function (x) {
+          if (x.kind === q.goals[gi].key) { left++; return false; }
+          return true;
+        });
+        if (left) OW.toast('퀘스트 아이템 정리 · ' + ((OW.QITEMS[q.goals[gi].key] || {}).name || '') + ' ' + left + '개', '');
       }
     }
     OW.gainExp(q.reward.exp || 0);
@@ -15716,8 +15785,11 @@ V.TM = {"town":{"1":{"note":"메마른 붉은 땅 — 일러스트 픽셀 분석
   /* v2.4 — 아이템 버리기(즉시 파괴). 장착 중·퀘스트 아이템은 보호한다. */
   OW.discard = function (uid) {
     var it = OW.itemOf(G, uid); if (!it) return { ok: false, why: '아이템 없음' };
-    if (OW.isQuestItem ? OW.isQuestItem(it) : (OW.KINDS[it.kind] || {}).slot === 'quest')
-      return { ok: false, why: '퀘스트 아이템은 버릴 수 없습니다' };
+    if (OW.isQuestItem ? OW.isQuestItem(it) : (OW.KINDS[it.kind] || {}).slot === 'quest') {
+      /* v2.6 — 진행 중인 퀘스트가 더 요구하지 않으면(이미 끝난 퀘스트 전용·여분) 버릴 수 있다 */
+      var qneed = OW.qitemNeeded ? OW.qitemNeeded(it.kind) : 0;
+      if (qneed > 0) return { ok: false, why: '진행 중인 퀘스트가 이 아이템을 ' + qneed + '개 더 요구합니다' };
+    }
     for (var s in G.equip) if (G.equip[s] === uid) return { ok: false, why: '장착 중인 아이템은 먼저 해제해야 합니다' };
     G.inv = G.inv.filter(function (i) { return i.u !== uid; });
     G.stash = G.stash.filter(function (i) { return i.u !== uid; });
@@ -16111,6 +16183,33 @@ V.TM = {"town":{"1":{"note":"메마른 붉은 땅 — 일러스트 픽셀 분석
     if (!it.ep) it.ep = OW.epFromLv(it.lv);
     return it;
   }
+  /* v2.6 — 세이브/가방 정규화.
+     · 이미 끝난 퀘스트에만 쓰이는 퀘스트 아이템(예: EP.1 부제 완료 후에도 떨어지던 독샘·비석) 제거
+     · 퀘스트 아이템 종류별 상한(OW.QITEM_CAP) 적용
+     · uid 누락/중복 복구, 정의에 없는 kind 제거 */
+  OW.normalizeInv = function () {
+    var res = { quest: 0, uid: 0, unknown: 0 };
+    var seen = {}, qn = {};
+    function walk(list, isStash) {
+      var keep = [];
+      for (var i = 0; i < list.length; i++) {
+        var it = list[i];
+        if (!it || !it.kind || !OW.KINDS[it.kind]) { res.unknown++; continue; }
+        if (!it.u || seen[it.u]) { it.u = OW.nextUid(); res.uid++; }
+        seen[it.u] = 1;
+        if (OW.isQuestItem(it)) {
+          if (OW.qitemObsolete(it.kind)) { res.quest++; continue; }
+          qn[it.kind] = (qn[it.kind] || 0) + 1;
+          if (qn[it.kind] > (OW.QITEM_CAP || 6)) { res.quest++; continue; }
+        }
+        keep.push(it);
+      }
+      return keep;
+    }
+    G.inv = walk(G.inv || [], false);
+    G.stash = walk(G.stash || [], true);
+    return res;
+  };
   OW.save = function (why) {
     G.lastSave = why || '';
     try {
@@ -16202,6 +16301,11 @@ V.TM = {"town":{"1":{"note":"메마른 붉은 땅 — 일러스트 픽셀 분석
       var mm = { iron: 'ore', leather: 'hide', mana: 'crystal', entCore: 'essence', golemCore: 'essence' };
       for (var mk in mm) { if (G.mats[mk]) { G.mats[mm[mk]] = (G.mats[mm[mk]] || 0) + G.mats[mk]; delete G.mats[mk]; } }
       G.quests = jget('q', { act: [], done: {} }) || { act: [], done: {} };
+      /* v2.6 — 저장 데이터 정규화(끝난 퀘스트의 잔여 아이템 정리 · uid 중복/누락 복구) */
+      try {
+        var nrm = OW.normalizeInv();
+        if (nrm && nrm.quest) OW.toast('퀘스트 아이템 ' + nrm.quest + '개 정리 (이미 끝난 퀘스트 전용)', 'gold');
+      } catch (eN) { }
       G.visited = jget('visited', { '1-0': 1 }) || { '1-0': 1 };
       G.cleared = jget('cleared', {}) || {};
       var launchN = OW.LAUNCH_EP || 3;
@@ -16878,9 +16982,13 @@ V.TM = {"town":{"1":{"note":"메마른 붉은 땅 — 일러스트 픽셀 분석
     game.addEventListener('pointerup', end, true);
     game.addEventListener('pointercancel', end, true);
     game.addEventListener('pointerleave', end, true);
-    // 휠 줌
+    // 휠 줌 — v2.6: 모달/대화/컷신/타이틀이 떠 있으면 지도를 줌하지 않고 브라우저 스크로를 그냥 통과시킨다
     game.addEventListener('wheel', function (e) {
       if (!G.player) return;
+      if (G.dlg || G.cut || G.shopOpen || G.forgeOpen) return;
+      if (document.querySelector && document.querySelector('.overlay.show')) return;
+      var tt = el('title');
+      if (tt && tt.classList && tt.classList.contains('show')) return;
       e.preventDefault();
       OW.zoomBy(e.deltaY < 0 ? 1.08 : 0.93);
     }, { passive: false });
@@ -16993,35 +17101,53 @@ V.TM = {"town":{"1":{"note":"메마른 붉은 땅 — 일러스트 픽셀 분석
     });
   }
 
-  /* v1.4 — 2축 스크롤: 세로는 패널(.body), 가로는 스킬트리(.stScroll)가 맡는다.
-     한 번의 드래그로 두 축을 함께 움직여 상하/좌우 스크롤이 서로를 막지 않는다. */
-  function scrollTargetOf(t) {
-    var node = t, inner = null, outer = null;
+  /* ==================================================== v2.6 스크롤 전면 수정
+     원인: html·body 에 touch-action:none 이 걸려 있어 모달의 네이티브 터치 스크롤이
+     전부 막혔고, 커스텀 포인터 드래그가 스크롤을 흉내 냈다.
+       · 중첩 스크롤 박스(.gridScroll ⊂ .body)라 안쪽 끝에서 바깥으로 넘어가지 않음
+       · 관성·바운스가 없어 손가락에 붙지 않는 느낌
+       · 회전 모드(body.rot)에서 축·부호가 틀려 세로 스와이프는 무반응, 가로 스와이프는 반대로 이동
+     수정: 브라우저 네이티브 스크롤(touch-action:pan-y + overflow-y:auto)로 돌린다.
+     단, Chromium 은 90° 회전된 스크롤 컨테이너에 터치 팬을 전달하지 않으므로
+     회전 모드에서만 포인터 드래그를 스크롤 대행으로 남긴다(축·부호는 회전 변환에 맞춤).
+     가로 스크롤은 UI 에서 없앴다(스킬트리 자동 줄바꿈). 지도만 2축 팬을 유지한다. */
+  function scrollableAncestor(t) {
+    var node = t;
     while (node && node !== document.body) {
-      var cl = node.classList;
-      if (cl) {
-        if (!inner && cl.contains('stScroll')) inner = node;
-        if (!outer && (cl.contains('body') || cl.contains('gridScroll') || cl.contains('scrollBox'))) outer = node;
+      if (node.nodeType === 1) {
+        var cs = window.getComputedStyle ? window.getComputedStyle(node) : null;
+        if (cs && (cs.overflowY === 'auto' || cs.overflowY === 'scroll' || cs.overflowX === 'auto' || cs.overflowX === 'scroll')) {
+          if (node.scrollHeight > node.clientHeight + 1 || node.scrollWidth > node.clientWidth + 1) return node;
+        }
       }
       node = node.parentNode;
     }
-    return { inner: inner, outer: outer };
+    return null;
+  }
+  OW.scrollableAncestor = scrollableAncestor;
+  /* 회전 모드용 스크롤 대상 정보(이전 API 호환) */
+  function scrollTargetOf(t) {
+    var sc = scrollableAncestor(t);
+    return { inner: null, outer: sc, scroller: sc };
   }
   OW.scrollTargetOf = scrollTargetOf;
   function bindScroll() {
+    /* 휠은 네이티브(브라우저가 스크롤 컨테이너에 전달)에 맡긴다.
+       회전 모드에서만 컨테이너의 로컬 축으로 옮겨 준다. */
     document.addEventListener('wheel', function (e) {
-      var tg = scrollTargetOf(e.target);
-      if (!tg.outer && !tg.inner) return;
+      if (!rotOn()) return;                       /* 네이티브 스크롤 */
+      var sc = scrollableAncestor(e.target);
+      if (!sc) return;
       e.preventDefault();
-      var d = OW.scrollDelta(e.deltaX, e.deltaY);
-      var h = OW.scrollDeltaX(e.deltaX, e.deltaY);
-      if (tg.outer && d) { tg.outer.scrollTop += d; if (UI.tab) UI.scrollTop[UI.tab] = tg.outer.scrollTop; }
-      if (tg.inner && h) { tg.inner.scrollLeft += h; OW.updateSkillScrollHint(); }
+      var d = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
+      sc.scrollTop = OW.clamp(sc.scrollTop + d, 0, sc.scrollHeight - sc.clientHeight);
     }, { passive: false });
     document.addEventListener('pointerdown', function (e) {
-      var tg = scrollTargetOf(e.target);
-      if (!tg.outer && !tg.inner) return;
-      OW.dragScrollStart(tg, e.clientX, e.clientY);
+      if (!rotOn()) return;                       /* 네이티브 터치/마우스 스크롤 */
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      var sc = scrollableAncestor(e.target);
+      if (!sc) return;
+      OW.dragScrollStart(sc, e.clientX, e.clientY);
     }, true);
     document.addEventListener('pointermove', function (e) {
       if (!OW.dragState()) return;
@@ -17030,28 +17156,23 @@ V.TM = {"town":{"1":{"note":"메마른 붉은 땅 — 일러스트 픽셀 분석
       }
     }, { passive: false });
     document.addEventListener('pointerup', function () {
-      var st = OW.dragState();
-      if (!st) return;
-      if (OW.dragScrollEnd() && UI.tab && st.outer) UI.scrollTop[UI.tab] = st.outer.scrollTop;
+      if (!OW.dragState()) return;
+      OW.dragScrollEnd();
     });
     document.addEventListener('pointercancel', function () { OW.dragScrollEnd(); });
   }
-  /* =============================================== v0.9 스킬트리 스크롤 버그 수정
-     원인 1: 노드/버튼 위에서 시작한 드래그가 스크롤에서 제외돼 그대로 클릭(노드 투자)으로 처리됨
-     원인 2: 스킬 투자 → renderSheet 재렌더로 scrollTop이 0으로 리셋돼 화면이 튀어 보임
-     해결: 모든 스크롤 박스에서 8px 임계값 이상 움직이면 스크롤 + 클릭 억제, 재렌더 후 위치 복원
-     v1.4: 가로(.stScroll) 축을 더해 한 드래그로 좌우+상하를 함께 굴린다. */
-  OW.DRAG_THRESHOLD = 8;
+  /* v0.9 이후 유지: 노드 위에서 시작한 드래그도 스크롤로 처리하고, 스크롤 후 클릭(스킬 투자)을 막는다.
+     v2.6 — 회전 모드 전용. 부호는 회전 변환(내용 +x = 화면 +y, 내용 +y = 화면 -x) 기준. */
+  OW.DRAG_THRESHOLD = 7;
   var dragScroll = null;
   OW.dragState = function () { return dragScroll; };
-  OW.dragScrollStart = function (el2, x, y) {
-    if (!el2) return null;
-    var tg = (el2.inner || el2.outer) ? el2 : { inner: (el2.classList && el2.classList.contains('stScroll')) ? el2 : null, outer: el2 };
+  OW.dragScrollStart = function (sc, x, y) {
+    if (!sc) return null;
     dragScroll = {
-      el: tg.outer || tg.inner, inner: tg.inner, outer: tg.outer,
-      x: x, y: y, moved: 0, active: false,
-      top: tg.outer ? (tg.outer.scrollTop || 0) : 0,
-      left: tg.inner ? (tg.inner.scrollLeft || 0) : 0
+      el: sc, x: x, y: y, moved: 0, active: false,
+      top: sc.scrollTop || 0, left: sc.scrollLeft || 0,
+      maxTop: Math.max(0, sc.scrollHeight - sc.clientHeight),
+      maxLeft: Math.max(0, sc.scrollWidth - sc.clientWidth)
     };
     return dragScroll;
   };
@@ -17062,19 +17183,12 @@ V.TM = {"town":{"1":{"note":"메마른 붉은 땅 — 일러스트 픽셀 분석
     if (moved > dragScroll.moved) dragScroll.moved = moved;
     if (moved < OW.DRAG_THRESHOLD) return false;
     dragScroll.active = true;
-    var r = rotOn();
-    /* 화면 축 → 콘텐츠 축 (가로 회전 모드에서는 x/y 가 뒤바뀐다) */
-    var cv = r ? dx : dy;      /* 세로 이동량 */
-    var ch = r ? dy : dx;      /* 가로 이동량 */
-    if (dragScroll.outer) {
-      dragScroll.outer.scrollTop = dragScroll.top - cv;
-      if (UI.tab) UI.scrollTop[UI.tab] = dragScroll.outer.scrollTop;
-    }
-    if (dragScroll.inner) {
-      var mm = OW.skillTreeMetrics();
-      dragScroll.inner.scrollLeft = OW.clamp(dragScroll.left - ch, 0, mm.max);
-      OW.updateSkillScrollHint();
-    }
+    var st = dragScroll;
+    /* 회전: 손가락 가로(-x) = 내용 아래(+y) → scrollTop 은 dx 만큼 따라간다.
+       손가락 세로(+y) = 내용 오른쪽(+x) → scrollLeft 는 dy 만큼 줄어든다. */
+    if (st.maxTop > 0) st.el.scrollTop = OW.clamp(st.top + dx, 0, st.maxTop);
+    if (st.maxLeft > 0) st.el.scrollLeft = OW.clamp(st.left - dy, 0, st.maxLeft);
+    if (UI.tab) UI.scrollTop[UI.tab] = st.el.scrollTop;
     return true;
   };
   OW.dragScrollEnd = function () {
@@ -17087,7 +17201,6 @@ V.TM = {"town":{"1":{"note":"메마른 붉은 땅 — 일러스트 픽셀 분석
     var d = rotOn() ? (Math.abs(dx) > Math.abs(dy) ? dx : dy) : dy;
     return rotOn() ? -d : d;
   };
-  /* 가로 스크롤 양 — 회전 모드에서는 세로 휠이 가로로 간다 */
   OW.scrollDeltaX = function (dx, dy) {
     var d = rotOn() ? (Math.abs(dy) > Math.abs(dx) ? dy : dx) : dx;
     return rotOn() ? -d : d;
@@ -17246,6 +17359,8 @@ V.TM = {"town":{"1":{"note":"메마른 붉은 땅 — 일러스트 픽셀 분석
 
   function openSheet() {
     closeDlg();
+    /* v2.6 — 가방·퀘스트 창을 열 때 퀘스트 아이템 진행도를 실제 가방 개수와 맞춘다 */
+    if (OW.syncQuestItems) { try { OW.syncQuestItems(); } catch (eQ) { } }
     if (OW.setAtkHold) OW.setAtkHold(false);
     var ov = el('overlay'); if (!ov) return;
     if (!ov.classList.contains('show') && OW.sfx) OW.sfx('ui');
@@ -17300,11 +17415,7 @@ V.TM = {"town":{"1":{"note":"메마른 붉은 땅 — 일러스트 픽셀 분석
       else drawBigMap();
     } else if (body.classList && body.classList.toggle) body.classList.toggle('wmPan', false);
     if (UI.tab === 'skill') {
-      bindSkillTreeScroll();
-      drawTreeLines();
-      /* 재렌더 후에도 좌우 스크롤 위치를 유지한다 */
-      var sc0 = el('skillTreeScroll');
-      if (sc0 && UI.stScrollLeft) sc0.scrollLeft = UI.stScrollLeft;
+      /* v2.6 — 스킬트리는 상하 스크롤 하나만 쓴다(좌우 스크롤 제거). 연결선 캔버스도 사용하지 않는다. */
       updateSkillScrollHint();
     }
   }
@@ -17513,10 +17624,13 @@ V.TM = {"town":{"1":{"note":"메마른 붉은 땅 — 일러스트 픽셀 분석
   }
   function itemFits(it, tab) {
     var kd = OW.KINDS[it.kind] || {};
+    /* v2.6 — 퀘스트 아이템은 장비 그리드에 섮이지 않는다(예전에는 목걸이 아이콘으로 보였다).
+       가방 '전체'·'퀘스트' 탭의 전용 목록에서 이름·개수와 함께 보인다. */
+    if (OW.isQuestItem && OW.isQuestItem(it)) return false;
     if (tab === 'gear') return OW.SLOT_ORDER.indexOf(OW.slotOf(it)) >= 0;
-    if (tab === 'quest') return OW.slotOf(it) === 'quest';
+    if (tab === 'quest') return false;
     if (tab === 'use') return false;
-    if (tab === 'other') return OW.SLOT_ORDER.indexOf(OW.slotOf(it)) < 0 && OW.slotOf(it) !== 'quest';
+    if (tab === 'other') return OW.SLOT_ORDER.indexOf(OW.slotOf(it)) < 0;
     return true;
   }
   function slotCell(it, eq, big) {
@@ -17528,6 +17642,36 @@ V.TM = {"town":{"1":{"note":"메마른 붉은 땅 — 일러스트 픽셀 분석
     if (eq[it.u]) h += '<span class="eBadge">E</span>';
     if (OW.reqLvOf(it) > G.level) h += '<span class="enh" style="left:1px;right:auto;color:#ff8a8a">Lv' + OW.reqLvOf(it) + '</span>';
     return h + '</div>';
+  }
+  /* v2.6 — 가방 안 퀘스트 아이템 목록. 전용 아이콘 + 이름 + 보유/필요 개수를 함께 보여 준다.
+     (예전에는 장비 그리드에 목걸이 모양 아이콘으로만 섞여 있어 정체를 알 수 없었다.) */
+  function questItemSecHTML() {
+    var qk = Object.keys(OW.QITEMS), rows = '', n = 0, total = 0;
+    for (var qi = 0; qi < qk.length; qi++) {
+      var kind = qk[qi], qd = OW.QITEMS[kind], cnt = OW.invCount(kind);
+      if (!cnt) continue;
+      n++; total += cnt;
+      var need = OW.qitemNeeded ? OW.qitemNeeded(kind) : 0;
+      var gone = OW.qitemObsolete ? OW.qitemObsolete(kind) : false;
+      var qs = OW.qitemQuests ? OW.qitemQuests(kind) : [], where = [];
+      for (var j = 0; j < qs.length; j++) {
+        var qst = OW.questState ? OW.questState(qs[j].id) : null;
+        where.push(qs[j].title + (G.quests.done[qs[j].id] ? ' 완료' : (qst ? ' 진행 중' : ' 미수락')));
+      }
+      var state = gone ? '쓸 곳 없음 · 버리기 가능' : (need > 0 ? (need + '개 더 필요') : '모집 완료 · ' + (OW.NPCS[(qs[0] || {}).giver] || {}).name + '에게 보고');
+      var uid = '';
+      for (var k = 0; k < G.inv.length; k++) if (G.inv[k].kind === kind) { uid = G.inv[k].u; break; }
+      rows += '<div class="qitemRow" ' + (uid ? 'data-act="item" data-val="' + uid + '"' : '') + '>' +
+        '<i data-ico="' + (OW.qitemIcon ? OW.qitemIcon(kind) : kind) + '" data-col="' + qd.col + '" data-size="30"></i>' +
+        '<div class="nm"><b style="color:' + qd.col + '">' + qd.name + ' <span class="qcnt">×' + cnt + '</span></b>' +
+        '<span>' + state + ' · ' + (where.length ? where.join(', ') : '사용처 없음') + '</span></div>' +
+        '<span class="qiGo">상세 ›</span></div>';
+    }
+    if (!n) {
+      return '<div class="sec"><h3>퀘스트 아이템 <span class="lat">QUEST ITEMS</span></h3>' +
+        '<div class="hintBar">퀘스트 아이템이 없습니다. 전갈·골렘을 잡으면 독샘·비석 조각이 떨어집니다.</div></div>';
+    }
+    return '<div class="sec"><h3>퀘스트 아이템 <span class="lat">QUEST ITEMS · ' + total + '</span></h3>' + rows + '</div>';
   }
   function bagHTML() {
     var tab = UI.bagTab || 'all';
@@ -17550,18 +17694,11 @@ V.TM = {"town":{"1":{"note":"메마른 붉은 땅 — 일러스트 픽셀 분석
       h += '</div>';
     }
     h += '</div></div>';
+    /* v2.6 — 퀘스트 아이템은 장착 아래·가방 그리드 위에 이름과 함께 모아 보여 준다 */
+    if (tab === 'all') h += questItemSecHTML();
 
     if (tab === 'quest') {
-      h += '<div class="sec"><h3>퀘스트 아이템 <span class="lat">QUEST ITEMS</span></h3>';
-      var qk = Object.keys(OW.QITEMS), qn = 0;
-      for (var qi = 0; qi < qk.length; qi++) {
-        var kind = qk[qi], qd = OW.QITEMS[kind], cnt = OW.invCount(kind);
-        if (!cnt) continue;
-        qn++;
-        h += '<div class="shopRow"><i data-ico="' + kind + '" data-col="' + qd.col + '" data-size="26"></i>' +
-          '<div class="nm"><b style="color:' + qd.col + '">' + qd.name + ' ×' + cnt + '</b><span>' + qd.desc + '</span></div></div>';
-      }
-      if (!qn) h += '<div class="hintBar">퀘스트 아이템이 없습니다. 전갈·골렘을 잡으면 독샘·비석 조각이 떨어집니다.</div>';
+      h += questItemSecHTML();
       var qact = OW.questsActive(), qhint = '';
       for (var qq2 = 0; qq2 < qact.length; qq2++) {
         var gq = qact[qq2].q;
@@ -17570,7 +17707,7 @@ V.TM = {"town":{"1":{"note":"메마른 붉은 땅 — 일러스트 픽셀 분석
           qhint += '<div class="hintBar">' + gq.title + ' · ' + (OW.QITEMS[gq.goals[gi2].key] || {}).name + ' ' + (qact[qq2].st.prog[gi2] | 0) + '/' + gq.goals[gi2].n + ' → ' + OW.NPCS[gq.giver].name + '에게 보고</div>';
         }
       }
-      h += qhint + '</div>';
+      h += qhint ? '<div class="sec"><h3>납품 안내 <span class="lat">TURN IN</span></h3>' + qhint + '</div>' : '';
     }
     if (tab === 'all' || tab === 'gear' || tab === 'quest' || tab === 'other') {
       var list = [];
@@ -17621,6 +17758,9 @@ V.TM = {"town":{"1":{"note":"메마른 붉은 땅 — 일러스트 픽셀 분석
       if (sk) return sk;
     }
     var kd = OW.KINDS[it.kind] || {}, sl = OW.slotOf(it);
+    /* v2.6 — 퀘스트 아이템 전용 아이콘(전갈의 독샘·비석 조각). 예전 폴백('amulet') 때문에
+       가방에서 정체를 알 수 없는 '펜던트' 모양으로 보였다. */
+    if (sl === 'quest') return OW.qitemIcon ? OW.qitemIcon(it.kind) : 'q_venomsac';
     if (sl === 'weapon') return kd.wtype || 'sword';
     if (sl === 'armor') return 'armor';
     if (sl === 'helm') return 'helm';
@@ -17755,19 +17895,14 @@ V.TM = {"town":{"1":{"note":"메마른 붉은 땅 — 일러스트 픽셀 분석
     h += '<div class="stSide">';
     h += '<div class="sec spHead"><h3>스킬 포인트 <span class="lat" id="spPtsNum">' + G.skillPts + '</span></h3>';
     h += '<div class="hintBar">전직 예산 · ' + OW.spBudgetLine() + ' (각 구간을 그 차수 스킬트리로 딱 채웁니다)</div>';
-    h += '<div class="hintBar">분류 · <b style="color:#7fc98a">패시브</b> 상시 / <b style="color:#6ab0e8">액티브</b> 발동 / <b style="color:#ffb050">버프</b> 일시 강화 / <b style="color:#a8e0ff">이동</b> 직업 고유</div>';
     h += '<div class="matRow" style="margin-top:5px">' +
       '<span class="matChip">L · ' + slotName(0) + '</span><span class="matChip">U · ' + slotName(1) + '</span>' +
       '<span class="matChip">I · ' + slotName(2) + '</span><span class="matChip">O · ' + slotName(3) + '</span>' +
-      '<span class="matChip">이동 · ' + (OW.dashInfo().unlocked ? '대시 해금' : '대시 잠김') + '</span></div>' +
-      '<div class="hintBar">액티브·버프 스킬은 4칸(L/U/I/O)에 등록되어 우하단 호형 버튼으로 바로 쓸 수 있습니다. 이동기는 대시 버튼(K) 하나입니다.</div>';
-    var mi2 = OW.moveInfo();
-    h += '<div class="hintBar">이동기 · <b style="color:' + mi2.col + '">' + mi2.name + '</b> (' + mi2.rank + '/' + 5 + '랭크) — 1차 스킬트리에서 익히면 대시 버튼(K)이 열립니다. 쿨다운은 랭크와 상관없이 <b>1.0초</b>, 랭크마다 거리·피해·충격이 강화됩니다.</div></div>';
+      '<span class="matChip">이동 · ' + (OW.dashInfo().unlocked ? '대시 해금' : '대시 잠김') + '</span></div></div>';
     h += kindTabsHTML();
     h += '</div>';
     h += '<div class="stTree">';
-    h += '<div class="stHint"><span>스킬트리 좌우 스크롤</span><span class="arrow">◀</span><span class="stBar"><i id="stBarFill"></i></span><span class="arrow">▶</span><span id="stHintNum">1/1</span></div>';
-    h += '<div class="stScroll" id="skillTreeScroll"><div class="stInner" id="skillTreeInner"><canvas class="skillLineCanvas" id="skillLines"></canvas>';
+    h += '<div class="stScroll" id="skillTreeScroll"><div class="stInner" id="skillTreeInner">';
     var f = UI.kindFilter;
     function show(n) { return f === 'all' || f === n.type; }
     h += '<div class="sec"><h3>기본 스킬 <span class="lat">BASE</span></h3><div class="treeRow">';
@@ -17794,6 +17929,12 @@ V.TM = {"town":{"1":{"note":"메마른 붉은 땅 — 일러스트 픽셀 분석
       h += tierSectionHTML(4, jb.t4, t['t4_' + G.branch], G.adv4 === jb.t4.key, show);
     }
     h += '</div></div>';
+    /* v2.6 — 긴 안내문은 트리 아래로: 첫 화면에서 스킬 노드가 바로 보이게 */
+    var mi2 = OW.moveInfo();
+    h += '<div class="sec stHelp"><h3>읽는 법 <span class="lat">GUIDE</span></h3>' +
+      '<div class="hintBar">분류 · <b style="color:#7fc98a">패시브</b> 상시 / <b style="color:#6ab0e8">액티브</b> 발동 / <b style="color:#ffb050">버프</b> 일시 강화 / <b style="color:#a8e0ff">이동</b> 직업 고유</div>' +
+      '<div class="hintBar">액티브·버프 스킬은 4칸(L/U/I/O)에 등록되어 우하단 호형 버튼으로 바로 쓸 수 있습니다. 이동기는 대시 버튼(K) 하나입니다.</div>' +
+      '<div class="hintBar">이동기 · <b style="color:' + mi2.col + '">' + mi2.name + '</b> (' + mi2.rank + '/' + 5 + '랭크) — 1차 스킬트리에서 익히면 대시 버튼(K)이 열립니다. 쿨다운은 랭크와 상관없이 <b>1.0초</b>, 랭크마다 거리·피해·충격이 강화됩니다.</div></div>';
     if (G.branch) {
       h += '<div class="hintBar" style="margin-top:8px">2차 전직 완료 · 선택한 분기(<b style="color:' + (OW.BRANCHES[G.cls][G.branch] || {}).col + '">' + (OW.BRANCHES[G.cls][G.branch] || {}).name + '</b>)의 스킬트리만 표시됩니다. 다른 분기는 다시 선택할 수 없습니다.</div>';
     } else {
@@ -18212,7 +18353,8 @@ V.TM = {"town":{"1":{"note":"메마른 붉은 땅 — 일러스트 픽셀 분석
       }
     }
     /* 미개방 에피소드 노드 — v2.1 은 EP.1~11 전체 개방이라 이 상자는 그리지 않는다 */
-    if (!(model.coming || []).length) { x.textAlign = 'left'; return true; }
+    /* v2.6 — 여기서 쓰던 model 은 drawWorldMap 스코프에 없어 ReferenceError 가 났다(전체 연결도가 빈 화면). */
+    if (!((lay.model && lay.model.coming) || []).length) { x.textAlign = 'left'; return true; }
     var cx = WM.W / 2, cy = WM.comingY;
     x.fillStyle = '#16121f'; x.fillRect(cx - 118, cy - 20, 236, 40);
     x.strokeStyle = 'rgba(150,120,190,.6)'; x.lineWidth = 1.4; x.strokeRect(cx - 118, cy - 20, 236, 40);
@@ -18473,8 +18615,12 @@ V.TM = {"town":{"1":{"note":"메마른 붉은 땅 — 일러스트 픽셀 분석
   function openDetail(uid) {
     var it = OW.itemOf(G, uid); if (!it) return;
     detailUid = uid;
+    var slot0 = OW.slotOf(it);
+    /* v2.6 — 퀘스트 아이템은 장비 상세를 쓰지 않는다. 예전에는 OW.SLOTS['quest'] 가 없어
+       'Cannot read properties of undefined (reading name)' 오류로 상세창이 아예 열리지 않았다(터치 무반응). */
+    if (slot0 === 'quest') { openQuestDetail(it, uid); return; }
     var kd = OW.KINDS[it.kind] || {}, es = OW.itemStats(it), r = OW.rar(it.rar);
-    var equipped = false, slot = OW.slotOf(it);
+    var equipped = false, slot = slot0;
     for (var s in G.equip) if (G.equip[s] === uid) equipped = true;
     var h = '<div class="detailWrap"><div class="detailIco">' + icoTag(slotIcon(it), r.col, it.rar, 50) + '</div><div class="detailInfo">';
     h += '<div class="detailName rar' + it.rar + '"' + (it.set ? ' style="color:' + OW.SETS[it.set].col + '"' : '') + '>' + OW.itemName(it) + '</div>';
@@ -18553,6 +18699,43 @@ V.TM = {"town":{"1":{"note":"메마른 붉은 땅 — 일러스트 픽셀 분석
     var b2 = el('detailBody'); if (b2) { b2.innerHTML = h; mountIcons(b2); }
     var dt = el('detailTitle'); if (dt) dt.textContent = (OW.SLOTS[slot] ? OW.SLOTS[slot].name : '장비') + ' 상세';
     var ds = el('detailSub'); if (ds) ds.textContent = r.name + ' · ' + kd.name;
+    var ov = el('detailOverlay'); if (ov) ov.classList.add('show');
+  }
+  /* v2.6 — 퀘스트 아이템 전용 상세: 정체·보유/필요 개수·사용 퀘스트·버리기 가능 여부 */
+  function openQuestDetail(it, uid) {
+    var qd = OW.QITEMS[it.kind] || {}, col = qd.col || '#8ad04a';
+    var cnt = OW.invCount(it.kind), need = OW.qitemNeeded ? OW.qitemNeeded(it.kind) : 0;
+    var gone = OW.qitemObsolete ? OW.qitemObsolete(it.kind) : false;
+    var qs = OW.qitemQuests ? OW.qitemQuests(it.kind) : [];
+    var h = '<div class="detailWrap"><div class="detailIco">' + icoTag(slotIcon(it), col, 0, 50) + '</div><div class="detailInfo">';
+    h += '<div class="detailName" style="color:' + col + '">' + (qd.name || OW.itemName(it)) + '</div>';
+    h += '<div style="margin-bottom:5px"><span class="badge" style="color:#8ad04a">퀘스트 아이템</span>' +
+      '<span class="badge" style="color:#f2ecdb">보유 ×' + cnt + '</span>' +
+      (gone ? '<span class="badge" style="color:#e0a070">쓸 곳 없음</span>' : '<span class="badge" style="color:#9fc8e8">필요 ' + need + '개 더</span>') + '</div>';
+    h += '<div class="tiny muted">퀘스트 전용 · 판매 불가 · 납품하면 가방에서 사라집니다</div></div></div>';
+    h += '<div class="sec" style="margin-top:8px"><h3>사용 퀘스트 <span class="lat">QUESTS</span></h3>';
+    if (!qs.length) h += '<div class="hintBar">이 아이템을 쓰는 퀘스트가 없습니다.</div>';
+    for (var i = 0; i < qs.length; i++) {
+      var q = qs[i], st = OW.questState ? OW.questState(q.id) : null;
+      var gi = -1;
+      for (var g = 0; g < q.goals.length; g++) if (q.goals[g].t === 'qitem' && q.goals[g].key === it.kind) { gi = g; break; }
+      var goal = gi >= 0 ? q.goals[gi] : null;
+      var prog = (goal && st && st.prog) ? (st.prog[gi] | 0) : 0;
+      var state = G.quests.done[q.id] ? '완료' : (st ? (st.done ? '보고 대기' : '진행 중') : '미수락');
+      h += '<div class="qline' + (G.quests.done[q.id] ? ' ok' : '') + '"><b>' + q.title + '</b> <span class="tiny muted">' + state +
+        (goal ? ' · 목표 ' + Math.min(goal.n, prog) + '/' + goal.n : '') +
+        ' · ' + (OW.NPCS[q.giver] || {}).name + '에게 보고</span></div>';
+    }
+    h += '</div>';
+    h += '<div class="sec"><h3>설명 <span class="lat">LORE</span></h3><div class="tiny" style="color:#b8b0a0;line-height:1.5">' + (qd.desc || OW.itemDesc(it)) + '</div></div>';
+    h += '<div class="sec"><h3>Action</h3><div class="matRow">';
+    if (gone || need <= 0) h += '<button class="btn danger" data-act="discard" data-val="' + uid + '">버리기</button>';
+    else h += '<span class="hintBar" style="flex:1 0 100%">진행 중인 퀘스트가 이 아이템을 ' + need + '개 더 요구합니다 · 납품하면 정리됩니다</span>';
+    h += '<span class="hintBar" style="flex:1 0 100%">퀘스트 아이템은 상점에서 팔 수 없습니다.</span>';
+    h += '</div></div>';
+    var b2 = el('detailBody'); if (b2) { b2.innerHTML = h; mountIcons(b2); }
+    var dt = el('detailTitle'); if (dt) dt.textContent = '퀘스트 아이템';
+    var ds = el('detailSub'); if (ds) ds.textContent = 'QUEST ITEM · ' + (qd.name || '');
     var ov = el('detailOverlay'); if (ov) ov.classList.add('show');
   }
   OW.openDetail = openDetail;
@@ -19125,7 +19308,7 @@ V.TM = {"town":{"1":{"note":"메마른 붉은 땅 — 일러스트 픽셀 분석
     c.globalAlpha = 1;
     text('화면을 탭하세요', cx, ty + bh + 24, 13.5, 'rgba(206,196,176,0.78)', 'center', { w: 500 });
 
-    text('v2.5 · 황무지에서 별의 끝까지', cx, f.VH - (land ? 18 : 26), 12, 'rgba(170,164,150,0.72)', 'center', { w: 500 });
+    text('v2.6 · 황무지에서 별의 끝까지', cx, f.VH - (land ? 18 : 26), 12, 'rgba(170,164,150,0.72)', 'center', { w: 500 });
 
     end();
     region(0, 0, f.VW, f.VH, function () {
@@ -19163,7 +19346,7 @@ V.TM = {"town":{"1":{"note":"메마른 붉은 땅 — 일러스트 픽셀 분석
       }, false, '5개 슬롯 · 새 모험 · 이어하기');
       button(bx, 202, bw, 64, '설정', 'ghost', function () { M.openSettings(); }, false, '사운드 · 진동 · 자동타겟 · 화면회전');
       button(bx, 274, bw, 56, '조작 안내', 'ghost', function () { M.openHelp(); }, false, '터치 · 조이스틱 · 스킬');
-      text('v2.5 · THEMED ILLUSTRATED MAPS · 4 CLASS · 11 SETS', 450, f.VH - 16, 11.5, 'rgba(150,146,134,0.66)', 'center', { w: 500 });
+      text('v2.6 · THEMED ILLUSTRATED MAPS · 4 CLASS · 11 SETS', 450, f.VH - 16, 11.5, 'rgba(150,146,134,0.66)', 'center', { w: 500 });
     } else {
       var cx = f.VW / 2;
       text('여명의 대륙', cx, 116, 42, 'rgba(0,0,0,0.55)', 'center', { f: 'disp', w: 700 });
@@ -19183,7 +19366,7 @@ V.TM = {"town":{"1":{"note":"메마른 붉은 땅 — 일러스트 픽셀 분석
       }, false, '5개 슬롯 · 새 모험 · 이어하기');
       button(bx2, 410, bw2, 66, '설정', 'ghost', function () { M.openSettings(); }, false, '사운드 · 진동 · 자동타겟 · 화면회전');
       button(bx2, 488, bw2, 58, '조작 안내', 'ghost', function () { M.openHelp(); }, false, '터치 · 조이스틱 · 스킬');
-      text('v2.5 · THEMED MAPS · 4 CLASS · 11 SETS', cx, f.VH - 22, 11.5, 'rgba(150,146,134,0.66)', 'center', { w: 500 });
+      text('v2.6 · THEMED MAPS · 4 CLASS · 11 SETS', cx, f.VH - 22, 11.5, 'rgba(150,146,134,0.66)', 'center', { w: 500 });
     }
 
     /* 움직이는 불티 */
@@ -19427,7 +19610,7 @@ V.TM = {"town":{"1":{"note":"메마른 붉은 땅 — 일러스트 픽셀 분석
       }
       var by = y0 + 5 * (ch + gap) + 6;
       button(18, by, 240, 38, '조작 안내 보기', 'ghost', function () { M.openHelp(); });
-      text('v2.5 · THEMED ILLUSTRATED MAPS · 4 CLASS · 11 SETS', f.VW - 20, by + 20, 11.5, 'rgba(150,146,134,0.66)', 'right', { w: 500 });
+      text('v2.6 · THEMED ILLUSTRATED MAPS · 4 CLASS · 11 SETS', f.VW - 20, by + 20, 11.5, 'rgba(150,146,134,0.66)', 'right', { w: 500 });
     } else {
       var cx = f.VW / 2;
       sectionTitle('캐릭터 선택', '5 SAVE SLOTS', cx, 88, 'center');
