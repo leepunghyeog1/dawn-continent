@@ -8977,12 +8977,12 @@
    "warrior": {
     "idle": {
      "tf": {
-      "01": "motions_v281/warrior_idle_01.webp",
-      "15": "motions_v281/warrior_idle_15.webp",
-      "30": "motions_v281/warrior_idle_30.webp",
-      "45": "motions_v281/warrior_idle_45.webp",
-      "60": "motions_v281/warrior_idle_60.webp",
-      "75": "motions_v281/warrior_idle_75.webp"
+      "01": "motions_v29/warrior_idle_01.webp",
+      "15": "motions_v29/warrior_idle_15.webp",
+      "30": "motions_v29/warrior_idle_30.webp",
+      "45": "motions_v29/warrior_idle_45.webp",
+      "60": "motions_v29/warrior_idle_60.webp",
+      "75": "motions_v29/warrior_idle_75.webp"
      },
      "cell": [
       128,
@@ -8995,84 +8995,84 @@
     },
     "walk": {
      "tf": {
-      "01": "motions_v281/warrior_walk_01.webp",
-      "15": "motions_v281/warrior_walk_15.webp",
-      "30": "motions_v281/warrior_walk_30.webp",
-      "45": "motions_v281/warrior_walk_45.webp",
-      "60": "motions_v281/warrior_walk_60.webp",
-      "75": "motions_v281/warrior_walk_75.webp"
+      "01": "motions_v29/warrior_walk_01.webp",
+      "15": "motions_v29/warrior_walk_15.webp",
+      "30": "motions_v29/warrior_walk_30.webp",
+      "45": "motions_v29/warrior_walk_45.webp",
+      "60": "motions_v29/warrior_walk_60.webp",
+      "75": "motions_v29/warrior_walk_75.webp"
      },
      "cell": [
-      128,
+      168,
       128
      ],
-     "cols": 10,
+     "cols": 12,
      "rows": 3,
      "fps": 10.0,
      "loop": true
     },
     "dash": {
      "tf": {
-      "01": "motions_v281/warrior_dash_01.webp",
-      "15": "motions_v281/warrior_dash_15.webp",
-      "30": "motions_v281/warrior_dash_30.webp",
-      "45": "motions_v281/warrior_dash_45.webp",
-      "60": "motions_v281/warrior_dash_60.webp",
-      "75": "motions_v281/warrior_dash_75.webp"
+      "01": "motions_v29/warrior_dash_01.webp",
+      "15": "motions_v29/warrior_dash_15.webp",
+      "30": "motions_v29/warrior_dash_30.webp",
+      "45": "motions_v29/warrior_dash_45.webp",
+      "60": "motions_v29/warrior_dash_60.webp",
+      "75": "motions_v29/warrior_dash_75.webp"
      },
      "cell": [
       128,
       128
      ],
-     "cols": 6,
+     "cols": 8,
      "rows": 3,
      "fps": 14.0,
      "loop": false
     },
     "atk1": {
      "tf": {
-      "01": "motions_v281/warrior_atk1_01.webp",
-      "15": "motions_v281/warrior_atk1_15.webp",
-      "30": "motions_v281/warrior_atk1_30.webp",
-      "45": "motions_v281/warrior_atk1_45.webp",
-      "60": "motions_v281/warrior_atk1_60.webp",
-      "75": "motions_v281/warrior_atk1_75.webp"
+      "01": "motions_v29/warrior_atk1_01.webp",
+      "15": "motions_v29/warrior_atk1_15.webp",
+      "30": "motions_v29/warrior_atk1_30.webp",
+      "45": "motions_v29/warrior_atk1_45.webp",
+      "60": "motions_v29/warrior_atk1_60.webp",
+      "75": "motions_v29/warrior_atk1_75.webp"
      },
      "cell": [
       192,
       128
      ],
-     "cols": 13,
+     "cols": 16,
      "rows": 3,
      "fps": 24.0,
      "loop": false
     },
     "atk2": {
      "tf": {
-      "01": "motions_v281/warrior_atk2_01.webp",
-      "15": "motions_v281/warrior_atk2_15.webp",
-      "30": "motions_v281/warrior_atk2_30.webp",
-      "45": "motions_v281/warrior_atk2_45.webp",
-      "60": "motions_v281/warrior_atk2_60.webp",
-      "75": "motions_v281/warrior_atk2_75.webp"
+      "01": "motions_v29/warrior_atk2_01.webp",
+      "15": "motions_v29/warrior_atk2_15.webp",
+      "30": "motions_v29/warrior_atk2_30.webp",
+      "45": "motions_v29/warrior_atk2_45.webp",
+      "60": "motions_v29/warrior_atk2_60.webp",
+      "75": "motions_v29/warrior_atk2_75.webp"
      },
      "cell": [
       192,
       128
      ],
-     "cols": 13,
+     "cols": 16,
      "rows": 3,
      "fps": 24.0,
      "loop": false
     },
     "atk3": {
      "tf": {
-      "01": "motions_v281/warrior_atk3_01.webp",
-      "15": "motions_v281/warrior_atk3_15.webp",
-      "30": "motions_v281/warrior_atk3_30.webp",
-      "45": "motions_v281/warrior_atk3_45.webp",
-      "60": "motions_v281/warrior_atk3_60.webp",
-      "75": "motions_v281/warrior_atk3_75.webp"
+      "01": "motions_v29/warrior_atk3_01.webp",
+      "15": "motions_v29/warrior_atk3_15.webp",
+      "30": "motions_v29/warrior_atk3_30.webp",
+      "45": "motions_v29/warrior_atk3_45.webp",
+      "60": "motions_v29/warrior_atk3_60.webp",
+      "75": "motions_v29/warrior_atk3_75.webp"
      },
      "cell": [
       192,
@@ -9087,12 +9087,12 @@
    "archer": {
     "idle": {
      "tf": {
-      "01": "motions_v281/archer_idle_01.webp",
-      "15": "motions_v281/archer_idle_15.webp",
-      "30": "motions_v281/archer_idle_30.webp",
-      "45": "motions_v281/archer_idle_45.webp",
-      "60": "motions_v281/archer_idle_60.webp",
-      "75": "motions_v281/archer_idle_75.webp"
+      "01": "motions_v29/archer_idle_01.webp",
+      "15": "motions_v29/archer_idle_15.webp",
+      "30": "motions_v29/archer_idle_30.webp",
+      "45": "motions_v29/archer_idle_45.webp",
+      "60": "motions_v29/archer_idle_60.webp",
+      "75": "motions_v29/archer_idle_75.webp"
      },
      "cell": [
       128,
@@ -9105,84 +9105,84 @@
     },
     "walk": {
      "tf": {
-      "01": "motions_v281/archer_walk_01.webp",
-      "15": "motions_v281/archer_walk_15.webp",
-      "30": "motions_v281/archer_walk_30.webp",
-      "45": "motions_v281/archer_walk_45.webp",
-      "60": "motions_v281/archer_walk_60.webp",
-      "75": "motions_v281/archer_walk_75.webp"
+      "01": "motions_v29/archer_walk_01.webp",
+      "15": "motions_v29/archer_walk_15.webp",
+      "30": "motions_v29/archer_walk_30.webp",
+      "45": "motions_v29/archer_walk_45.webp",
+      "60": "motions_v29/archer_walk_60.webp",
+      "75": "motions_v29/archer_walk_75.webp"
      },
      "cell": [
-      128,
+      168,
       128
      ],
-     "cols": 10,
+     "cols": 12,
      "rows": 3,
      "fps": 10.0,
      "loop": true
     },
     "dash": {
      "tf": {
-      "01": "motions_v281/archer_dash_01.webp",
-      "15": "motions_v281/archer_dash_15.webp",
-      "30": "motions_v281/archer_dash_30.webp",
-      "45": "motions_v281/archer_dash_45.webp",
-      "60": "motions_v281/archer_dash_60.webp",
-      "75": "motions_v281/archer_dash_75.webp"
+      "01": "motions_v29/archer_dash_01.webp",
+      "15": "motions_v29/archer_dash_15.webp",
+      "30": "motions_v29/archer_dash_30.webp",
+      "45": "motions_v29/archer_dash_45.webp",
+      "60": "motions_v29/archer_dash_60.webp",
+      "75": "motions_v29/archer_dash_75.webp"
      },
      "cell": [
       128,
       128
      ],
-     "cols": 6,
+     "cols": 8,
      "rows": 3,
      "fps": 14.0,
      "loop": false
     },
     "atk1": {
      "tf": {
-      "01": "motions_v281/archer_atk1_01.webp",
-      "15": "motions_v281/archer_atk1_15.webp",
-      "30": "motions_v281/archer_atk1_30.webp",
-      "45": "motions_v281/archer_atk1_45.webp",
-      "60": "motions_v281/archer_atk1_60.webp",
-      "75": "motions_v281/archer_atk1_75.webp"
+      "01": "motions_v29/archer_atk1_01.webp",
+      "15": "motions_v29/archer_atk1_15.webp",
+      "30": "motions_v29/archer_atk1_30.webp",
+      "45": "motions_v29/archer_atk1_45.webp",
+      "60": "motions_v29/archer_atk1_60.webp",
+      "75": "motions_v29/archer_atk1_75.webp"
      },
      "cell": [
       192,
       128
      ],
-     "cols": 12,
+     "cols": 16,
      "rows": 3,
      "fps": 24.0,
      "loop": false
     },
     "atk2": {
      "tf": {
-      "01": "motions_v281/archer_atk2_01.webp",
-      "15": "motions_v281/archer_atk2_15.webp",
-      "30": "motions_v281/archer_atk2_30.webp",
-      "45": "motions_v281/archer_atk2_45.webp",
-      "60": "motions_v281/archer_atk2_60.webp",
-      "75": "motions_v281/archer_atk2_75.webp"
+      "01": "motions_v29/archer_atk2_01.webp",
+      "15": "motions_v29/archer_atk2_15.webp",
+      "30": "motions_v29/archer_atk2_30.webp",
+      "45": "motions_v29/archer_atk2_45.webp",
+      "60": "motions_v29/archer_atk2_60.webp",
+      "75": "motions_v29/archer_atk2_75.webp"
      },
      "cell": [
       192,
       128
      ],
-     "cols": 13,
+     "cols": 16,
      "rows": 3,
      "fps": 24.0,
      "loop": false
     },
     "atk3": {
      "tf": {
-      "01": "motions_v281/archer_atk3_01.webp",
-      "15": "motions_v281/archer_atk3_15.webp",
-      "30": "motions_v281/archer_atk3_30.webp",
-      "45": "motions_v281/archer_atk3_45.webp",
-      "60": "motions_v281/archer_atk3_60.webp",
-      "75": "motions_v281/archer_atk3_75.webp"
+      "01": "motions_v29/archer_atk3_01.webp",
+      "15": "motions_v29/archer_atk3_15.webp",
+      "30": "motions_v29/archer_atk3_30.webp",
+      "45": "motions_v29/archer_atk3_45.webp",
+      "60": "motions_v29/archer_atk3_60.webp",
+      "75": "motions_v29/archer_atk3_75.webp"
      },
      "cell": [
       192,
@@ -9197,12 +9197,12 @@
    "mage": {
     "idle": {
      "tf": {
-      "01": "motions_v281/mage_idle_01.webp",
-      "15": "motions_v281/mage_idle_15.webp",
-      "30": "motions_v281/mage_idle_30.webp",
-      "45": "motions_v281/mage_idle_45.webp",
-      "60": "motions_v281/mage_idle_60.webp",
-      "75": "motions_v281/mage_idle_75.webp"
+      "01": "motions_v29/mage_idle_01.webp",
+      "15": "motions_v29/mage_idle_15.webp",
+      "30": "motions_v29/mage_idle_30.webp",
+      "45": "motions_v29/mage_idle_45.webp",
+      "60": "motions_v29/mage_idle_60.webp",
+      "75": "motions_v29/mage_idle_75.webp"
      },
      "cell": [
       128,
@@ -9215,84 +9215,84 @@
     },
     "walk": {
      "tf": {
-      "01": "motions_v281/mage_walk_01.webp",
-      "15": "motions_v281/mage_walk_15.webp",
-      "30": "motions_v281/mage_walk_30.webp",
-      "45": "motions_v281/mage_walk_45.webp",
-      "60": "motions_v281/mage_walk_60.webp",
-      "75": "motions_v281/mage_walk_75.webp"
+      "01": "motions_v29/mage_walk_01.webp",
+      "15": "motions_v29/mage_walk_15.webp",
+      "30": "motions_v29/mage_walk_30.webp",
+      "45": "motions_v29/mage_walk_45.webp",
+      "60": "motions_v29/mage_walk_60.webp",
+      "75": "motions_v29/mage_walk_75.webp"
      },
      "cell": [
-      128,
+      168,
       128
      ],
-     "cols": 10,
+     "cols": 12,
      "rows": 3,
      "fps": 10.0,
      "loop": true
     },
     "dash": {
      "tf": {
-      "01": "motions_v281/mage_dash_01.webp",
-      "15": "motions_v281/mage_dash_15.webp",
-      "30": "motions_v281/mage_dash_30.webp",
-      "45": "motions_v281/mage_dash_45.webp",
-      "60": "motions_v281/mage_dash_60.webp",
-      "75": "motions_v281/mage_dash_75.webp"
+      "01": "motions_v29/mage_dash_01.webp",
+      "15": "motions_v29/mage_dash_15.webp",
+      "30": "motions_v29/mage_dash_30.webp",
+      "45": "motions_v29/mage_dash_45.webp",
+      "60": "motions_v29/mage_dash_60.webp",
+      "75": "motions_v29/mage_dash_75.webp"
      },
      "cell": [
       128,
       128
      ],
-     "cols": 6,
+     "cols": 8,
      "rows": 3,
      "fps": 14.0,
      "loop": false
     },
     "atk1": {
      "tf": {
-      "01": "motions_v281/mage_atk1_01.webp",
-      "15": "motions_v281/mage_atk1_15.webp",
-      "30": "motions_v281/mage_atk1_30.webp",
-      "45": "motions_v281/mage_atk1_45.webp",
-      "60": "motions_v281/mage_atk1_60.webp",
-      "75": "motions_v281/mage_atk1_75.webp"
+      "01": "motions_v29/mage_atk1_01.webp",
+      "15": "motions_v29/mage_atk1_15.webp",
+      "30": "motions_v29/mage_atk1_30.webp",
+      "45": "motions_v29/mage_atk1_45.webp",
+      "60": "motions_v29/mage_atk1_60.webp",
+      "75": "motions_v29/mage_atk1_75.webp"
      },
      "cell": [
       192,
       128
      ],
-     "cols": 15,
+     "cols": 16,
      "rows": 3,
      "fps": 24.0,
      "loop": false
     },
     "atk2": {
      "tf": {
-      "01": "motions_v281/mage_atk2_01.webp",
-      "15": "motions_v281/mage_atk2_15.webp",
-      "30": "motions_v281/mage_atk2_30.webp",
-      "45": "motions_v281/mage_atk2_45.webp",
-      "60": "motions_v281/mage_atk2_60.webp",
-      "75": "motions_v281/mage_atk2_75.webp"
+      "01": "motions_v29/mage_atk2_01.webp",
+      "15": "motions_v29/mage_atk2_15.webp",
+      "30": "motions_v29/mage_atk2_30.webp",
+      "45": "motions_v29/mage_atk2_45.webp",
+      "60": "motions_v29/mage_atk2_60.webp",
+      "75": "motions_v29/mage_atk2_75.webp"
      },
      "cell": [
       192,
       128
      ],
-     "cols": 12,
+     "cols": 16,
      "rows": 3,
      "fps": 24.0,
      "loop": false
     },
     "atk3": {
      "tf": {
-      "01": "motions_v281/mage_atk3_01.webp",
-      "15": "motions_v281/mage_atk3_15.webp",
-      "30": "motions_v281/mage_atk3_30.webp",
-      "45": "motions_v281/mage_atk3_45.webp",
-      "60": "motions_v281/mage_atk3_60.webp",
-      "75": "motions_v281/mage_atk3_75.webp"
+      "01": "motions_v29/mage_atk3_01.webp",
+      "15": "motions_v29/mage_atk3_15.webp",
+      "30": "motions_v29/mage_atk3_30.webp",
+      "45": "motions_v29/mage_atk3_45.webp",
+      "60": "motions_v29/mage_atk3_60.webp",
+      "75": "motions_v29/mage_atk3_75.webp"
      },
      "cell": [
       192,
@@ -9307,12 +9307,12 @@
    "thief": {
     "idle": {
      "tf": {
-      "01": "motions_v281/thief_idle_01.webp",
-      "15": "motions_v281/thief_idle_15.webp",
-      "30": "motions_v281/thief_idle_30.webp",
-      "45": "motions_v281/thief_idle_45.webp",
-      "60": "motions_v281/thief_idle_60.webp",
-      "75": "motions_v281/thief_idle_75.webp"
+      "01": "motions_v29/thief_idle_01.webp",
+      "15": "motions_v29/thief_idle_15.webp",
+      "30": "motions_v29/thief_idle_30.webp",
+      "45": "motions_v29/thief_idle_45.webp",
+      "60": "motions_v29/thief_idle_60.webp",
+      "75": "motions_v29/thief_idle_75.webp"
      },
      "cell": [
       128,
@@ -9325,84 +9325,84 @@
     },
     "walk": {
      "tf": {
-      "01": "motions_v281/thief_walk_01.webp",
-      "15": "motions_v281/thief_walk_15.webp",
-      "30": "motions_v281/thief_walk_30.webp",
-      "45": "motions_v281/thief_walk_45.webp",
-      "60": "motions_v281/thief_walk_60.webp",
-      "75": "motions_v281/thief_walk_75.webp"
+      "01": "motions_v29/thief_walk_01.webp",
+      "15": "motions_v29/thief_walk_15.webp",
+      "30": "motions_v29/thief_walk_30.webp",
+      "45": "motions_v29/thief_walk_45.webp",
+      "60": "motions_v29/thief_walk_60.webp",
+      "75": "motions_v29/thief_walk_75.webp"
      },
      "cell": [
-      128,
+      168,
       128
      ],
-     "cols": 10,
+     "cols": 12,
      "rows": 3,
      "fps": 10.0,
      "loop": true
     },
     "dash": {
      "tf": {
-      "01": "motions_v281/thief_dash_01.webp",
-      "15": "motions_v281/thief_dash_15.webp",
-      "30": "motions_v281/thief_dash_30.webp",
-      "45": "motions_v281/thief_dash_45.webp",
-      "60": "motions_v281/thief_dash_60.webp",
-      "75": "motions_v281/thief_dash_75.webp"
+      "01": "motions_v29/thief_dash_01.webp",
+      "15": "motions_v29/thief_dash_15.webp",
+      "30": "motions_v29/thief_dash_30.webp",
+      "45": "motions_v29/thief_dash_45.webp",
+      "60": "motions_v29/thief_dash_60.webp",
+      "75": "motions_v29/thief_dash_75.webp"
      },
      "cell": [
       128,
       128
      ],
-     "cols": 6,
+     "cols": 8,
      "rows": 3,
      "fps": 14.0,
      "loop": false
     },
     "atk1": {
      "tf": {
-      "01": "motions_v281/thief_atk1_01.webp",
-      "15": "motions_v281/thief_atk1_15.webp",
-      "30": "motions_v281/thief_atk1_30.webp",
-      "45": "motions_v281/thief_atk1_45.webp",
-      "60": "motions_v281/thief_atk1_60.webp",
-      "75": "motions_v281/thief_atk1_75.webp"
+      "01": "motions_v29/thief_atk1_01.webp",
+      "15": "motions_v29/thief_atk1_15.webp",
+      "30": "motions_v29/thief_atk1_30.webp",
+      "45": "motions_v29/thief_atk1_45.webp",
+      "60": "motions_v29/thief_atk1_60.webp",
+      "75": "motions_v29/thief_atk1_75.webp"
      },
      "cell": [
       192,
       128
      ],
-     "cols": 13,
+     "cols": 16,
      "rows": 3,
      "fps": 24.0,
      "loop": false
     },
     "atk2": {
      "tf": {
-      "01": "motions_v281/thief_atk2_01.webp",
-      "15": "motions_v281/thief_atk2_15.webp",
-      "30": "motions_v281/thief_atk2_30.webp",
-      "45": "motions_v281/thief_atk2_45.webp",
-      "60": "motions_v281/thief_atk2_60.webp",
-      "75": "motions_v281/thief_atk2_75.webp"
+      "01": "motions_v29/thief_atk2_01.webp",
+      "15": "motions_v29/thief_atk2_15.webp",
+      "30": "motions_v29/thief_atk2_30.webp",
+      "45": "motions_v29/thief_atk2_45.webp",
+      "60": "motions_v29/thief_atk2_60.webp",
+      "75": "motions_v29/thief_atk2_75.webp"
      },
      "cell": [
       192,
       128
      ],
-     "cols": 13,
+     "cols": 16,
      "rows": 3,
      "fps": 24.0,
      "loop": false
     },
     "atk3": {
      "tf": {
-      "01": "motions_v281/thief_atk3_01.webp",
-      "15": "motions_v281/thief_atk3_15.webp",
-      "30": "motions_v281/thief_atk3_30.webp",
-      "45": "motions_v281/thief_atk3_45.webp",
-      "60": "motions_v281/thief_atk3_60.webp",
-      "75": "motions_v281/thief_atk3_75.webp"
+      "01": "motions_v29/thief_atk3_01.webp",
+      "15": "motions_v29/thief_atk3_15.webp",
+      "30": "motions_v29/thief_atk3_30.webp",
+      "45": "motions_v29/thief_atk3_45.webp",
+      "60": "motions_v29/thief_atk3_60.webp",
+      "75": "motions_v29/thief_atk3_75.webp"
      },
      "cell": [
       192,
@@ -10999,97 +10999,103 @@
      "u": {
       "1": {
        "anim": "atk1",
-       "f": 13,
-       "imp": 7,
-       "strike": 418,
-       "total": 718,
+       "f": 16,
+       "imp": 6,
+       "strike": 324,
+       "total": 766,
        "dur": [
-        70,
-        70,
-        70,
-        70,
-        70,
-        34,
-        34,
-        34,
-        34,
-        58,
-        58,
-        58,
-        58
+        54,
+        54,
+        54,
+        54,
+        54,
+        54,
+        28,
+        46,
+        46,
+        46,
+        46,
+        46,
+        46,
+        46,
+        46,
+        46
        ],
        "ai": [
-        19.25,
-        -24.8
+        4.8,
+        -45.15
        ],
        "ah": [
-        1.05,
-        -18.15
+        1.5,
+        -31.5
        ],
        "src": "weapon"
       },
       "2": {
        "anim": "atk2",
-       "f": 13,
-       "imp": 7,
-       "strike": 418,
-       "total": 718,
+       "f": 16,
+       "imp": 10,
+       "strike": 540,
+       "total": 798,
        "dur": [
-        70,
-        70,
-        70,
-        70,
-        70,
-        34,
-        34,
-        34,
-        34,
-        58,
-        58,
-        58,
-        58
+        54,
+        54,
+        54,
+        54,
+        54,
+        54,
+        54,
+        54,
+        54,
+        54,
+        28,
+        46,
+        46,
+        46,
+        46,
+        46
        ],
        "ai": [
-        6.95,
-        -40.0
+        12.45,
+        -53.2
        ],
        "ah": [
-        19.45,
-        -25.15
+        7.45,
+        -38.2
        ],
        "src": "weapon"
       },
       "3": {
        "anim": "atk3",
        "f": 16,
-       "imp": 8,
-       "strike": 488,
-       "total": 904,
+       "imp": 6,
+       "strike": 324,
+       "total": 766,
        "dur": [
-        70,
-        70,
-        70,
-        70,
-        70,
-        70,
-        34,
-        34,
-        34,
-        34,
-        58,
-        58,
-        58,
-        58,
-        58,
-        58
+        54,
+        54,
+        54,
+        54,
+        54,
+        54,
+        28,
+        46,
+        46,
+        46,
+        46,
+        46,
+        46,
+        46,
+        46,
+        46
        ],
        "ai": [
-        13.4,
-        -15.55
+        -14.75,
+        -53.2
        ],
        "ah": [
-        -5.9,
-        -17.55
+        -6.65,
+        -38.75
        ],
        "src": "weapon"
       }
@@ -11097,97 +11103,103 @@
      "l": {
       "1": {
        "anim": "atk1",
-       "f": 13,
-       "imp": 7,
-       "strike": 418,
-       "total": 718,
+       "f": 16,
+       "imp": 6,
+       "strike": 324,
+       "total": 766,
        "dur": [
-        70,
-        70,
-        70,
-        70,
-        70,
-        34,
-        34,
-        34,
-        34,
-        58,
-        58,
-        58,
-        58
+        54,
+        54,
+        54,
+        54,
+        54,
+        54,
+        28,
+        46,
+        46,
+        46,
+        46,
+        46,
+        46,
+        46,
+        46,
+        46
        ],
        "ai": [
-        -18.0,
-        -21.8
+        -3.5,
+        -47.15
        ],
        "ah": [
-        0.15,
-        -16.2
+        -0.55,
+        -33.15
        ],
        "src": "weapon"
       },
       "2": {
        "anim": "atk2",
-       "f": 13,
-       "imp": 7,
-       "strike": 418,
-       "total": 718,
+       "f": 16,
+       "imp": 11,
+       "strike": 594,
+       "total": 806,
        "dur": [
-        70,
-        70,
-        70,
-        70,
-        70,
-        34,
-        34,
-        34,
-        34,
-        58,
-        58,
-        58,
-        58
+        54,
+        54,
+        54,
+        54,
+        54,
+        54,
+        54,
+        54,
+        54,
+        54,
+        54,
+        28,
+        46,
+        46,
+        46,
+        46
        ],
        "ai": [
-        -6.5,
-        -43.45
+        -13.35,
+        -53.7
        ],
        "ah": [
-        -17.95,
-        -28.3
+        -5.6,
+        -38.25
        ],
        "src": "weapon"
       },
       "3": {
        "anim": "atk3",
        "f": 16,
-       "imp": 8,
-       "strike": 488,
-       "total": 904,
+       "imp": 6,
+       "strike": 324,
+       "total": 766,
        "dur": [
-        70,
-        70,
-        70,
-        70,
-        70,
-        70,
-        34,
-        34,
-        34,
-        34,
-        58,
-        58,
-        58,
-        58,
-        58,
-        58
+        54,
+        54,
+        54,
+        54,
+        54,
+        54,
+        28,
+        46,
+        46,
+        46,
+        46,
+        46,
+        46,
+        46,
+        46,
+        46
        ],
        "ai": [
-        -11.35,
-        -11.25
+        9.25,
+        0.0
        ],
        "ah": [
-        7.4,
-        -14.2
+        4.0,
+        -16.05
        ],
        "src": "weapon"
       }
@@ -12664,292 +12676,313 @@
      "d": {
       "1": {
        "anim": "atk1",
-       "f": 12,
-       "imp": 6,
-       "strike": 348,
-       "total": 648,
+       "f": 16,
+       "imp": 8,
+       "strike": 432,
+       "total": 782,
        "dur": [
-        70,
-        70,
-        70,
-        70,
-        34,
-        34,
-        34,
-        34,
-        58,
-        58,
-        58,
-        58
+        54,
+        54,
+        54,
+        54,
+        54,
+        54,
+        54,
+        54,
+        28,
+        46,
+        46,
+        46,
+        46,
+        46,
+        46,
+        46
        ],
        "ai": [
-        -4.8,
-        -36.4
+        -2.2,
+        -13.95
        ],
        "ah": [
-        -4.8,
-        -36.4
+        -2.2,
+        -13.95
        ],
-       "src": "hand"
+       "src": "weapon"
       },
       "2": {
        "anim": "atk2",
-       "f": 13,
+       "f": 16,
        "imp": 8,
-       "strike": 488,
-       "total": 730,
+       "strike": 432,
+       "total": 782,
        "dur": [
-        70,
-        70,
-        70,
-        70,
-        70,
-        70,
-        34,
-        34,
-        34,
-        34,
-        58,
-        58,
-        58
+        54,
+        54,
+        54,
+        54,
+        54,
+        54,
+        54,
+        54,
+        28,
+        46,
+        46,
+        46,
+        46,
+        46,
+        46,
+        46
        ],
        "ai": [
-        -3.8,
-        -36.2
+        4.3,
+        -12.95
        ],
        "ah": [
-        -3.8,
-        -36.2
+        4.3,
+        -12.95
        ],
-       "src": "hand"
+       "src": "weapon"
       },
       "3": {
        "anim": "atk3",
        "f": 16,
-       "imp": 9,
-       "strike": 558,
-       "total": 916,
+       "imp": 6,
+       "strike": 324,
+       "total": 766,
        "dur": [
-        70,
-        70,
-        70,
-        70,
-        70,
-        70,
-        70,
-        34,
-        34,
-        34,
-        34,
-        58,
-        58,
-        58,
-        58,
-        58
+        54,
+        54,
+        54,
+        54,
+        54,
+        54,
+        28,
+        46,
+        46,
+        46,
+        46,
+        46,
+        46,
+        46,
+        46,
+        46
        ],
        "ai": [
-        0.3,
-        -36.65
+        1.6,
+        -16.8
        ],
        "ah": [
-        0.3,
-        -36.65
+        1.6,
+        -16.8
        ],
-       "src": "hand"
+       "src": "weapon"
       }
      },
      "u": {
       "1": {
        "anim": "atk1",
-       "f": 12,
-       "imp": 6,
-       "strike": 348,
-       "total": 648,
+       "f": 16,
+       "imp": 5,
+       "strike": 270,
+       "total": 758,
        "dur": [
-        70,
-        70,
-        70,
-        70,
-        34,
-        34,
-        34,
-        34,
-        58,
-        58,
-        58,
-        58
+        54,
+        54,
+        54,
+        54,
+        54,
+        28,
+        46,
+        46,
+        46,
+        46,
+        46,
+        46,
+        46,
+        46,
+        46,
+        46
        ],
        "ai": [
-        7.4,
-        -32.2
+        7.75,
+        -31.0
        ],
        "ah": [
-        7.4,
-        -32.2
+        7.75,
+        -31.0
        ],
-       "src": "hand"
+       "src": "weapon"
       },
       "2": {
        "anim": "atk2",
-       "f": 13,
-       "imp": 8,
-       "strike": 488,
-       "total": 730,
+       "f": 16,
+       "imp": 11,
+       "strike": 594,
+       "total": 806,
        "dur": [
-        70,
-        70,
-        70,
-        70,
-        70,
-        70,
-        34,
-        34,
-        34,
-        34,
-        58,
-        58,
-        58
+        54,
+        54,
+        54,
+        54,
+        54,
+        54,
+        54,
+        54,
+        54,
+        54,
+        54,
+        28,
+        46,
+        46,
+        46,
+        46
        ],
        "ai": [
-        6.7,
-        -32.15
+        4.4,
+        -15.65
        ],
        "ah": [
-        6.7,
-        -32.15
+        4.4,
+        -15.65
        ],
-       "src": "hand"
+       "src": "weapon"
       },
       "3": {
        "anim": "atk3",
        "f": 16,
-       "imp": 9,
-       "strike": 558,
-       "total": 916,
+       "imp": 6,
+       "strike": 324,
+       "total": 766,
        "dur": [
-        70,
-        70,
-        70,
-        70,
-        70,
-        70,
-        70,
-        34,
-        34,
-        34,
-        34,
-        58,
-        58,
-        58,
-        58,
-        58
+        54,
+        54,
+        54,
+        54,
+        54,
+        54,
+        28,
+        46,
+        46,
+        46,
+        46,
+        46,
+        46,
+        46,
+        46,
+        46
        ],
        "ai": [
-        2.9,
-        -32.85
+        2.5,
+        -38.75
        ],
        "ah": [
-        2.9,
-        -32.85
+        2.5,
+        -38.75
        ],
-       "src": "hand"
+       "src": "weapon"
       }
      },
      "l": {
       "1": {
        "anim": "atk1",
-       "f": 12,
+       "f": 16,
        "imp": 6,
-       "strike": 348,
-       "total": 648,
+       "strike": 324,
+       "total": 766,
        "dur": [
-        70,
-        70,
-        70,
-        70,
-        34,
-        34,
-        34,
-        34,
-        58,
-        58,
-        58,
-        58
+        54,
+        54,
+        54,
+        54,
+        54,
+        54,
+        28,
+        46,
+        46,
+        46,
+        46,
+        46,
+        46,
+        46,
+        46,
+        46
        ],
        "ai": [
-        -9.45,
-        -32.8
+        -0.75,
+        -33.55
        ],
        "ah": [
-        -9.45,
-        -32.8
+        -0.75,
+        -33.55
        ],
-       "src": "hand"
+       "src": "weapon"
       },
       "2": {
        "anim": "atk2",
-       "f": 13,
+       "f": 16,
        "imp": 8,
-       "strike": 488,
-       "total": 730,
+       "strike": 432,
+       "total": 782,
        "dur": [
-        70,
-        70,
-        70,
-        70,
-        70,
-        70,
-        34,
-        34,
-        34,
-        34,
-        58,
-        58,
-        58
+        54,
+        54,
+        54,
+        54,
+        54,
+        54,
+        54,
+        54,
+        28,
+        46,
+        46,
+        46,
+        46,
+        46,
+        46,
+        46
        ],
        "ai": [
-        -8.2,
-        -32.35
+        -4.85,
+        -34.1
        ],
        "ah": [
-        -8.2,
-        -32.35
+        -4.85,
+        -34.1
        ],
-       "src": "hand"
+       "src": "weapon"
       },
       "3": {
        "anim": "atk3",
        "f": 16,
        "imp": 9,
-       "strike": 558,
-       "total": 916,
+       "strike": 486,
+       "total": 790,
        "dur": [
-        70,
-        70,
-        70,
-        70,
-        70,
-        70,
-        70,
-        34,
-        34,
-        34,
-        34,
-        58,
-        58,
-        58,
-        58,
-        58
+        54,
+        54,
+        54,
+        54,
+        54,
+        54,
+        54,
+        54,
+        54,
+        28,
+        46,
+        46,
+        46,
+        46,
+        46,
+        46
        ],
        "ai": [
-        -4.7,
-        -33.6
+        -2.75,
+        -37.9
        ],
        "ah": [
-        -4.7,
-        -33.6
+        -2.75,
+        -37.9
        ],
-       "src": "hand"
+       "src": "weapon"
       }
      }
     }
@@ -14499,101 +14532,103 @@
      "d": {
       "1": {
        "anim": "atk1",
-       "f": 15,
+       "f": 16,
        "imp": 7,
-       "strike": 418,
-       "total": 834,
+       "strike": 378,
+       "total": 774,
        "dur": [
-        70,
-        70,
-        70,
-        70,
-        70,
-        34,
-        34,
-        34,
-        34,
-        58,
-        58,
-        58,
-        58,
-        58,
-        58
+        54,
+        54,
+        54,
+        54,
+        54,
+        54,
+        54,
+        28,
+        46,
+        46,
+        46,
+        46,
+        46,
+        46,
+        46,
+        46
        ],
        "ai": [
-        -21.65,
-        -39.75
+        11.85,
+        -50.95
        ],
        "ah": [
-        -15.8,
-        -21.6
+        11.85,
+        -32.95
        ],
        "src": "weapon"
       },
       "2": {
        "anim": "atk2",
-       "f": 12,
-       "imp": 6,
-       "strike": 348,
-       "total": 648,
+       "f": 16,
+       "imp": 9,
+       "strike": 486,
+       "total": 790,
        "dur": [
-        70,
-        70,
-        70,
-        70,
-        34,
-        34,
-        34,
-        34,
-        58,
-        58,
-        58,
-        58
+        54,
+        54,
+        54,
+        54,
+        54,
+        54,
+        54,
+        54,
+        54,
+        28,
+        46,
+        46,
+        46,
+        46,
+        46,
+        46
        ],
        "ai": [
-        -20.6,
-        -46.3
+        -15.65,
+        -39.3
        ],
        "ah": [
-        -20.3,
-        -27.2
+        -15.65,
+        -21.3
        ],
        "src": "weapon"
       },
       "3": {
        "anim": "atk3",
-       "f": 19,
-       "imp": 10,
-       "strike": 628,
-       "total": 1102,
+       "f": 16,
+       "imp": 7,
+       "strike": 378,
+       "total": 774,
        "dur": [
-        70,
-        70,
-        70,
-        70,
-        70,
-        70,
-        70,
-        70,
-        34,
-        34,
-        34,
-        34,
-        58,
-        58,
-        58,
-        58,
-        58,
-        58,
-        58
+        54,
+        54,
+        54,
+        54,
+        54,
+        54,
+        54,
+        28,
+        46,
+        46,
+        46,
+        46,
+        46,
+        46,
+        46,
+        46
        ],
        "ai": [
-        -19.7,
-        -24.5
+        -12.65,
+        -52.85
        ],
        "ah": [
-        -5.55,
-        -11.7
+        -12.65,
+        -34.85
        ],
        "src": "weapon"
       }
@@ -14601,101 +14636,103 @@
      "u": {
       "1": {
        "anim": "atk1",
-       "f": 15,
-       "imp": 7,
-       "strike": 418,
-       "total": 834,
+       "f": 16,
+       "imp": 8,
+       "strike": 432,
+       "total": 782,
        "dur": [
-        70,
-        70,
-        70,
-        70,
-        70,
-        34,
-        34,
-        34,
-        34,
-        58,
-        58,
-        58,
-        58,
-        58,
-        58
+        54,
+        54,
+        54,
+        54,
+        54,
+        54,
+        54,
+        54,
+        28,
+        46,
+        46,
+        46,
+        46,
+        46,
+        46,
+        46
        ],
        "ai": [
-        21.95,
-        -40.8
+        -11.65,
+        -40.85
        ],
        "ah": [
-        16.15,
-        -22.65
+        -11.65,
+        -22.85
        ],
        "src": "weapon"
       },
       "2": {
        "anim": "atk2",
-       "f": 12,
-       "imp": 6,
-       "strike": 348,
-       "total": 648,
+       "f": 16,
+       "imp": 5,
+       "strike": 270,
+       "total": 758,
        "dur": [
-        70,
-        70,
-        70,
-        70,
-        34,
-        34,
-        34,
-        34,
-        58,
-        58,
-        58,
-        58
+        54,
+        54,
+        54,
+        54,
+        54,
+        28,
+        46,
+        46,
+        46,
+        46,
+        46,
+        46,
+        46,
+        46,
+        46,
+        46
        ],
        "ai": [
-        20.5,
-        -43.05
+        15.8,
+        -40.25
        ],
        "ah": [
-        20.25,
-        -23.95
+        15.8,
+        -22.25
        ],
        "src": "weapon"
       },
       "3": {
        "anim": "atk3",
-       "f": 19,
+       "f": 16,
        "imp": 10,
-       "strike": 628,
-       "total": 1102,
+       "strike": 540,
+       "total": 798,
        "dur": [
-        70,
-        70,
-        70,
-        70,
-        70,
-        70,
-        70,
-        70,
-        34,
-        34,
-        34,
-        34,
-        58,
-        58,
-        58,
-        58,
-        58,
-        58,
-        58
+        54,
+        54,
+        54,
+        54,
+        54,
+        54,
+        54,
+        54,
+        54,
+        54,
+        28,
+        46,
+        46,
+        46,
+        46,
+        46
        ],
        "ai": [
-        21.7,
-        -32.35
+        9.4,
+        -44.8
        ],
        "ah": [
-        7.55,
-        -19.5
+        9.4,
+        -26.8
        ],
        "src": "weapon"
       }
@@ -14703,101 +14740,103 @@
      "l": {
       "1": {
        "anim": "atk1",
-       "f": 15,
-       "imp": 7,
-       "strike": 418,
-       "total": 834,
+       "f": 16,
+       "imp": 6,
+       "strike": 324,
+       "total": 766,
        "dur": [
-        70,
-        70,
-        70,
-        70,
-        70,
-        34,
-        34,
-        34,
-        34,
-        58,
-        58,
-        58,
-        58,
-        58,
-        58
+        54,
+        54,
+        54,
+        54,
+        54,
+        54,
+        28,
+        46,
+        46,
+        46,
+        46,
+        46,
+        46,
+        46,
+        46,
+        46
        ],
        "ai": [
-        -23.95,
-        -40.7
+        16.1,
+        -51.7
        ],
        "ah": [
-        -19.65,
-        -22.0
+        16.1,
+        -33.7
        ],
        "src": "weapon"
       },
       "2": {
        "anim": "atk2",
-       "f": 12,
-       "imp": 6,
-       "strike": 348,
-       "total": 648,
+       "f": 16,
+       "imp": 8,
+       "strike": 432,
+       "total": 782,
        "dur": [
-        70,
-        70,
-        70,
-        70,
-        34,
-        34,
-        34,
-        34,
-        58,
-        58,
-        58,
-        58
+        54,
+        54,
+        54,
+        54,
+        54,
+        54,
+        54,
+        54,
+        28,
+        46,
+        46,
+        46,
+        46,
+        46,
+        46,
+        46
        ],
        "ai": [
-        -23.85,
-        -36.25
+        -17.5,
+        -37.9
        ],
        "ah": [
-        -14.3,
-        -19.65
+        -17.5,
+        -19.9
        ],
        "src": "weapon"
       },
       "3": {
        "anim": "atk3",
-       "f": 19,
-       "imp": 10,
-       "strike": 628,
-       "total": 1102,
+       "f": 16,
+       "imp": 9,
+       "strike": 486,
+       "total": 790,
        "dur": [
-        70,
-        70,
-        70,
-        70,
-        70,
-        70,
-        70,
-        70,
-        34,
-        34,
-        34,
-        34,
-        58,
-        58,
-        58,
-        58,
-        58,
-        58,
-        58
+        54,
+        54,
+        54,
+        54,
+        54,
+        54,
+        54,
+        54,
+        54,
+        28,
+        46,
+        46,
+        46,
+        46,
+        46,
+        46
        ],
        "ai": [
-        -21.0,
-        -43.65
+        -9.5,
+        -40.5
        ],
        "ah": [
-        -26.6,
-        -25.35
+        -9.5,
+        -22.5
        ],
        "src": "weapon"
       }
@@ -16485,97 +16524,103 @@
      "l": {
       "1": {
        "anim": "atk1",
-       "f": 13,
-       "imp": 7,
-       "strike": 418,
-       "total": 718,
+       "f": 16,
+       "imp": 6,
+       "strike": 324,
+       "total": 766,
        "dur": [
-        70,
-        70,
-        70,
-        70,
-        70,
-        34,
-        34,
-        34,
-        34,
-        58,
-        58,
-        58,
-        58
+        54,
+        54,
+        54,
+        54,
+        54,
+        54,
+        28,
+        46,
+        46,
+        46,
+        46,
+        46,
+        46,
+        46,
+        46,
+        46
        ],
        "ai": [
-        -5.1,
-        -8.05
+        -0.9,
+        -48.3
        ],
        "ah": [
-        -3.2,
-        -16.3
+        -1.0,
+        -34.1
        ],
        "src": "weapon"
       },
       "2": {
        "anim": "atk2",
-       "f": 13,
+       "f": 16,
        "imp": 7,
-       "strike": 418,
-       "total": 718,
+       "strike": 378,
+       "total": 774,
        "dur": [
-        70,
-        70,
-        70,
-        70,
-        70,
-        34,
-        34,
-        34,
-        34,
-        58,
-        58,
-        58,
-        58
+        54,
+        54,
+        54,
+        54,
+        54,
+        54,
+        54,
+        28,
+        46,
+        46,
+        46,
+        46,
+        46,
+        46,
+        46,
+        46
        ],
        "ai": [
-        -22.75,
-        -10.3
+        12.15,
+        -49.85
        ],
        "ah": [
-        -17.45,
-        -16.9
+        6.45,
+        -36.35
        ],
        "src": "weapon"
       },
       "3": {
        "anim": "atk3",
        "f": 16,
-       "imp": 8,
-       "strike": 488,
-       "total": 904,
+       "imp": 10,
+       "strike": 540,
+       "total": 798,
        "dur": [
-        70,
-        70,
-        70,
-        70,
-        70,
-        70,
-        34,
-        34,
-        34,
-        34,
-        58,
-        58,
-        58,
-        58,
-        58,
-        58
+        54,
+        54,
+        54,
+        54,
+        54,
+        54,
+        54,
+        54,
+        54,
+        54,
+        28,
+        46,
+        46,
+        46,
+        46,
+        46
        ],
        "ai": [
-        2.95,
-        -5.75
+        10.0,
+        -0.1
        ],
        "ah": [
-        2.5,
-        -14.2
+        3.45,
+        -15.15
        ],
        "src": "weapon"
       }
